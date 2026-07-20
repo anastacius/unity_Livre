@@ -1,516 +1,848 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Aula 1 - Unity Curso Livre</title>
     <style>
-        :root {
-            --bg-color: #0d0e15;
-            --purple-neon: #b026ff;
-            --cyan-neon: #00f3ff;
-            --text-main: #e2e8f0;
-            --text-muted: #94a3b8;
-            --glass-bg: rgba(255, 255, 255, 0.05);
-            --glass-border: rgba(255, 255, 255, 0.1);
-        }
+      :root {
+        --bg-color: #0d0e15;
+        --purple-neon: #b026ff;
+        --cyan-neon: #00f3ff;
+        --text-main: #e2e8f0;
+        --text-muted: #94a3b8;
+        --glass-bg: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(255, 255, 255, 0.1);
+      }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            scroll-behavior: smooth;
-        }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        scroll-behavior: smooth;
+      }
 
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        display: flex;
+        min-height: 100vh;
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      /* Sidebar Navigation */
+      .sidebar {
+        width: 300px;
+        background: rgba(13, 14, 21, 0.8);
+        backdrop-filter: blur(15px);
+        border-right: 1px solid var(--glass-border);
+        position: fixed;
+        height: 100vh;
+        padding: 2rem 1rem;
+        display: flex;
+        flex-direction: column;
+        z-index: 100;
+      }
+
+      .back-btn {
+        display: inline-block;
+        margin-bottom: 2rem;
+        padding: 0.8rem 1.5rem;
+        background: transparent;
+        color: var(--cyan-neon);
+        text-decoration: none;
+        border: 1px solid var(--cyan-neon);
+        border-radius: 8px;
+        text-align: center;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+      }
+
+      .back-btn:hover {
+        background: var(--cyan-neon);
+        color: var(--bg-color);
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+      }
+
+      .nav-links {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .nav-links a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        display: block;
+        padding: 0.5rem;
+        border-radius: 4px;
+      }
+
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: var(--purple-neon);
+        text-shadow: 0 0 10px var(--purple-neon);
+        background: var(--glass-bg);
+        transform: translateX(10px);
+      }
+
+      /* Main Content */
+      .main-content {
+        margin-left: 300px;
+        padding: 2rem 4rem;
+        width: calc(100% - 300px);
+      }
+
+      section {
+        min-height: 100vh;
+        padding: 4rem 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        opacity: 0;
+        transform: translateY(50px);
+        transition: all 0.8s ease-out;
+      }
+
+      section.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin-bottom: 1.5rem;
+      }
+
+      h1 {
+        font-size: 3.5rem;
+        color: var(--cyan-neon);
+        text-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+        line-height: 1.2;
+      }
+
+      h2 {
+        font-size: 2.5rem;
+        color: var(--purple-neon);
+        border-bottom: 2px solid var(--purple-neon);
+        padding-bottom: 0.5rem;
+        display: inline-block;
+        text-shadow: 0 0 10px rgba(176, 38, 255, 0.4);
+      }
+
+      h3 {
+        font-size: 1.8rem;
+        color: #fff;
+        margin-top: 2rem;
+      }
+
+      p,
+      ul,
+      ol {
+        font-size: 1.2rem;
+        margin-bottom: 1.5rem;
+      }
+
+      ul,
+      ol {
+        padding-left: 2rem;
+      }
+
+      li {
+        margin-bottom: 0.8rem;
+      }
+
+      strong {
+        color: var(--cyan-neon);
+      }
+
+      em {
+        color: var(--text-muted);
+        font-style: italic;
+      }
+
+      /* Blockquotes / Glassmorphism Cards */
+      blockquote {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border-left: 4px solid var(--purple-neon);
+        border-radius: 0 8px 8px 0;
+        padding: 1.5rem;
+        margin: 2rem 0;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        border-top: 1px solid var(--glass-border);
+        border-right: 1px solid var(--glass-border);
+        border-bottom: 1px solid var(--glass-border);
+      }
+
+      blockquote p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Images */
+      .img-container {
+        margin: 2rem 0;
+        text-align: center;
+      }
+
+      img {
+        max-width: 100%;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        border: 1px solid var(--cyan-neon);
+      }
+
+      hr {
+        border: 0;
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          var(--purple-neon),
+          transparent
+        );
+        margin: 3rem 0;
+      }
+
+      /* Code/Inline Code */
+      code {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        color: var(--cyan-neon);
+        font-family: monospace;
+      }
+
+      /* Responsive */
+      @media (max-width: 900px) {
         body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            display: flex;
-            min-height: 100vh;
-            overflow-x: hidden;
-            line-height: 1.6;
+          flex-direction: column;
         }
-
-        /* Sidebar Navigation */
         .sidebar {
-            width: 300px;
-            background: rgba(13, 14, 21, 0.8);
-            backdrop-filter: blur(15px);
-            border-right: 1px solid var(--glass-border);
-            position: fixed;
-            height: 100vh;
-            padding: 2rem 1rem;
-            display: flex;
-            flex-direction: column;
-            z-index: 100;
+          width: 100%;
+          height: auto;
+          position: static;
+          padding: 1rem;
+          border-right: none;
+          border-bottom: 1px solid var(--glass-border);
         }
-
-        .back-btn {
-            display: inline-block;
-            margin-bottom: 2rem;
-            padding: 0.8rem 1.5rem;
-            background: transparent;
-            color: var(--cyan-neon);
-            text-decoration: none;
-            border: 1px solid var(--cyan-neon);
-            border-radius: 8px;
-            text-align: center;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: all 0.3s ease;
-            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
-        }
-
-        .back-btn:hover {
-            background: var(--cyan-neon);
-            color: var(--bg-color);
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
-        }
-
         .nav-links {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 0.5rem;
         }
-
-        .nav-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            display: block;
-            padding: 0.5rem;
-            border-radius: 4px;
-        }
-
-        .nav-links a:hover, .nav-links a.active {
-            color: var(--purple-neon);
-            text-shadow: 0 0 10px var(--purple-neon);
-            background: var(--glass-bg);
-            transform: translateX(10px);
-        }
-
-        /* Main Content */
         .main-content {
-            margin-left: 300px;
-            padding: 2rem 4rem;
-            width: calc(100% - 300px);
+          margin-left: 0;
+          width: 100%;
+          padding: 2rem 1.5rem;
         }
-
-        section {
-            min-height: 100vh;
-            padding: 4rem 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            opacity: 0;
-            transform: translateY(50px);
-            transition: all 0.8s ease-out;
-        }
-
-        section.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        h1, h2, h3 {
-            margin-bottom: 1.5rem;
-        }
-
         h1 {
-            font-size: 3.5rem;
-            color: var(--cyan-neon);
-            text-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
-            line-height: 1.2;
+          font-size: 2.5rem;
         }
-
         h2 {
-            font-size: 2.5rem;
-            color: var(--purple-neon);
-            border-bottom: 2px solid var(--purple-neon);
-            padding-bottom: 0.5rem;
-            display: inline-block;
-            text-shadow: 0 0 10px rgba(176, 38, 255, 0.4);
+          font-size: 2rem;
         }
-
-        h3 {
-            font-size: 1.8rem;
-            color: #fff;
-            margin-top: 2rem;
-        }
-
-        p, ul, ol {
-            font-size: 1.2rem;
-            margin-bottom: 1.5rem;
-        }
-
-        ul, ol {
-            padding-left: 2rem;
-        }
-
-        li {
-            margin-bottom: 0.8rem;
-        }
-
-        strong {
-            color: var(--cyan-neon);
-        }
-
-        em {
-            color: var(--text-muted);
-            font-style: italic;
-        }
-
-        /* Blockquotes / Glassmorphism Cards */
-        blockquote {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border-left: 4px solid var(--purple-neon);
-            border-radius: 0 8px 8px 0;
-            padding: 1.5rem;
-            margin: 2rem 0;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-            border-top: 1px solid var(--glass-border);
-            border-right: 1px solid var(--glass-border);
-            border-bottom: 1px solid var(--glass-border);
-        }
-
-        blockquote p:last-child {
-            margin-bottom: 0;
-        }
-
-        /* Images */
-        .img-container {
-            margin: 2rem 0;
-            text-align: center;
-        }
-
-        img {
-            max-width: 100%;
-            border-radius: 12px;
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
-            border: 1px solid var(--cyan-neon);
-        }
-
-        hr {
-            border: 0;
-            height: 1px;
-            background: linear-gradient(to right, transparent, var(--purple-neon), transparent);
-            margin: 3rem 0;
-        }
-
-        /* Code/Inline Code */
-        code {
-            background: rgba(0, 0, 0, 0.5);
-            padding: 0.2rem 0.5rem;
-            border-radius: 4px;
-            color: var(--cyan-neon);
-            font-family: monospace;
-        }
-
-        /* Responsive */
-        @media (max-width: 900px) {
-            body {
-                flex-direction: column;
-            }
-            .sidebar {
-                width: 100%;
-                height: auto;
-                position: static;
-                padding: 1rem;
-                border-right: none;
-                border-bottom: 1px solid var(--glass-border);
-            }
-            .nav-links {
-                flex-direction: row;
-                flex-wrap: wrap;
-                gap: 0.5rem;
-            }
-            .main-content {
-                margin-left: 0;
-                width: 100%;
-                padding: 2rem 1.5rem;
-            }
-            h1 { font-size: 2.5rem; }
-            h2 { font-size: 2rem; }
-        }
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <nav class="sidebar">
-        <a href="../index.html" class="back-btn">Voltar ao Menu</a>
-        <ul class="nav-links">
-            <li><a href="#intro">Introdução</a></li>
-            <li><a href="#parte1">Conceituação</a></li>
-            <li><a href="#parte2">Desenvolvimento</a></li>
-            <li><a href="#parte3">Unity e Hub</a></li>
-            <li><a href="#parte4">Interface Unity</a></li>
-            <li><a href="#parte5">Transform e GameObject</a></li>
-            <li><a href="#desafio">Desafio Final</a></li>
-            <li><a href="#gabaritos">Gabaritos</a></li>
-        </ul>
+      <a href="../index.html" class="back-btn">Voltar ao Menu</a>
+      <ul class="nav-links">
+        <li><a href="#intro">Introdução</a></li>
+        <li><a href="#parte1">Conceituação</a></li>
+        <li><a href="#parte2">Desenvolvimento</a></li>
+        <li><a href="#parte3">Unity e Hub</a></li>
+        <li><a href="#parte4">Interface Unity</a></li>
+        <li><a href="#parte5">Transform e GameObject</a></li>
+        <li><a href="#desafio">Desafio Final</a></li>
+        <li><a href="#gabaritos">Gabaritos</a></li>
+      </ul>
     </nav>
 
     <main class="main-content">
-        
-        <section id="intro">
-            <h1>Aula 1: Do Conceito à Interface - Primeiros Passos no Desenvolvimento de Jogos</h1>
-            <p>Bem-vindo(a) ao curso de Desenvolvimento de Jogos Digitais com Unity! Durante as próximas aulas, você passará de um simples consumidor de jogos para um <strong>criador</strong>. Mas antes de abrirmos a engine e começarmos a programar freneticamente, precisamos entender como as ideias saem do papel e se transformam em experiências jogáveis.</p>
-            <p>Nesta aula de 4 horas, vamos cobrir o <strong>Fluxo de Conceituação e Desenvolvimento</strong> e daremos nossos primeiros passos dentro da <strong>Interface do Unity</strong>. Pegue seu café, abra sua mente e vamos lá!</p>
-        </section>
+      <section id="intro">
+        <h1>
+          Aula 1: Do Conceito à Interface - Primeiros Passos no Desenvolvimento
+          de Jogos
+        </h1>
+        <p>
+          Bem-vindo(a) ao curso de Desenvolvimento de Jogos Digitais com Unity!
+          Durante as próximas aulas, você passará de um simples consumidor de
+          jogos para um <strong>criador</strong>. Mas antes de abrirmos a engine
+          e começarmos a programar freneticamente, precisamos entender como as
+          ideias saem do papel e se transformam em experiências jogáveis.
+        </p>
+        <p>
+          Nesta aula de 4 horas, vamos cobrir o
+          <strong>Fluxo de Conceituação e Desenvolvimento</strong> e daremos
+          nossos primeiros passos dentro da <strong>Interface do Unity</strong>.
+          Pegue seu café, abra sua mente e vamos lá!
+        </p>
+      </section>
 
-        <section id="parte1">
-            <h2>Parte 1: O Fluxo de Conceituação de Jogos</h2>
-            <p>Todo jogo que você já amou começou como uma ideia simples. No entanto, ideias sozinhas não constroem jogos; elas precisam ser estruturadas.</p>
+      <section id="parte1">
+        <h2>Parte 1: O Fluxo de Conceituação de Jogos</h2>
+        <p>
+          Todo jogo que você já amou começou como uma ideia simples. No entanto,
+          ideias sozinhas não constroem jogos; elas precisam ser estruturadas.
+        </p>
 
-            <h3>1.1 O High Concept</h3>
-            <p>O <em>High Concept</em> (Alto Conceito) é a essência do seu jogo explicada em uma ou duas frases. Ele deve responder rapidamente: "Quem é o jogador, qual é o objetivo dele e qual é o diferencial do jogo?".</p>
-            
-            <p><strong>Exemplo de High Concept:</strong></p>
-            <blockquote>
-                <p><em>"Um jogo de plataforma 2D desafiador onde você controla uma garota lidando com suas ansiedades enquanto tenta escalar uma montanha mística."</em> (Este é o High Concept de <strong>Celeste</strong>).</p>
-            </blockquote>
+        <h3>1.1 O High Concept</h3>
+        <p>
+          O <em>High Concept</em> (Alto Conceito) é a essência do seu jogo
+          explicada em uma ou duas frases. Ele deve responder rapidamente: "Quem
+          é o jogador, qual é o objetivo dele e qual é o diferencial do jogo?".
+        </p>
 
-            <h3>1.2 O Game Design Document (GDD)</h3>
-            <p>Quando o High Concept é aprovado, a equipe cria o GDD. Ele é a "bíblia" do jogo. Lá estão descritos todos os detalhes: mecânicas, inimigos, artes, sons, progressão de fases e roteiro. No desenvolvimento Indie (independente), o GDD costuma ser mais dinâmico e flexível (um documento vivo), mas é vital para que todos da equipe saibam qual jogo estão construindo.</p>
-            
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Exemplo de um Game Design Document">
-            </div>
+        <p><strong>Exemplo de High Concept:</strong></p>
+        <blockquote>
+          <p>
+            <em
+              >"Um jogo de plataforma 2D desafiador onde você controla uma
+              garota lidando com suas ansiedades enquanto tenta escalar uma
+              montanha mística."</em
+            >
+            (Este é o High Concept de <strong>Celeste</strong>).
+          </p>
+        </blockquote>
 
-            <blockquote>
-                <p><strong>Provocação 1: O Teste do Elevador (Elevator Pitch)</strong></p>
-                <p>Imagine que você entra no elevador com o investidor dos seus sonhos e tem apenas 30 segundos (o tempo até ele descer no térreo) para convencê-lo a investir na sua ideia. Como você descreveria o jogo da sua vida de forma impactante?</p>
-                <p><em>Escreva seu High Concept de 2 frases antes de continuar a leitura. Tente ser específico sobre a mecânica principal.</em></p>
-            </blockquote>
-        </section>
+        <h3>1.2 O Game Design Document (GDD)</h3>
+        <p>
+          Quando o High Concept é aprovado, a equipe cria o GDD. Ele é a
+          "bíblia" do jogo. Lá estão descritos todos os detalhes: mecânicas,
+          inimigos, artes, sons, progressão de fases e roteiro. No
+          desenvolvimento Indie (independente), o GDD costuma ser mais dinâmico
+          e flexível (um documento vivo), mas é vital para que todos da equipe
+          saibam qual jogo estão construindo.
+        </p>
 
-        <section id="parte2">
-            <h2>Parte 2: O Fluxo de Desenvolvimento</h2>
-            <p>A criação de um jogo passa por fases muito bem definidas. Vamos analisá-las através de um <strong>Estudo de Caso: Hollow Knight</strong>.</p>
-            
-            <ol>
-                <li><strong>Pré-produção:</strong> A fase de planejamento. Para Hollow Knight, foi aqui que a <em>Team Cherry</em> (composta por apenas 3 pessoas inicialmente) definiu que fariam um jogo <em>Metroidvania</em> desenhado à mão. Eles criaram esboços do personagem principal e definiram o tom sombrio de <em>Hallownest</em>.</li>
-                <li><strong>Protótipo:</strong> A versão "feia" do jogo. O foco é testar se a mecânica principal é divertida. Se pular e atacar não for gostoso de jogar no protótipo feito de blocos cinzas, não será com gráficos bonitos.</li>
-                <li><strong>Produção (Vertical Slice):</strong> Produção em massa dos recursos (assets), programação de sistemas completos e construção dos níveis (Level Design). O <em>Vertical Slice</em> (Fatia Vertical) é quando a equipe finaliza uma área do jogo com 100% de qualidade (som, gráfico, jogabilidade) para usar como demonstração para o público (no caso deles, no Kickstarter).</li>
-                <li><strong>Alpha:</strong> O jogo é jogável do início ao fim, mas está cheio de bugs, com arte faltando e mecânicas desbalanceadas.</li>
-                <li><strong>Beta:</strong> Todo o conteúdo (fases, inimigos, itens) está presente. O foco exclusivo agora é corrigir erros graves (<em>bug fixing</em>) e polir a experiência.</li>
-                <li><strong>Gold / Lançamento:</strong> A versão final (1.0) que vai para as lojas digitais (Steam, eShop, PSN).</li>
-            </ol>
+        <div class="img-container">
+          <img
+            src="gddexemplo.png"
+            alt="Espaço para imagem: Exemplo de um Game Design Document"
+          />
+        </div>
 
-            <blockquote>
-                <p><strong>Exercício Rápido 1</strong></p>
-                <p>Um desenvolvedor afirma: <em>"Já desenhei todos os 50 inimigos, compus a trilha sonora inteira, mas ainda não comecei a programar como o jogador atira ou pula, não sei se vai ficar bom."</em></p>
-                <p>Com base no que aprendemos, qual foi o erro crasso desse desenvolvedor em relação ao fluxo de desenvolvimento?</p>
-                <p><em>(Responda mentalmente ou anote no papel. O gabarito está no final desta aula).</em></p>
-            </blockquote>
-        </section>
+        <blockquote>
+          <p>
+            <strong>Provocação 1: O Teste do Elevador (Elevator Pitch)</strong>
+          </p>
+          <p>
+            Imagine que você entra no elevador com o investidor dos seus sonhos
+            e tem apenas 30 segundos (o tempo até ele descer no térreo) para
+            convencê-lo a investir na sua ideia. Como você descreveria o jogo da
+            sua vida de forma impactante?
+          </p>
+          <p>
+            <em
+              >Escreva seu High Concept de 2 frases antes de continuar a
+              leitura. Tente ser específico sobre a mecânica principal.</em
+            >
+          </p>
+        </blockquote>
+      </section>
 
-        <section id="parte3">
-            <h2>Parte 3: Introdução ao Unity e o Unity Hub</h2>
-            <p>Agora que sabemos como a indústria opera, vamos para a prática.</p>
-            <p>O <strong>Unity</strong> é uma <em>Game Engine</em> (Motor de Jogo). Antigamente, desenvolvedores precisavam programar como renderizar pixels, como calcular a gravidade e como reproduzir um som do absoluto zero. Uma Engine já traz tudo isso pronto, permitindo que você foque em criar <strong>o seu jogo</strong>.</p>
-            <p>O <strong>Unity Hub</strong> é a central de gerenciamento. Como o Unity recebe atualizações constantes, um projeto iniciado na versão 2021 pode "quebrar" se aberto na versão 2023. O Hub gerencia quais versões do Unity você tem instaladas e qual projeto usa qual versão.</p>
+      <section id="parte2">
+        <h2>Parte 2: O Fluxo de Desenvolvimento</h2>
+        <p>
+          A criação de um jogo passa por fases muito bem definidas. Vamos
+          analisá-las através de um
+          <strong>Estudo de Caso: Hollow Knight</strong>.
+        </p>
 
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Interface do Unity Hub listando projetos">
-            </div>
+        <ol>
+          <li>
+            <strong>Pré-produção:</strong> A fase de planejamento. Para Hollow
+            Knight, foi aqui que a <em>Team Cherry</em> (composta por apenas 3
+            pessoas inicialmente) definiu que fariam um jogo
+            <em>Metroidvania</em> desenhado à mão. Eles criaram esboços do
+            personagem principal e definiram o tom sombrio de
+            <em>Hallownest</em>.
+          </li>
+          <li>
+            <strong>Protótipo:</strong> A versão "feia" do jogo. O foco é testar
+            se a mecânica principal é divertida. Se pular e atacar não for
+            gostoso de jogar no protótipo feito de blocos cinzas, não será com
+            gráficos bonitos.
+          </li>
+          <li>
+            <strong>Produção (Vertical Slice):</strong> Produção em massa dos
+            recursos (assets), programação de sistemas completos e construção
+            dos níveis (Level Design). O <em>Vertical Slice</em> (Fatia
+            Vertical) é quando a equipe finaliza uma área do jogo com 100% de
+            qualidade (som, gráfico, jogabilidade) para usar como demonstração
+            para o público (no caso deles, no Kickstarter).
+          </li>
+          <li>
+            <strong>Alpha:</strong> O jogo é jogável do início ao fim, mas está
+            cheio de bugs, com arte faltando e mecânicas desbalanceadas.
+          </li>
+          <li>
+            <strong>Beta:</strong> Todo o conteúdo (fases, inimigos, itens) está
+            presente. O foco exclusivo agora é corrigir erros graves (<em
+              >bug fixing</em
+            >) e polir a experiência.
+          </li>
+          <li>
+            <strong>Gold / Lançamento:</strong> A versão final (1.0) que vai
+            para as lojas digitais (Steam, eShop, PSN).
+          </li>
+        </ol>
 
-            <blockquote>
-                <p><strong>Mão na Massa 1: Criando nosso terreno</strong></p>
-                <ol>
-                    <li>Abra o Unity Hub.</li>
-                    <li>Clique no botão <strong>New Project</strong> (Novo Projeto).</li>
-                    <li>Na aba <em>Templates</em>, selecione <strong>3D Core</strong> (vamos usar o ambiente 3D para entender navegação).</li>
-                    <li>No <em>Project Name</em>, digite <code>Aula01_Fundamentos</code>.</li>
-                    <li>Clique em <strong>Create Project</strong> e aguarde a interface carregar. (Pode levar alguns minutos na primeira vez, seja paciente!).</li>
-                </ol>
-            </blockquote>
-        </section>
+        <blockquote>
+          <p><strong>Exercício Rápido 1</strong></p>
+          <p>
+            Um desenvolvedor afirma:
+            <em
+              >"Já desenhei todos os 50 inimigos, compus a trilha sonora
+              inteira, mas ainda não comecei a programar como o jogador atira ou
+              pula, não sei se vai ficar bom."</em
+            >
+          </p>
+          <p>
+            Com base no que aprendemos, qual foi o erro crasso desse
+            desenvolvedor em relação ao fluxo de desenvolvimento?
+          </p>
+          <p>
+            <em
+              >(Responda mentalmente ou anote no papel. O gabarito está no final
+              desta aula).</em
+            >
+          </p>
+        </blockquote>
+      </section>
 
-        <section id="parte4">
-            <h2>Parte 4: A Anatomia da Fera (A Interface do Unity)</h2>
-            <p>A interface do Unity pode parecer assustadora no início (lembra o painel de um avião), mas ela é dividida em painéis muito lógicos. Vamos explorá-los:</p>
+      <section id="parte3">
+        <h2>Parte 3: Introdução ao Unity e o Unity Hub</h2>
+        <p>Agora que sabemos como a indústria opera, vamos para a prática.</p>
+        <p>
+          O <strong>Unity</strong> é uma <em>Game Engine</em> (Motor de Jogo).
+          Antigamente, desenvolvedores precisavam programar como renderizar
+          pixels, como calcular a gravidade e como reproduzir um som do absoluto
+          zero. Uma Engine já traz tudo isso pronto, permitindo que você foque
+          em criar <strong>o seu jogo</strong>.
+        </p>
+        <p>
+          O <strong>Unity Hub</strong> é a central de gerenciamento. Como o
+          Unity recebe atualizações constantes, um projeto iniciado na versão
+          2021 pode "quebrar" se aberto na versão 2023. O Hub gerencia quais
+          versões do Unity você tem instaladas e qual projeto usa qual versão.
+        </p>
 
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Visão geral da Interface do Unity destacando as janelas">
-            </div>
+        <div class="img-container">
+          <img
+            src="unityHub.png"
+            alt="Espaço para imagem: Interface do Unity Hub listando projetos"
+          />
+        </div>
 
-            <h3>4.1 Hierarchy (A Hierarquia)</h3>
-            <p>Lista <strong>tudo</strong> o que está presente na cena atual do seu jogo no exato momento. Imagine que seu jogo é uma peça de teatro; a <em>Hierarchy</em> é a lista de presença com todos os atores, luzes e cenários que estão no palco agora.</p>
+        <blockquote>
+          <p><strong>Mão na Massa 1: Criando nosso terreno</strong></p>
+          <ol>
+            <li>Abra o Unity Hub.</li>
+            <li>
+              Clique no botão <strong>New Project</strong> (Novo Projeto).
+            </li>
+            <li>
+              Na aba <em>Templates</em>, selecione
+              <strong>3D Core</strong> (vamos usar o ambiente 3D para entender
+              navegação).
+            </li>
+            <li>
+              No <em>Project Name</em>, digite <code>Aula01_Fundamentos</code>.
+            </li>
+            <li>
+              Clique em <strong>Create Project</strong> e aguarde a interface
+              carregar. (Pode levar alguns minutos na primeira vez, seja
+              paciente!).
+            </li>
+          </ol>
+        </blockquote>
+      </section>
+
+      <section id="parte4">
+        <h2>Parte 4: A Anatomia da Fera (A Interface do Unity)</h2>
+        <p>
+          A interface do Unity pode parecer assustadora no início (lembra o
+          painel de um avião), mas ela é dividida em painéis muito lógicos.
+          Vamos explorá-los:
+        </p>
+
+        <div class="img-container">
+          <img
+            src="placeholder.png"
+            alt="Espaço para imagem: Visão geral da Interface do Unity destacando as janelas"
+          />
+        </div>
+
+        <h3>4.1 Hierarchy (A Hierarquia)</h3>
+        <p>
+          Lista <strong>tudo</strong> o que está presente na cena atual do seu
+          jogo no exato momento. Imagine que seu jogo é uma peça de teatro; a
+          <em>Hierarchy</em> é a lista de presença com todos os atores, luzes e
+          cenários que estão no palco agora.
+        </p>
+        <ul>
+          <li>
+            Por padrão, você verá uma <code>Main Camera</code> (os olhos do
+            jogador) e uma <code>Directional Light</code> (a luz do sol).
+          </li>
+        </ul>
+        <div class="img-container">
+          <img
+            src="placeholder.png"
+            alt="Espaço para imagem: Painel Hierarchy no Unity"
+          />
+        </div>
+
+        <h3>4.2 Scene View (O Palco)</h3>
+        <p>
+          É a sua janela de edição 3D/2D. É aqui que você, como "diretor" do
+          jogo, arrasta objetos, os posiciona, rotaciona e ajusta o cenário.
+        </p>
+        <ul>
+          <li>
+            <strong>Para navegar na Scene View:</strong>
             <ul>
-                <li>Por padrão, você verá uma <code>Main Camera</code> (os olhos do jogador) e uma <code>Directional Light</code> (a luz do sol).</li>
+              <li>
+                Segure o <strong>Botão Direito do Mouse (RMB)</strong> e mova o
+                mouse para olhar ao redor (como em um jogo de tiro).
+              </li>
+              <li>
+                Enquanto segura o RMB, use as teclas
+                <strong>W, A, S, D</strong> para voar pelo cenário.
+              </li>
             </ul>
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Painel Hierarchy no Unity">
-            </div>
+          </li>
+        </ul>
+        <div class="img-container">
+          <img
+            src="placeholder.png"
+            alt="Espaço para imagem: Painel Scene View no Unity"
+          />
+        </div>
 
-            <h3>4.2 Scene View (O Palco)</h3>
-            <p>É a sua janela de edição 3D/2D. É aqui que você, como "diretor" do jogo, arrasta objetos, os posiciona, rotaciona e ajusta o cenário.</p>
+        <h3>4.3 Game View (A Visão do Espectador)</h3>
+        <p>
+          Mostra exatamente o que a <code>Main Camera</code> está vendo. É a
+          tela final que o jogador terá quando rodar seu jogo. O botão
+          <strong>Play</strong> no topo da tela inicia o modo de jogo. O que
+          acontece na Scene View, fica na Scene View, mas o que acontece no Game
+          View é o jogo rodando de fato.
+        </p>
+        <div class="img-container">
+          <img
+            src="placeholder.png"
+            alt="Espaço para imagem: Painel Game View no Unity rodando o jogo"
+          />
+        </div>
+
+        <h3>4.4 Inspector (O Detalhista)</h3>
+        <p>
+          Ao clicar em <strong>qualquer objeto</strong> na <em>Hierarchy</em>, o
+          painel do lado direito chamado <em>Inspector</em> ganha vida. Ele
+          exibe todas as propriedades e componentes que compõem aquele objeto.
+        </p>
+        <ul>
+          <li>
+            Um objeto é apenas uma "sacola vazia" chamada
+            <strong>GameObject</strong>. O que dá vida a ele são os
+            <strong>Components</strong> (Componentes) que você vê no Inspector.
+          </li>
+        </ul>
+        <div class="img-container">
+          <img
+            src="placeholder.png"
+            alt="Espaço para imagem: Painel Inspector mostrando componentes"
+          />
+        </div>
+
+        <h3>4.5 Project View (O Acervo)</h3>
+        <p>
+          Fica geralmente na parte inferior. Representa os arquivos reais no seu
+          computador. É o seu banco de <em>Assets</em> (Modelos 3D, músicas,
+          scripts de código, imagens). Nem tudo que está no Project View está no
+          seu jogo (Hierarchy), mas tudo que você quer no seu jogo precisa antes
+          estar no Project View.
+        </p>
+        <div class="img-container">
+          <img
+            src="placeholder.png"
+            alt="Espaço para imagem: Painel Project View com assets e pastas"
+          />
+        </div>
+
+        <blockquote>
+          <p><strong>Exercício Rápido 2 (Navegação Espacial)</strong></p>
+          <ol>
+            <li>
+              Na janela <em>Hierarchy</em>, clique com o botão direito, vá em
+              <strong>3D Object -> Cube</strong>. (Isso criará um cubo na cena).
+            </li>
+            <li>
+              Clique no Cubo criado. Repare no painel <em>Inspector</em>. Ele
+              possui um componente chamado <strong>Transform</strong> com
+              valores de Position, Rotation e Scale.
+            </li>
+            <li>
+              Altere o valor de <strong>Scale X</strong> para <code>3</code>. O
+              que acontece com o cubo?
+            </li>
+            <li>
+              Na <em>Scene View</em>, selecione a ferramenta
+              <em>Move Tool</em> apertando a tecla <strong>W</strong> (ou no
+              canto superior esquerdo). Arraste as setas coloridas (X, Y, Z)
+              para mover o objeto e observe os valores de <em>Position</em> no
+              <em>Inspector</em> mudarem em tempo real.
+            </li>
+          </ol>
+        </blockquote>
+      </section>
+
+      <section id="parte5">
+        <h2>Parte 5: Transform e a essência do GameObject</h2>
+        <p>
+          Como mencionado, no Unity, <strong>tudo é um GameObject</strong>. A
+          Câmera, a Luz, o Cubo, o Jogador, os Inimigos... Todos são
+          GameObjects.
+        </p>
+        <p>
+          Mas, qual a diferença entre um Inimigo e uma Câmera se ambos são
+          GameObjects? A diferença são os <strong>Components</strong>.
+        </p>
+
+        <p>
+          O único componente que <em>TODO</em> GameObject possui
+          obrigatoriamente é o <strong>Transform</strong>.
+        </p>
+        <p>O Transform guarda três dados vitais num espaço tridimensional:</p>
+        <ul>
+          <li><strong>Position (X, Y, Z):</strong> Onde ele está no mundo.</li>
+          <li>
+            <strong>Rotation (X, Y, Z):</strong> Para onde ele está olhando.
+          </li>
+          <li><strong>Scale (X, Y, Z):</strong> Qual o tamanho dele.</li>
+        </ul>
+
+        <div class="img-container">
+          <img
+            src="placeholder.png"
+            alt="Espaço para imagem: Componente Transform no Inspector"
+          />
+        </div>
+
+        <h3>Adicionando Comportamentos</h3>
+        <p>
+          Se quisermos que nosso cubo seja afetado pela gravidade (como uma
+          caixa caindo de um caminhão), precisamos adicionar um componente que
+          avise ao Unity: "Ei, processe a física para este objeto". O nome desse
+          componente é <strong>Rigidbody</strong>.
+        </p>
+
+        <div class="img-container">
+          <img
+            src="placeholder.png"
+            alt="Espaço para imagem: Adicionando componente Rigidbody no Unity"
+          />
+        </div>
+
+        <blockquote>
+          <p><strong>Mão na Massa 2: E fez-se a Gravidade!</strong></p>
+          <ol>
+            <li>Selecione seu Cubo na <em>Hierarchy</em>.</li>
+            <li>
+              No <em>Inspector</em>, desça até o final e clique no botão
+              <strong>Add Component</strong>.
+            </li>
+            <li>
+              Digite "Rigidbody" na barra de busca e clique na opção
+              <strong>Rigidbody</strong> (não o 2D, o normal).
+            </li>
+            <li>
+              Use a ferramenta de movimento (tecla W) na <em>Scene View</em> e
+              levante o cubo no eixo Y (Seta Verde) para que ele fique alto no
+              ar.
+            </li>
+            <li>
+              Aperte o botão <strong>Play</strong> no topo superior central do
+              Unity.
+            </li>
+            <li><em>Observe o Game View.</em> O que aconteceu?</li>
+          </ol>
+        </blockquote>
+      </section>
+
+      <section id="desafio">
+        <h2>Desafio Final</h2>
+        <p><em>(Duração Estimada: 30-40 min)</em></p>
+        <p>
+          Este é o momento de colocar à prova o que exploramos hoje e preparar o
+          terreno para a próxima aula.
+        </p>
+
+        <p>
+          <strong>O Objetivo:</strong> Construir um ambiente inicial de
+          plataforma usando elementos primitivos, aplicando física e realizando
+          uma breve investigação de interface.
+        </p>
+
+        <p><strong>Passo a Passo do Desafio:</strong></p>
+        <ol>
+          <li>
+            Crie um novo <strong>Plano (Plane)</strong> em
+            <code>3D Object -> Plane</code> para servir de chão. Certifique-se
+            de que a posição (Position) dele no <em>Transform</em> seja X: 0, Y:
+            0, Z: 0.
+          </li>
+          <li>
+            Crie 3 <strong>Cubos</strong>. Posicione-os e escalone-os (tecla
+            <strong>R</strong> para ativar a ferramenta Scale ou altere via
+            Inspector) para formar uma escadaria de 3 degraus ascendentes.
+          </li>
+          <li>
+            Crie uma <strong>Esfera (Sphere)</strong> no topo dessa escada.
+          </li>
+          <li>
+            Adicione o componente <strong>Rigidbody</strong> APENAS na Esfera.
+          </li>
+          <li>
+            Dê Play. A esfera deve rolar escada abaixo. Ajuste a posição/escala
+            dos degraus se necessário até que funcione perfeitamente.
+          </li>
+          <li>
+            <strong>Etapa de Investigação (Gancho para Aula 2):</strong> Tudo
+            está branco e sem graça. O Unity usa <em>Materials</em> (Materiais)
+            para dar cores aos objetos.
             <ul>
-                <li><strong>Para navegar na Scene View:</strong>
-                    <ul>
-                        <li>Segure o <strong>Botão Direito do Mouse (RMB)</strong> e mova o mouse para olhar ao redor (como em um jogo de tiro).</li>
-                        <li>Enquanto segura o RMB, use as teclas <strong>W, A, S, D</strong> para voar pelo cenário.</li>
-                    </ul>
-                </li>
+              <li>
+                Sua missão de pesquisa: Descubra como criar um novo Material no
+                painel <em>Project</em>, como alterar a cor dele para Vermelho,
+                e como aplicá-lo à sua Esfera! Use sua intuição dentro da
+                interface.
+              </li>
             </ul>
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Painel Scene View no Unity">
-            </div>
+          </li>
+        </ol>
 
-            <h3>4.3 Game View (A Visão do Espectador)</h3>
-            <p>Mostra exatamente o que a <code>Main Camera</code> está vendo. É a tela final que o jogador terá quando rodar seu jogo. O botão <strong>Play</strong> no topo da tela inicia o modo de jogo. O que acontece na Scene View, fica na Scene View, mas o que acontece no Game View é o jogo rodando de fato.</p>
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Painel Game View no Unity rodando o jogo">
-            </div>
+        <p>
+          <em
+            >Tente concluir o desafio sem olhar o gabarito abaixo. Errar faz
+            parte do fluxo de desenvolvimento!</em
+          >
+        </p>
+      </section>
 
-            <h3>4.4 Inspector (O Detalhista)</h3>
-            <p>Ao clicar em <strong>qualquer objeto</strong> na <em>Hierarchy</em>, o painel do lado direito chamado <em>Inspector</em> ganha vida. Ele exibe todas as propriedades e componentes que compõem aquele objeto.</p>
-            <ul>
-                <li>Um objeto é apenas uma "sacola vazia" chamada <strong>GameObject</strong>. O que dá vida a ele são os <strong>Components</strong> (Componentes) que você vê no Inspector.</li>
-            </ul>
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Painel Inspector mostrando componentes">
-            </div>
+      <section id="gabaritos">
+        <h2>Gabaritos e Resoluções</h2>
+        <p>
+          <strong
+            >ATENÇÃO: Não leia adiante a menos que você tenha concluído os
+            exercícios e o Desafio Final!</strong
+          >
+          O aprendizado em programação e desenvolvimento depende do seu cérebro
+          suar um pouco tentando resolver problemas.
+        </p>
+        <hr />
 
-            <h3>4.5 Project View (O Acervo)</h3>
-            <p>Fica geralmente na parte inferior. Representa os arquivos reais no seu computador. É o seu banco de <em>Assets</em> (Modelos 3D, músicas, scripts de código, imagens). Nem tudo que está no Project View está no seu jogo (Hierarchy), mas tudo que você quer no seu jogo precisa antes estar no Project View.</p>
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Painel Project View com assets e pastas">
-            </div>
+        <h3>Gabarito - Exercício Rápido 1 (Fluxo de Desenvolvimento):</h3>
+        <p>
+          O desenvolvedor pulou a fase de <strong>Protótipo</strong>. Ele gastou
+          tempo e recursos na produção de arte final (Produção) antes de testar
+          se a mecânica central do jogo (pular e atirar) era funcional e
+          divertida. Se na etapa de prototipagem for descoberto que o jogo
+          precisa de mecânicas de <em>Stealth</em> em vez de tiro, todo o
+          trabalho artístico feito prematuramente será perdido. A regra de ouro
+          é: "Encontre a diversão (Find the fun) primeiro com blocos cinzas,
+          depois coloque a arte final".
+        </p>
 
-            <blockquote>
-                <p><strong>Exercício Rápido 2 (Navegação Espacial)</strong></p>
-                <ol>
-                    <li>Na janela <em>Hierarchy</em>, clique com o botão direito, vá em <strong>3D Object -> Cube</strong>. (Isso criará um cubo na cena).</li>
-                    <li>Clique no Cubo criado. Repare no painel <em>Inspector</em>. Ele possui um componente chamado <strong>Transform</strong> com valores de Position, Rotation e Scale.</li>
-                    <li>Altere o valor de <strong>Scale X</strong> para <code>3</code>. O que acontece com o cubo?</li>
-                    <li>Na <em>Scene View</em>, selecione a ferramenta <em>Move Tool</em> apertando a tecla <strong>W</strong> (ou no canto superior esquerdo). Arraste as setas coloridas (X, Y, Z) para mover o objeto e observe os valores de <em>Position</em> no <em>Inspector</em> mudarem em tempo real.</li>
-                </ol>
-            </blockquote>
-        </section>
+        <h3>Gabarito - Exercício Rápido 2 (Navegação Espacial):</h3>
+        <p>
+          Ao alterar o valor de Scale X para 3, o Cubo esticou-se em seu eixo X
+          (largura/horizontal, dependendo da perspectiva), tornando-se um
+          paralelepípedo retangular. A movimentação pelas setas confirma que a
+          representação visual (Scene View) e os dados numéricos (Inspector)
+          estão sempre interligados.
+        </p>
 
-        <section id="parte5">
-            <h2>Parte 5: Transform e a essência do GameObject</h2>
-            <p>Como mencionado, no Unity, <strong>tudo é um GameObject</strong>. A Câmera, a Luz, o Cubo, o Jogador, os Inimigos... Todos são GameObjects.</p>
-            <p>Mas, qual a diferença entre um Inimigo e uma Câmera se ambos são GameObjects? A diferença são os <strong>Components</strong>.</p>
-            
-            <p>O único componente que <em>TODO</em> GameObject possui obrigatoriamente é o <strong>Transform</strong>.</p>
-            <p>O Transform guarda três dados vitais num espaço tridimensional:</p>
-            <ul>
-                <li><strong>Position (X, Y, Z):</strong> Onde ele está no mundo.</li>
-                <li><strong>Rotation (X, Y, Z):</strong> Para onde ele está olhando.</li>
-                <li><strong>Scale (X, Y, Z):</strong> Qual o tamanho dele.</li>
-            </ul>
+        <h3>Gabarito - Mão na Massa 2 (E fez-se a Gravidade!):</h3>
+        <p>
+          Ao apertar o Play, o cubo cai infinitamente para baixo. Ao
+          adicionarmos o componente <em>Rigidbody</em>, o Unity passou a
+          calcular a física realista para aquele objeto, e como não havia nenhum
+          "chão" abaixo dele para gerar uma colisão que o parasse, ele foi
+          afetado pela gravidade (Y = -9.81) e caiu continuamente.
+        </p>
 
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Componente Transform no Inspector">
-            </div>
-
-            <h3>Adicionando Comportamentos</h3>
-            <p>Se quisermos que nosso cubo seja afetado pela gravidade (como uma caixa caindo de um caminhão), precisamos adicionar um componente que avise ao Unity: "Ei, processe a física para este objeto". O nome desse componente é <strong>Rigidbody</strong>.</p>
-
-            <div class="img-container">
-                <img src="placeholder.png" alt="Espaço para imagem: Adicionando componente Rigidbody no Unity">
-            </div>
-
-            <blockquote>
-                <p><strong>Mão na Massa 2: E fez-se a Gravidade!</strong></p>
-                <ol>
-                    <li>Selecione seu Cubo na <em>Hierarchy</em>.</li>
-                    <li>No <em>Inspector</em>, desça até o final e clique no botão <strong>Add Component</strong>.</li>
-                    <li>Digite "Rigidbody" na barra de busca e clique na opção <strong>Rigidbody</strong> (não o 2D, o normal).</li>
-                    <li>Use a ferramenta de movimento (tecla W) na <em>Scene View</em> e levante o cubo no eixo Y (Seta Verde) para que ele fique alto no ar.</li>
-                    <li>Aperte o botão <strong>Play</strong> no topo superior central do Unity.</li>
-                    <li><em>Observe o Game View.</em> O que aconteceu?</li>
-                </ol>
-            </blockquote>
-        </section>
-
-        <section id="desafio">
-            <h2>Desafio Final</h2>
-            <p><em>(Duração Estimada: 30-40 min)</em></p>
-            <p>Este é o momento de colocar à prova o que exploramos hoje e preparar o terreno para a próxima aula.</p>
-            
-            <p><strong>O Objetivo:</strong> Construir um ambiente inicial de plataforma usando elementos primitivos, aplicando física e realizando uma breve investigação de interface.</p>
-
-            <p><strong>Passo a Passo do Desafio:</strong></p>
-            <ol>
-                <li>Crie um novo <strong>Plano (Plane)</strong> em <code>3D Object -> Plane</code> para servir de chão. Certifique-se de que a posição (Position) dele no <em>Transform</em> seja X: 0, Y: 0, Z: 0.</li>
-                <li>Crie 3 <strong>Cubos</strong>. Posicione-os e escalone-os (tecla <strong>R</strong> para ativar a ferramenta Scale ou altere via Inspector) para formar uma escadaria de 3 degraus ascendentes.</li>
-                <li>Crie uma <strong>Esfera (Sphere)</strong> no topo dessa escada.</li>
-                <li>Adicione o componente <strong>Rigidbody</strong> APENAS na Esfera.</li>
-                <li>Dê Play. A esfera deve rolar escada abaixo. Ajuste a posição/escala dos degraus se necessário até que funcione perfeitamente.</li>
-                <li><strong>Etapa de Investigação (Gancho para Aula 2):</strong> Tudo está branco e sem graça. O Unity usa <em>Materials</em> (Materiais) para dar cores aos objetos.
-                    <ul>
-                        <li>Sua missão de pesquisa: Descubra como criar um novo Material no painel <em>Project</em>, como alterar a cor dele para Vermelho, e como aplicá-lo à sua Esfera! Use sua intuição dentro da interface.</li>
-                    </ul>
-                </li>
-            </ol>
-            
-            <p><em>Tente concluir o desafio sem olhar o gabarito abaixo. Errar faz parte do fluxo de desenvolvimento!</em></p>
-        </section>
-
-        <section id="gabaritos">
-            <h2>Gabaritos e Resoluções</h2>
-            <p><strong>ATENÇÃO: Não leia adiante a menos que você tenha concluído os exercícios e o Desafio Final!</strong> O aprendizado em programação e desenvolvimento depende do seu cérebro suar um pouco tentando resolver problemas.</p>
-            <hr>
-
-            <h3>Gabarito - Exercício Rápido 1 (Fluxo de Desenvolvimento):</h3>
-            <p>O desenvolvedor pulou a fase de <strong>Protótipo</strong>. Ele gastou tempo e recursos na produção de arte final (Produção) antes de testar se a mecânica central do jogo (pular e atirar) era funcional e divertida. Se na etapa de prototipagem for descoberto que o jogo precisa de mecânicas de <em>Stealth</em> em vez de tiro, todo o trabalho artístico feito prematuramente será perdido. A regra de ouro é: "Encontre a diversão (Find the fun) primeiro com blocos cinzas, depois coloque a arte final".</p>
-
-            <h3>Gabarito - Exercício Rápido 2 (Navegação Espacial):</h3>
-            <p>Ao alterar o valor de Scale X para 3, o Cubo esticou-se em seu eixo X (largura/horizontal, dependendo da perspectiva), tornando-se um paralelepípedo retangular. A movimentação pelas setas confirma que a representação visual (Scene View) e os dados numéricos (Inspector) estão sempre interligados.</p>
-
-            <h3>Gabarito - Mão na Massa 2 (E fez-se a Gravidade!):</h3>
-            <p>Ao apertar o Play, o cubo cai infinitamente para baixo. Ao adicionarmos o componente <em>Rigidbody</em>, o Unity passou a calcular a física realista para aquele objeto, e como não havia nenhum "chão" abaixo dele para gerar uma colisão que o parasse, ele foi afetado pela gravidade (Y = -9.81) e caiu continuamente.</p>
-
-            <h3>Gabarito - Desafio Final (Etapa Investigativa dos Materiais):</h3>
-            <p>Para criar e aplicar a cor na esfera:</p>
-            <ol>
-                <li>No painel <strong>Project</strong> (na parte inferior), clique com o botão direito em uma área vazia -> <code>Create</code> -> <code>Material</code>.</li>
-                <li>Dê um nome ao material (ex: "CorVermelha").</li>
-                <li>Com o material selecionado, olhe para o <strong>Inspector</strong>. Procure pela propriedade chamada <strong>Albedo</strong> (que tem uma caixinha branca ao lado). Clique nela e escolha a cor vermelha na paleta.</li>
-                <li>Clique, segure e arraste o material recém-criado do painel <em>Project</em> e solte-o em cima da sua Esfera, seja diretamente na <em>Scene View</em> ou na lista da <em>Hierarchy</em>. A esfera agora ficará vermelha!</li>
-            </ol>
-            <p><em>(Veremos os sistemas avançados de texturas e a Asset Store com muito mais detalhes na Aula 2!)</em></p>
-        </section>
-
+        <h3>Gabarito - Desafio Final (Etapa Investigativa dos Materiais):</h3>
+        <p>Para criar e aplicar a cor na esfera:</p>
+        <ol>
+          <li>
+            No painel <strong>Project</strong> (na parte inferior), clique com o
+            botão direito em uma área vazia -> <code>Create</code> ->
+            <code>Material</code>.
+          </li>
+          <li>Dê um nome ao material (ex: "CorVermelha").</li>
+          <li>
+            Com o material selecionado, olhe para o <strong>Inspector</strong>.
+            Procure pela propriedade chamada <strong>Albedo</strong> (que tem
+            uma caixinha branca ao lado). Clique nela e escolha a cor vermelha
+            na paleta.
+          </li>
+          <li>
+            Clique, segure e arraste o material recém-criado do painel
+            <em>Project</em> e solte-o em cima da sua Esfera, seja diretamente
+            na <em>Scene View</em> ou na lista da <em>Hierarchy</em>. A esfera
+            agora ficará vermelha!
+          </li>
+        </ol>
+        <p>
+          <em
+            >(Veremos os sistemas avançados de texturas e a Asset Store com
+            muito mais detalhes na Aula 2!)</em
+          >
+        </p>
+      </section>
     </main>
 
     <script>
-        // Reveal sections on scroll
-        const sections = document.querySelectorAll('section');
-        
-        const observerOptions = {
-            root: null,
-            threshold: 0.15,
-            rootMargin: "0px"
-        };
+      // Reveal sections on scroll
+      const sections = document.querySelectorAll("section");
 
-        const observer = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    // Highlight nav link
-                    document.querySelectorAll('.nav-links a').forEach(link => {
-                        link.classList.remove('active');
-                        if(link.getAttribute('href').substring(1) === entry.target.id) {
-                            link.classList.add('active');
-                        }
-                    });
-                }
+      const observerOptions = {
+        root: null,
+        threshold: 0.15,
+        rootMargin: "0px",
+      };
+
+      const observer = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            // Highlight nav link
+            document.querySelectorAll(".nav-links a").forEach((link) => {
+              link.classList.remove("active");
+              if (link.getAttribute("href").substring(1) === entry.target.id) {
+                link.classList.add("active");
+              }
             });
-        }, observerOptions);
-
-        sections.forEach(section => {
-            observer.observe(section);
+          }
         });
+      }, observerOptions);
+
+      sections.forEach((section) => {
+        observer.observe(section);
+      });
     </script>
-</body>
+  </body>
 </html>
