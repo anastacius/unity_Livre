@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 6: Física Aplicada aos Elementos In-Game</title>
+    <style>
+        :root {
+            --bg-dark: #0d0e15;
+            --accent-purple: #b026ff;
+            --accent-cyan: #00f3ff;
+            --text-light: #e0e0e0;
+            --glass-bg: rgba(20, 22, 33, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Nav Sidebar */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            z-index: 1000;
+        }
+
+        nav h2 {
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px var(--accent-cyan);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: block;
+        }
+
+        nav a:hover {
+            background: rgba(176, 38, 255, 0.2);
+            color: var(--accent-cyan);
+            text-shadow: 0 0 8px var(--accent-cyan);
+            transform: translateX(10px);
+        }
+
+        .back-btn {
+            margin-top: auto;
+            background: transparent;
+            border: 2px solid var(--accent-purple);
+            color: var(--accent-purple);
+            text-shadow: 0 0 5px var(--accent-purple);
+            box-shadow: 0 0 10px rgba(176, 38, 255, 0.3);
+            text-align: center;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-purple);
+            color: white;
+            text-shadow: none;
+            box-shadow: 0 0 20px var(--accent-purple);
+        }
+
+        /* Main Content */
+        main {
+            margin-left: 280px;
+            padding: 0 2rem;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 4rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1, h2, h3 {
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 15px var(--accent-cyan);
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            color: var(--accent-purple);
+            text-shadow: 0 0 10px var(--accent-purple);
+            margin-top: 2rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+        }
+
+        p, ul, ol {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: #ccc;
+        }
+
+        ul, ol {
+            padding-left: 2rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Code blocks */
+        .code-container {
+            position: relative;
+            margin: 2rem 0;
+            background: #1e1e2e;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        pre, code {
+            font-family: 'Courier New', Courier, monospace;
+            color: #a6accd;
+            font-size: 1rem;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent-cyan);
+            color: var(--bg-dark);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 0 10px var(--accent-cyan);
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #fff;
+            box-shadow: 0 0 15px #fff;
+        }
+
+        /* Highlights & Quotes */
+        blockquote {
+            background: var(--glass-bg);
+            border-left: 5px solid var(--accent-cyan);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+        }
+
+        blockquote p {
+            margin-bottom: 0.5rem;
+        }
+
+        blockquote p:last-child {
+            margin-bottom: 0;
+        }
+        
+        strong {
+            color: var(--accent-cyan);
+        }
+
+        .img-placeholder {
+            width: 100%;
+            max-width: 600px;
+            margin: 2rem auto;
+            display: block;
+            border-radius: 8px;
+            border: 2px dashed var(--accent-purple);
+            box-shadow: 0 0 15px rgba(176, 38, 255, 0.2);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            nav {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            main {
+                margin-left: 0;
+            }
+            section {
+                padding: 2rem 1rem;
+            }
+            .back-btn {
+                margin-top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h2>Física In-Game</h2>
+        <a href="#intro">1. Introdução</a>
+        <a href="#fisica">2. Cinemática vs Dinâmica</a>
+        <a href="#topdown">3. Movimentação Top-Down</a>
+        <a href="#plataforma">4. Plataforma Clássica</a>
+        <a href="#interpolacao">5. Interpolação (Lerp)</a>
+        <a href="#desafio">6. Desafio Final</a>
+        <a href="#gabarito">Gabaritos</a>
+        <a href="../index.html" class="back-btn">VOLTAR AO MENU</a>
+    </nav>
+
+    <main>
+        <!-- Section 1 -->
+        <section id="intro">
+            <h1>Aula 6: Física Aplicada aos Elementos In-Game - Vetores e Movimentação</h1>
+            
+            <h2>1. Introdução à Matemática do Movimento</h2>
+            <p>Para que qualquer objeto se mova em um ambiente virtual tridimensional ou bidimensional, precisamos de um modelo matemático que represente espaço, direção e velocidade. No Unity, esse modelo é fundamentado nos <strong>Vetores</strong>.</p>
+            
+            <h3>O que é um Vetor?</h3>
+            <p>Na física clássica e na matemática, um vetor é uma entidade que possui duas características fundamentais: <strong>Magnitude</strong> (tamanho ou comprimento) e <strong>Direção</strong> (para onde aponta). Ao contrário de uma grandeza escalar (como temperatura ou massa), que precisa apenas de um número para ser definida, o vetor precisa de um sistema de coordenadas.</p>
+            <p>No Unity, utilizamos as estruturas <code>Vector2</code> para jogos 2D e <code>Vector3</code> para jogos 3D. Um <code>Vector3</code> armazena três valores float (x, y, z).</p>
+            <ul>
+                <li><strong>Posição:</strong> Um vetor pode representar um ponto no espaço. Exemplo: <code>new Vector3(5, 0, 0)</code> significa que o objeto está 5 unidades à direita da origem no eixo X.</li>
+                <li><strong>Direção e Deslocamento:</strong> Um vetor também pode representar a diferença entre duas posições. Se você subtrair a Posição A da Posição B (<code>B - A</code>), o resultado será um vetor que aponta de A para B, e cuja magnitude é a distância absoluta entre os dois pontos.</li>
+            </ul>
+
+            <img src="placeholder.png" alt="Espaço para imagem - Representação visual de vetores e coordenadas no Unity" class="img-placeholder">
+
+            <h3>Normalização de Vetores</h3>
+            <p>Um dos conceitos mais importantes na programação de movimentação é a <strong>Normalização</strong>. Um vetor normalizado (também chamado de vetor unitário) é um vetor que mantém a sua direção original, mas tem a sua magnitude (comprimento) forçada a ser exatamente 1.</p>
+            <p>Por que isso é crítico? Quando lemos as entradas do jogador (ex: teclas W e D pressionadas simultaneamente), criamos um vetor de direção. Se multiplicarmos um vetor direcional que tem magnitude variável pela velocidade predefinida do personagem, ele andará mais rápido ou mais devagar dependendo da direção. Normalizar garante que a base direcional seja sempre uniforme, permitindo que a velocidade seja controlada exclusivamente pela sua variável de velocidade (um escalar).</p>
+
+            <blockquote>
+                <p><strong>PRÁTICA 1: Matemática no Código</strong></p>
+                <p>Imagine que um inimigo está na posição <code>Vector2(10, 5)</code> e o jogador está na posição <code>Vector2(2, -1)</code>.</p>
+                <p>Tarefa A: Escreva mentalmente ou em um bloco de notas qual é a fórmula vetorial para descobrir a direção que o inimigo deve olhar para encarar o jogador.</p>
+                <p>Tarefa B: Como você faria, via código no Unity, para que esse vetor resultante tivesse um comprimento de exatamente 1 unidade?</p>
+                <p><em>Tente formular a resposta antes de prosseguir.</em></p>
+            </blockquote>
+        </section>
+
+        <!-- Section 2 -->
+        <section id="fisica">
+            <h2>2. Sistemas de Física no Unity: Cinemática vs. Dinâmica</h2>
+            <p>Antes de movermos um personagem, precisamos decidir como ele interage com o mundo. O motor de física do Unity (Nvidia PhysX para 3D e Box2D para 2D) calcula colisões, gravidade e fricção com base nos componentes que anexamos.</p>
+            
+            <h3>A Abordagem Cinemática (Transform)</h3>
+            <p>Alterar diretamente a propriedade <code>Transform.position</code> ou utilizar <code>Transform.Translate()</code> é considerado uma movimentação cinemática pura ditada pelo código. O objeto é teleportado passo a passo a cada frame para a nova posição.</p>
+            <p><strong>O Problema:</strong> Se você mover um objeto com Collider alterando seu <code>Transform</code> diretamente, o motor de física não consegue prever colisões corretamente. O objeto pode atravessar paredes grossas (fenômeno conhecido como tunelamento) porque o motor de física não calculou a trajetória temporal do objeto; ele simplesmente o viu pular de uma posição para outra, caindo eventualmente para o outro lado de uma parede sólida.</p>
+
+            <h3>A Abordagem Dinâmica (Rigidbody / Rigidbody2D)</h3>
+            <p>Para que um objeto responda a regras e restrições físicas de forma limpa, ele deve possuir um componente <code>Rigidbody</code>. Ao adicionar esse componente, você passa o controle e a responsabilidade da locomoção bruta para o motor de física.</p>
+            
+            <img src="placeholder.png" alt="Espaço para imagem - Painel Inspector mostrando os componentes Rigidbody e Collider" class="img-placeholder">
+
+            <ul>
+                <li><strong>Update vs FixedUpdate:</strong> Alterações no Transform para jogos simples geralmente são feitas em <code>Update()</code>, que roda a cada frame visual (o tempo entre frames varia). Porém, o motor de física calcula as simulações em passos de tempo fixos, gerenciados no ciclo <code>FixedUpdate()</code>. Sempre que aplicar forças ou alterar a velocidade de um Rigidbody, faça-o em <code>FixedUpdate()</code> para garantir determinismo e estabilidade na simulação física.</li>
+            </ul>
+
+            <p>Métodos principais de movimentação via Rigidbody:</p>
+            <ol>
+                <li><code>Rigidbody.AddForce()</code>: Adiciona uma força contínua ou um impulso acumulativo. Excelente para física realista onde há inércia (carros, naves, asteroides, empurrões).</li>
+                <li><code>Rigidbody.velocity</code>: Define a velocidade vetorial diretamente, sobrescrevendo a inércia atual. Excelente para controles muito precisos onde o jogador deve parar e andar instantaneamente ditado pela sua vontade, como em jogos de plataforma ou top-down arcades.</li>
+                <li><code>Rigidbody.MovePosition()</code>: Move o objeto, mas informa ao motor de física sobre o movimento, garantindo que as colisões sejam calculadas corretamente ao longo do trajeto (interpolação cinemática-física).</li>
+            </ol>
+
+            <blockquote>
+                <p><strong>PRÁTICA 2: O Ciclo de Vida</strong></p>
+                <p>Por que multiplicar o movimento por <code>Time.deltaTime</code> é fundamental quando usamos <code>Transform.Translate</code> dentro do método <code>Update()</code>, mas essa multiplicação geralmente é estritamente omitida ao alterar a propriedade <code>Rigidbody.velocity</code> dentro do método <code>FixedUpdate()</code>?</p>
+                <p><em>Reflita sobre como e quando o Unity decide chamar esses dois métodos em relação ao relógio interno do jogo.</em></p>
+            </blockquote>
+        </section>
+
+        <!-- Section 3 -->
+        <section id="topdown">
+            <h2>3. Estudo de Caso A: Movimentação Top-Down (Visão Superior)</h2>
+            <p>Vamos criar um controlador de personagem para um jogo tipo RPG de ação clássico. A visão é de cima, ignoramos a gravidade (movimento nos eixos X e Y no plano 2D).</p>
+            
+            <p><strong>Configuração Inicial:</strong></p>
+            <ul>
+                <li>O jogador é um objeto com um componente de renderização, um <code>BoxCollider2D</code> e um <code>Rigidbody2D</code>.</li>
+                <li>O <code>Rigidbody2D</code> deve ter a <strong>Gravity Scale</strong> definida estritamente como 0, pois a gravidade não puxa o jogador para o "sul" da tela em um jogo top-down.</li>
+            </ul>
+
+            <p><strong>Lendo o Input e Movendo:</strong></p>
+            <p>A classe base do Unity (Input Manager) usa <code>Input.GetAxisRaw("Horizontal")</code> e <code>Input.GetAxisRaw("Vertical")</code>. O sufixo "Raw" retorna valores inteiros e diretos (-1, 0 ou 1), sem suavização artificial imposta pelo motor, o que é ótimo para controles responsivos e imediatos.</p>
+
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody2D))]
+public class TopDownController : MonoBehaviour
+{
+    public float moveSpeed = 5f;
+    private Rigidbody2D rb;
+    private Vector2 movementInput;
+
+    void Start()
+    {
+        rb = GetComponent&lt;Rigidbody2D&gt;();
+    }
+
+    void Update()
+    {
+        // Captura de Input no Update (garante que nenhum evento de teclado seja perdido)
+        movementInput.x = Input.GetAxisRaw("Horizontal");
+        movementInput.y = Input.GetAxisRaw("Vertical");
+    }
+
+    void FixedUpdate()
+    {
+        // Aplicação da Física no FixedUpdate
+        rb.velocity = movementInput * moveSpeed;
+    }
+}
+</code></pre>
+            </div>
+
+            <h3>O Problema do Movimento Diagonal</h3>
+            <p>Analise detalhadamente o código acima. Se o jogador pressionar apenas a tecla direcional "Cima", o vetor de entrada capturado será <code>(0, 1)</code>. A magnitude absoluta desse vetor é exatamente 1. A velocidade final aplicada ao Rigidbody será <code>1 * moveSpeed</code>.</p>
+            <p>Contudo, considere o cenário onde o jogador pressiona "Cima" e "Direita" simultaneamente.</p>
+            <p>O vetor construído será <code>(1, 1)</code>.</p>
+            <p>Aplicando o Teorema de Pitágoras clássico para calcular a magnitude (comprimento) da hipotenusa formada por esse vetor: Raiz Quadrada de (1² + 1²) = Raiz Quadrada de 2 = aproximadamente <code>1.414</code>.</p>
+            <p>O resultado prático disso na sua gameplay significa que, ao andar na diagonal, o seu personagem está percorrendo o cenário aproximadamente 41.4% mais rápido do que quando anda de forma puramente horizontal ou vertical. Este é um erro gravíssimo presente em centenas de jogos iniciantes.</p>
+
+            <blockquote>
+                <p><strong>PRÁTICA 3: O Conserto Diagonal</strong></p>
+                <p>Baseado no que discutimos no Capítulo 1 sobre vetores unitários, como você alteraria o código do <code>TopDownController</code> acima para garantir de forma incontestável que o jogador nunca exceda a velocidade definida na variável <code>moveSpeed</code>, independentemente de quantas e quais teclas de direção ele esteja segurando? Aplique a correção no vetor <code>movementInput</code>.</p>
+            </blockquote>
+        </section>
+
+        <!-- Section 4 -->
+        <section id="plataforma">
+            <h2>4. Estudo de Caso B: Movimentação de Plataforma Clássica (Visão Lateral)</h2>
+            <p>Agora, alteramos drasticamente o paradigma físico. O jogador se move para a esquerda e para a direita (Eixo X), mas está submisso e dependente da força da gravidade puxando-o para baixo no eixo Y o tempo todo. Além disso, precisamos implementar a mecânica fundamental de pular contra essa gravidade.</p>
+            
+            <p><strong>Configuração Inicial:</strong></p>
+            <ul>
+                <li><code>Rigidbody2D</code> com <strong>Gravity Scale</strong> maior que 0 (geralmente ajustado entre 2 e 5 em jogos de plataforma rápidos para evitar pulos com sensação de flutuação lunar).</li>
+                <li>É mandatório acionar a restrição geométrica de rotação (Freeze Rotation Z) nas propriedades do Rigidbody para que a cápsula do jogador não caia e role como uma bola pelo chão.</li>
+            </ul>
+
+            <img src="placeholder.png" alt="Espaço para imagem - Configuração do Rigidbody2D com Freeze Rotation Z" class="img-placeholder">
+
+            <h3>Separando Horizontal e Vertical</h3>
+            <p>Diferente do ambiente Top-Down, em um jogo de plataforma nós manipulamos restritamente o eixo X com base no input do jogador. Em contrapartida, delegamos ao motor de física a responsabilidade de manipular e preservar a velocidade no eixo Y (a aceleração da gravidade), intervindo nesse eixo apenas nos momentos exatos em que o jogador aperta o botão de pulo.</p>
+
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody2D))]
+public class PlatformerController : MonoBehaviour
+{
+    public float moveSpeed = 8f;
+    public float jumpForce = 15f;
+    
+    private Rigidbody2D rb;
+    private float horizontalInput;
+
+    void Start()
+    {
+        rb = GetComponent&lt;Rigidbody2D&gt;();
+    }
+
+    void Update()
+    {
+        horizontalInput = Input.GetAxisRaw("Horizontal");
+
+        if (Input.GetButtonDown("Jump"))
+        {
+            Jump();
+        }
+    }
+
+    void FixedUpdate()
+    {
+        // Preserva o Y e altera o X
+        rb.velocity = new Vector2(horizontalInput * moveSpeed, rb.velocity.y);
+    }
+
+    void Jump()
+    {
+        // Sobrescreve Y para pulo
+        rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+    }
+}
+</code></pre>
+            </div>
+
+            <h3>O Desafio da Verificação de Chão (Ground Check)</h3>
+            <p>Se testar o código acima, o jogador voará indefinidamente pulando no ar. A engine apenas obedece o comando de sobrescrever a força Y. Precisamos condicionar a lógica de pulo ao contato com o chão via <strong>Raycasting</strong>.</p>
+            <p>Um Raycast dispara uma linha imaginária a partir de uma origem, viajando ao longo de uma direção vetorial, por uma distância definida.</p>
+
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>public LayerMask groundLayer;
+public float raycastLength = 1.1f;
+    
+private bool IsGrounded()
+{
+    // Dispara o raio para baixo a partir do centro
+    RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, raycastLength, groundLayer);
+    return hit.collider != null;
+}
+</code></pre>
+            </div>
+
+            <blockquote>
+                <p><strong>PRÁTICA 4: Incrementando o Pulo (Double Jump)</strong></p>
+                <p>A mecânica de Double Jump é um pilar de jogos de plataforma. Expanda o código integrando <code>IsGrounded()</code>, permitindo no máximo 2 pulos sequenciais. O contador de pulos deve ser restaurado ao tocar terreno sólido novamente.</p>
+            </blockquote>
+        </section>
+
+        <!-- Section 5 -->
+        <section id="interpolacao">
+            <h2>5. Avançando nos Vetores: Interpolação e Suavização</h2>
+            <p>Transitar a velocidade de um objeto rigidamente de 0 para máxima produz uma sensação tátil excessivamente robótica. Animações orgânicas exigem inércia, arrasto, aceleração e desaceleração progressivas.</p>
+            <p>O cinto de utilidades matemáticas do Unity oferece ferramentas de Interpolação Linear (Lerp), como <code>Vector3.Lerp</code> ou <code>Mathf.Lerp</code>.</p>
+            <p>O princípio de <code>Lerp(ValorInicial, ValorFinal, FatorDeTransicao)</code> computa um valor que reside na fração percentual entre o Valor Inicial e o Final.</p>
+
+            <img src="placeholder.png" alt="Espaço para imagem - Gráfico demonstrando a curva de Interpolação Linear (Lerp)" class="img-placeholder">
+
+            <blockquote>
+                <p><strong>PRÁTICA 5: Suavizando o Top-Down</strong></p>
+                <p>Como você desenharia e integraria a função <code>Vector2.Lerp</code> dentro do <code>FixedUpdate</code> do nosso <code>TopDownController</code> para que o personagem parasse de forma cadenciada, deslizando curtos centímetros ao soltar o direcional?</p>
+            </blockquote>
+        </section>
+
+        <!-- Section 6 -->
+        <section id="desafio">
+            <h2>6. Desafio Final: Lógica Espacial e Sensoriamento Vetorial</h2>
+            <p><strong>Cenário:</strong> Você é encarregado de desenvolver sistemas de detecção visual primários para guardas em um jogo Stealth Top-Down. O guarda deve deduzir se as coordenadas do jogador encontram-se à sua frente ou atrás de suas costas, para evitar desenhar cones de visão massivos o tempo todo.</p>
+            
+            <p><strong>Requisitos:</strong></p>
+            <ol>
+                <li>Crie um script <code>GuardVision</code>.</li>
+                <li>Declare o alvo: <code>public Transform target;</code></li>
+                <li>Calcule a <strong>Direção de Observação</strong> vetorial (do guarda para o jogador).</li>
+                <li>Pesquise e use o <strong>Produto Escalar</strong> (<code>Vector3.Dot</code> ou <code>Vector2.Dot</code>). Compare o vetor frontal do guarda (<code>transform.up</code>) com o vetor do jogador para determinar o indicador numérico.</li>
+                <li>Imprima "Jogador detectado no hemisferio frontal!" caso o jogador esteja no arco de 180 graus frontais, ou "Jogador fora do quadrante sensorial frontal." caso negativo.</li>
+            </ol>
+        </section>
+
+        <!-- Section 7 -->
+        <section id="gabarito">
+            <h2>[GABARITOS E RESOLUÇÕES]</h2>
+            <p><strong>AVISO: Não avance antes de tentar resolver os problemas por conta própria!</strong></p>
+            
+            <h3>Prática 1</h3>
+            <p>Tarefa A: <code>Vector2 direcaoOlhar = posicaoJogador - posicaoInimigo;</code></p>
+            <p>Tarefa B: <code>Vector2 direcaoDiretriz = (posicaoJogador - posicaoInimigo).normalized;</code></p>
+
+            <h3>Prática 2</h3>
+            <p><code>Update()</code> roda na frequência da máquina (FPS variável), logo <code>Time.deltaTime</code> padroniza o tempo. <code>FixedUpdate()</code> roda num intervalo fixo da física (0.02s), então a engine já resolve o tempo e dispensa o deltaTime, aplicando as forças em sincronia.</p>
+
+            <h3>Prática 3</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>void Update()
+{
+    movementInput.x = Input.GetAxisRaw("Horizontal");
+    movementInput.y = Input.GetAxisRaw("Vertical");
+    
+    // Retificação estrutural
+    movementInput = movementInput.normalized;
+}
+</code></pre>
+            </div>
+
+            <h3>Prática 4</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>public int maxJumps = 2;
+private int jumpsRemaining;
+
+void Update()
+{
+    horizontalInput = Input.GetAxisRaw("Horizontal");
+
+    if (IsGrounded())
+    {
+        jumpsRemaining = maxJumps;
+    }
+
+    if (Input.GetButtonDown("Jump") && jumpsRemaining > 0)
+    {
+        Jump();
+    }
+}
+
+void Jump()
+{
+    rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+    jumpsRemaining--;
+}
+</code></pre>
+            </div>
+
+            <h3>Prática 5</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>public float aceleracaoAngular = 10f;
+
+void FixedUpdate()
+{
+    Vector2 vetorVelocidadeFinalIdeal = movementInput * moveSpeed;
+    rb.velocity = Vector2.Lerp(rb.velocity, vetorVelocidadeFinalIdeal, aceleracaoAngular * Time.fixedDeltaTime);
+}
+</code></pre>
+            </div>
+
+            <h3>Desafio Final</h3>
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>using UnityEngine;
+
+public class GuardVision : MonoBehaviour
+{
+    public Transform target;
+
+    void Update()
+    {
+        if (target == null) return;
+
+        Vector2 directionTowardsIntruderObject = (target.position - transform.position).normalized;
+        Vector2 roboticDefaultForwardSightlineAxis = transform.up;
+
+        float resultingDotProduct = Vector2.Dot(roboticDefaultForwardSightlineAxis, directionTowardsIntruderObject);
+
+        if (resultingDotProduct > 0)
+        {
+            Debug.Log("Jogador detectado no hemisferio frontal!");
+        }
+        else
+        {
+            Debug.Log("Jogador fora do quadrante sensorial frontal.");
+        }
+    }
+}
+</code></pre>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Intersection Observer para reveal on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.15
+        });
+
+        document.querySelectorAll('section').forEach((section) => {
+            observer.observe(section);
+        });
+
+        // Copiar Código
+        function copyCode(btn) {
+            const codeBlock = btn.nextElementSibling.innerText;
+            navigator.clipboard.writeText(codeBlock).then(() => {
+                btn.innerText = 'Copiado!';
+                btn.style.background = '#00f3ff';
+                btn.style.color = '#0d0e15';
+                setTimeout(() => {
+                    btn.innerText = 'Copiar';
+                }, 2000);
+            }).catch(err => {
+                console.error('Falha ao copiar: ', err);
+            });
+        }
+    </script>
+</body>
+</html>

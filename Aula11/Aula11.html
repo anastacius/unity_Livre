@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 11: Consolidação de Elementos e Avaliação Cruzada (Peer Review)</title>
+    <style>
+        /* CSS reset & variables */
+        :root {
+            --bg-color: #0d0e15;
+            --text-color: #e0e0e0;
+            --accent-purple: #b026ff;
+            --accent-cyan: #00f3ff;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+        
+        /* Typography */
+        h1, h2, h3 {
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        h1 {
+            text-shadow: 0 0 10px var(--accent-purple), 0 0 20px var(--accent-purple);
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        h2 {
+            text-shadow: 0 0 8px var(--accent-cyan);
+            border-bottom: 2px solid var(--accent-cyan);
+            padding-bottom: 10px;
+            margin-top: 3rem;
+        }
+
+        h3 {
+            color: var(--accent-cyan);
+            margin-top: 2rem;
+        }
+
+        p, li {
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+        }
+
+        /* Sidebar / Sticky Nav */
+        .sidebar {
+            width: 280px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            background: rgba(13, 14, 21, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-right: 1px solid var(--glass-border);
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar h3 {
+            margin-top: 0;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .nav-links li {
+            margin-bottom: 15px;
+        }
+
+        .nav-links a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s, text-shadow 0.3s;
+            display: block;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 5px var(--accent-cyan);
+        }
+
+        .btn-back {
+            display: block;
+            margin-top: 20px;
+            padding: 10px 15px;
+            background: transparent;
+            color: var(--accent-purple);
+            border: 2px solid var(--accent-purple);
+            border-radius: 5px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-back:hover {
+            background: var(--accent-purple);
+            color: #ffffff;
+            box-shadow: 0 0 15px var(--accent-purple);
+        }
+
+        /* Main Content */
+        .content {
+            flex: 1;
+            padding: 0 5%;
+            overflow-x: hidden;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 60px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glassmorphism elements */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Code Blocks */
+        .code-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        pre {
+            background: #000000;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-cyan);
+            overflow-x: auto;
+            color: #a9b7c6;
+            font-family: 'Consolas', 'Courier New', monospace;
+            box-shadow: inset 0 0 10px rgba(0,243,255,0.1);
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        /* Quotes/Highlights */
+        blockquote {
+            border-left: 4px solid var(--accent-purple);
+            background: rgba(176, 38, 255, 0.1);
+            margin: 20px 0;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+        }
+
+        /* Image Placeholders */
+        .image-placeholder {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+            border: 2px dashed var(--accent-purple);
+            border-radius: 10px;
+            margin: 20px auto;
+            display: block;
+            background: rgba(176, 38, 255, 0.05);
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.1);
+        }
+        
+        .img-caption {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-purple);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--glass-border);
+            }
+            section {
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <h3>Navegação</h3>
+            <ul class="nav-links">
+                <li><a href="#intro">Introdução</a></li>
+                <li><a href="#arquitetura">1. Arquitetura de Consolidação</a></li>
+                <li><a href="#preparacao">2. Preparação para o Teste</a></li>
+                <li><a href="#balanceamento">3. Arquitetura para Balanceamento</a></li>
+                <li><a href="#estudo">4. Estudo de Caso e Metodologia</a></li>
+                <li><a href="#integracao">5. Integração de Correções</a></li>
+                <li><a href="#ferramentas">6. Ferramentas Avançadas</a></li>
+                <li><a href="#desafio">7. Desafio Final</a></li>
+                <li><a href="#gabaritos">Gabaritos</a></li>
+            </ul>
+            <a href="../index.html" class="btn-back">Voltar ao Menu</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Introdução -->
+            <section id="intro">
+                <h1>Aula 11: Consolidação de Elementos e Avaliação Cruzada (Peer Review)</h1>
+                <div class="glass-panel">
+                    <h2>Introdução: A Arte de Fechar o Ciclo</h2>
+                    <p>Chegamos a um ponto de inflexão na jornada de desenvolvimento do seu projeto na Unity. Nas etapas anteriores, você construiu mecânicas, desenhou interfaces, implementou inteligência artificial básica e estruturou os pilares do seu jogo. No entanto, um conjunto de sistemas isolados, por mais bem programados que sejam, não constitui uma experiência coesa. A consolidação é a fase onde costuramos todos esses elementos.</p>
+                    <p>Nesta aula profunda e técnica, focaremos em transformar o seu projeto de um amontoado de cenas e scripts em um protótipo polido e pronto para ser testado por terceiros. Além disso, introduziremos a metodologia ativa de "Avaliação Cruzada" (Peer Review). Você não apenas preparará o seu jogo para ser avaliado, mas também atuará como um testador (QA - Quality Assurance) e Game Designer crítico no projeto de outro desenvolvedor.</p>
+                    <p>Prepare-se para revisar arquiteturas de software, aprender técnicas avançadas de build e debugging, dominar o uso de ScriptableObjects para balanceamento e entender como coletar e aplicar feedback de forma profissional.</p>
+                </div>
+            </section>
+
+            <!-- Seção 1 -->
+            <section id="arquitetura">
+                <div class="glass-panel">
+                    <h2>1. Arquitetura de Consolidação: O Ponto de Encontro dos Sistemas</h2>
+                    <p>Antes de entregarmos o jogo nas mãos de um testador, precisamos garantir que o fluxo base da aplicação (Game Flow) está funcionando sem intervenção manual através do Editor da Unity. O jogador não pode ter que arrastar referências no Inspector para que o jogo rode.</p>
+                    
+                    <h3>1.1. O Padrão GameManager e o Fluxo de Cenas</h3>
+                    <p>A espinha dorsal de um jogo consolidado geralmente reside em um gerenciador central. Embora o uso excessivo de Singletons seja desencorajado em arquiteturas de software tradicionais, no desenvolvimento de jogos, um <code>GameManager</code> acessível globalmente facilita a coordenação entre a Cena de Menu, a Cena de Jogo e a Tela de Game Over.</p>
+                    
+                    <p>Um sistema consolidado deve ser capaz de:</p>
+                    <ul>
+                        <li>Iniciar no Menu Principal.</li>
+                        <li>Carregar a fase de forma assíncrona.</li>
+                        <li>Pausar e retomar a lógica global.</li>
+                        <li>Detectar a condição de vitória ou derrota.</li>
+                        <li>Retornar ao Menu ou Reiniciar a fase.</li>
+                    </ul>
+                    
+                    <p>Para garantir que o <code>GameManager</code> persista entre as cenas, utilizamos a função <code>DontDestroyOnLoad(gameObject)</code>.</p>
+                    
+                    <p><strong>Exemplo de Estrutura de GameManager Coeso:</strong></p>
+                    <div class="code-container">
+                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class GameManager : MonoBehaviour
+{
+    public static GameManager Instance { get; private set; }
+
+    public enum GameState { MainMenu, Playing, Paused, GameOver }
+    public GameState CurrentState { get; private set; }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
+    public void ChangeState(GameState newState)
+    {
+        CurrentState = newState;
+        // Aqui você pode disparar eventos para notificar outros sistemas (UI, Spawners, etc.)
+    }
+
+    public void LoadGameScene()
+    {
+        SceneManager.LoadScene("MainLevel");
+        ChangeState(GameState.Playing);
+    }
+}</code></pre>
+                    </div>
+
+                    <blockquote>
+                        <strong>Prática de Aquecimento 1:</strong><br>
+                        O código acima gerencia estados, mas não lida com o tempo do jogo durante o pause. Como você alteraria a escala de tempo da Unity quando o estado for alterado para <code>Paused</code> e como retornaria ao normal no estado <code>Playing</code>? Tente escrever essa lógica mentalmente ou no bloco de notas antes de prosseguir. (Consulte o gabarito no final do documento após tentar).
+                    </blockquote>
+
+                    <h3>1.2. Injeção de Dependências Dinâmica</h3>
+                    <p>Se o <code>GameManager</code> sobrevive ao carregamento de cenas, como os objetos da nova cena se conectam a ele? Em um protótipo consolidado, evitamos arrastar referências manuais de objetos que estão em cenas diferentes.</p>
+                    <p>Os scripts da cena devem buscar suas dependências no <code>Start</code> ou utilizar um padrão de Eventos (Observer Pattern). O uso de <code>GameManager.Instance</code> permite que um botão de "Reiniciar" chame a função correta sem precisar que o desenvolvedor conecte o botão no Editor da Unity, garantindo que a build standalone funcione corretamente.</p>
+                </div>
+            </section>
+
+            <!-- Seção 2 -->
+            <section id="preparacao">
+                <div class="glass-panel">
+                    <h2>2. Preparação para o Teste: Builds e Configurações</h2>
+                    <p>O Peer Review exige que o testador jogue o seu protótipo em um ambiente isolado, sem o auxílio do painel da Unity. Para isso, a geração de uma Build é mandatória.</p>
+                    
+                    <img src="placeholder.png" alt="Espaço para imagem - Janela de Build Settings da Unity" class="image-placeholder">
+                    <p class="img-caption">Figura: Exemplo da janela Build Settings com as cenas ordenadas corretamente.</p>
+
+                    <h3>2.1. Configurações de Compilação (Build Settings)</h3>
+                    <p>A janela <code>File &gt; Build Settings</code> é o centro de controle para a exportação.</p>
+                    <ul>
+                        <li><strong>Scenes In Build:</strong> A ordem das cenas é vital. A cena no índice <code>0</code> será a primeira a ser carregada. Se a sua cena de Menu não estiver no índice <code>0</code>, o jogo iniciará no meio da ação, causando confusão imediata ao testador.</li>
+                        <li><strong>Player Settings:</strong> Antes de clicar em Build, as configurações do jogador (<code>Edit &gt; Project Settings &gt; Player</code>) definem a identidade do jogo. Nome do produto, empresa, ícone e, criticamente, as configurações de Resolução. Para protótipos de teste, é altamente recomendado habilitar a opção <code>Run In Background</code>, garantindo que o jogo não congele caso o testador clique em um bloco de notas em um segundo monitor para anotar um bug.</li>
+                    </ul>
+
+                    <h3>2.2. Expondo Logs na Build (Development Build)</h3>
+                    <p>Durante a fase de testes, o console da Unity não estará disponível. Se ocorrer um <code>NullReferenceException</code>, o jogador verá apenas o jogo quebrar ou um comportamento anômalo, sem saber o que causou.</p>
+                    <p>Ao compilar o protótipo para o Peer Review, marque a caixa <strong>Development Build</strong> nas configurações de Build. Isso permite duas coisas fundamentais:</p>
+                    <ol>
+                        <li>Habilita o Autoconnect Profiler (que veremos no desafio final).</li>
+                        <li>Pode exibir mensagens de erro diretamente no canto da tela (dependendo das configurações do Player) e gera um arquivo de texto <code>Player.log</code> muito mais detalhado na máquina do testador.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Seção 3 -->
+            <section id="balanceamento">
+                <div class="glass-panel">
+                    <h2>3. Arquitetura para Balanceamento Rápido</h2>
+                    <p>Durante o Peer Review, o feedback mais comum não será sobre quebras de código, mas sobre o "sentimento" do jogo (Game Feel) e balanceamento. "O pulo está muito flutuante", "O inimigo tem muita vida", "As armas dão pouco dano".</p>
+                    <p>Se esses valores estiverem fixos (Hardcoded) nos scripts, ou espalhados em dezenas de prefabs, você perderá horas ajustando valores. A consolidação exige centralização de variáveis de design.</p>
+
+                    <h3>3.1. ScriptableObjects como Banco de Dados de Balanceamento</h3>
+                    <p>Os <code>ScriptableObjects</code> são contêineres de dados que não precisam ser anexados a um GameObject. Eles vivem na pasta de projeto (Assets) e servem como a ferramenta perfeita para Designers de Jogos ajustarem o balanceamento sem abrir um único script.</p>
+
+                    <p><strong>Criando um Data Container:</strong></p>
+                    <div class="code-container">
+                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>using UnityEngine;
+
+[CreateAssetMenu(fileName = "NewEnemyStats", menuName = "Balancing/Enemy Stats")]
+public class EnemyStats : ScriptableObject
+{
+    [Header("Atributos Básicos")]
+    public float maxHealth = 100f;
+    public float movementSpeed = 3.5f;
+    
+    [Header("Combate")]
+    public float attackDamage = 10f;
+    public float attackCooldown = 2f;
+}</code></pre>
+                    </div>
+
+                    <img src="placeholder.png" alt="Espaço para imagem - Inspetor exibindo um Scriptable Object de EnemyStats" class="image-placeholder">
+                    <p class="img-caption">Figura: Inspector da Unity exibindo as variáveis do EnemyStats prontas para ajuste.</p>
+
+                    <p>Com este script criado, você pode clicar com o botão direito na pasta de projeto, selecionar <code>Create &gt; Balancing &gt; Enemy Stats</code> e criar arquivos de configuração diferentes para o Inimigo Rápido, Inimigo Tanque, etc.</p>
+
+                    <p>No script do seu inimigo (<code>EnemyController</code>), você referencia o ScriptableObject em vez de declarar as variáveis individualmente:</p>
+                    <div class="code-container">
+                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>public class EnemyController : MonoBehaviour
+{
+    public EnemyStats stats; // Referência ao ScriptableObject
+    private float currentHealth;
+
+    private void Start()
+    {
+        currentHealth = stats.maxHealth;
+    }
+}</code></pre>
+                    </div>
+
+                    <blockquote>
+                        <strong>Prática de Aquecimento 2:</strong><br>
+                        Qual a principal vantagem, do ponto de vista de uso de memória, de instanciar 100 inimigos na cena utilizando um único arquivo <code>ScriptableObject</code> para definir seus atributos de base, em comparação a ter essas variáveis definidas diretamente dentro do script <code>EnemyController</code> em cada prefab? (Responda mentalmente e confira o gabarito).
+                    </blockquote>
+                </div>
+            </section>
+
+            <!-- Seção 4 -->
+            <section id="estudo">
+                <div class="glass-panel">
+                    <h2>4. Estudo de Caso e Metodologia: Avaliação Cruzada (Peer Review)</h2>
+                    <p>Agora que o protótipo está estruturado e parametrizado, iniciamos a fase central da aula: jogar, analisar e documentar. A Avaliação Cruzada simula o ambiente real de desenvolvimento, onde o setor de QA reporta falhas para o setor de Engenharia e Design.</p>
+
+                    <h3>4.1. Como Jogar com um Olhar Crítico</h3>
+                    <p>Jogar para avaliar é diferente de jogar para se divertir. Como testador do projeto do seu colega, você deve adotar três posturas:</p>
+                    <ol>
+                        <li><strong>O Usuário Novato:</strong> Inicie o jogo e perceba se os controles estão claros. Existe feedback visual quando uma ação é tomada? Os botões de interface indicam o que fazem?</li>
+                        <li><strong>O Explorador de Limites (Edge Cases):</strong> Tente quebrar o jogo intencionalmente. Pressione botões simultaneamente, tente sair dos limites do mapa, pule em superfícies irregulares, tente abrir o menu de pausa durante a animação de morte.</li>
+                        <li><strong>O Game Designer:</strong> O jogo oferece um desafio justo? O ritmo (pacing) está adequado? A punição por falhar é muito branda ou muito severa?</li>
+                    </ol>
+
+                    <h3>4.2. Documentação de Bugs: A Anatomia de um Bom Report</h3>
+                    <p>Dizer para um desenvolvedor "O pulo está quebrado" é inútil. Um bom relatório de bug deve fornecer o caminho exato para a reprodução do erro. Na indústria, utilizamos um formato estrito.</p>
+                    
+                    <p>Todo relatório de bug na sua avaliação cruzada deve conter:</p>
+                    <ul>
+                        <li><strong>Título Curto e Descritivo:</strong> Ex: "Jogador atravessa a parede esquerda do nível 2 ao usar o dash."</li>
+                        <li><strong>Severidade:</strong> (Crítico, Alto, Médio, Baixo). Um bug que trava o jogo é Crítico. Uma textura levemente esticada é Baixo.</li>
+                        <li><strong>Passos para Reproduzir (Steps to Reproduce):</strong>
+                            <ol>
+                                <li>Carregue o Nível 2.</li>
+                                <li>Aproxime-se da parede no final do corredor principal.</li>
+                                <li>Cole o personagem na parede e ative a habilidade de Dash.</li>
+                            </ol>
+                        </li>
+                        <li><strong>Resultado Esperado:</strong> O jogador deve colidir com a parede e a animação de dash deve ser interrompida.</li>
+                        <li><strong>Resultado Obtido (Atual):</strong> O jogador atravessa a geometria, caindo em um limbo infinito.</li>
+                    </ul>
+
+                    <h3>4.3. Feedback de Design e Balanceamento</h3>
+                    <p>Além dos bugs técnicos, a avaliação cruzada abrange propostas de ajuste. O feedback deve ser sempre construtivo e, se possível, acompanhado de uma sugestão mensurável.</p>
+                    <p><em>Incorreto:</em> "O chefe é muito difícil, morri toda hora."</p>
+                    <p><em>Correto:</em> "O chefe não fornece tempo de leitura (telegraphing) antes do ataque giratório, tornando a esquiva baseada em sorte, não em reflexo. Sugestão: Aumentar o tempo de preparação da animação em 0.5 segundos ou diminuir o alcance do ataque."</p>
+                </div>
+            </section>
+
+            <!-- Seção 5 -->
+            <section id="integracao">
+                <div class="glass-panel">
+                    <h2>5. Integração de Correções e Refatoração</h2>
+                    <p>Após receber o relatório do seu avaliador, começa o trabalho de consolidação final. O objetivo é triar os relatórios recebidos.</p>
+                    <ol>
+                        <li><strong>Correção de Crashes e Blockers:</strong> Primeiro, resolva qualquer erro que impeça o jogo de ser finalizado. NullReferenceExceptions geralmente vêm de dependências não injetadas na arquitetura.</li>
+                        <li><strong>Ajuste Fino (Tuning):</strong> Com base no feedback de design, abra seus <code>ScriptableObjects</code> e ajuste os números. Se você estruturou bem no Passo 3, isso levará minutos, não horas.</li>
+                        <li><strong>Refatoração Tática:</strong> Se o avaliador encontrou um exploit de mecânica de física, talvez você precise alterar a ordem de execução do código de <code>Update</code> para <code>FixedUpdate</code> nos cálculos de gravidade.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Seção 6 -->
+            <section id="ferramentas">
+                <div class="glass-panel">
+                    <h2>6. Ferramentas Avançadas de Suporte Visual</h2>
+                    <p>Quando o testador lhe relata um bug complexo, muitas vezes é difícil entender o estado das variáveis que causaram o erro. Implementar ferramentas visuais de debug consolida ainda mais sua habilidade como programador técnico.</p>
+
+                    <h3>O Poder do Debug.DrawRay e Gizmos</h3>
+                    <p>Para problemas envolvendo detecção de colisões, linha de visão de IA ou alcances de ataque, renderizar as linhas lógicas na tela do Editor ajuda a validar a matemática instantaneamente.</p>
+
+                    <div class="code-container">
+                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>private void Update()
+{
+    // Lógica do Raycast
+    RaycastHit hit;
+    Vector3 forward = transform.TransformDirection(Vector3.forward) * 10;
+    
+    if (Physics.Raycast(transform.position, forward, out hit))
+    {
+        // Desenha uma linha VERDE se o raycast atingiu algo
+        Debug.DrawRay(transform.position, forward, Color.green);
+    }
+    else
+    {
+        // Desenha uma linha VERMELHA se não atingiu nada
+        Debug.DrawRay(transform.position, forward, Color.red);
+    }
+}</code></pre>
+                    </div>
+                    <img src="placeholder.png" alt="Espaço para imagem - Scene View mostrando linhas do Debug.DrawRay" class="image-placeholder">
+                    <p class="img-caption">Figura: Representação visual do Raycast no editor da Unity facilitando o debugging.</p>
+                    <p>Utilize essa técnica para verificar se os sistemas físicos estão operando conforme o testador esperava.</p>
+                </div>
+            </section>
+
+            <!-- Seção 7 -->
+            <section id="desafio">
+                <div class="glass-panel">
+                    <h2>7. Desafio Final</h2>
+                    <p>Este desafio amarra todos os conceitos da aula e exige a execução real da metodologia de avaliação cruzada.</p>
+                    <p><strong>Objetivo:</strong> Consolidar, testar, relatar e refinar.</p>
+                    
+                    <p><strong>Passo 1: Preparação do Protótipo (Consolidação)</strong></p>
+                    <ul>
+                        <li>Migre os atributos vitais do seu personagem principal e do inimigo para um sistema baseado em <code>ScriptableObjects</code>.</li>
+                        <li>Certifique-se de que seu <code>GameManager</code> seja capaz de lidar com transições completas: Menu -&gt; Jogo -&gt; Game Over -&gt; Menu.</li>
+                        <li>Faça uma build do tipo "Development Build".</li>
+                    </ul>
+
+                    <p><strong>Passo 2: Avaliação Cruzada (O papel do QA)</strong></p>
+                    <ul>
+                        <li>Troque sua build com a de um colega (ou, caso esteja estudando sozinho, baixe um projeto de código aberto na Unity ou uma demonstração em fase alpha em plataformas independentes).</li>
+                        <li>Jogue o projeto ativamente procurando por falhas durante pelo menos 30 minutos.</li>
+                        <li>Redija um documento técnico contendo:
+                            <ul>
+                                <li>No mínimo 2 Relatórios de Bugs técnicos detalhados (com Passos para Reproduzir).</li>
+                                <li>No mínimo 2 Propostas de Balanceamento baseadas no Game Feel.</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <p><strong>Passo 3: Pesquisa e Investigação - O Unity Profiler</strong></p>
+                    <ul>
+                        <li>O seu testador (ou você mesmo testando) relatou que, quando muitos projéteis são disparados na tela, o jogo apresenta "quedas de frame" (gargalos de performance).</li>
+                        <li><strong>Tarefa de Pesquisa:</strong> Pesquise na documentação oficial da Unity sobre a ferramenta <strong>Unity Profiler</strong>.</li>
+                        <li>Escreva um parágrafo resumindo: Como abrir o Profiler, qual aba utilizar para identificar se o gargalo está ocorrendo devido a problemas no processador (CPU) pela execução repetitiva de código pesado ou pela placa de vídeo (GPU), e como isolar métodos específicos do seu script no gráfico de performance.</li>
+                    </ul>
+                    <img src="placeholder.png" alt="Espaço para imagem - Interface do Unity Profiler identificando gargalos" class="image-placeholder">
+                    <p class="img-caption">Figura: Interface do Unity Profiler sendo utilizada para análise de performance.</p>
+
+                    <p><strong>Passo 4: Iteração Final</strong></p>
+                    <ul>
+                        <li>Pegue o relatório que você recebeu do seu colega (ou auto-avaliação).</li>
+                        <li>Aplique as correções e ajustes de variáveis.</li>
+                        <li>Gere a Build Final revisada.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Gabaritos -->
+            <section id="gabaritos">
+                <div class="glass-panel">
+                    <h2>[GABARITOS E RESOLUÇÕES]</h2>
+                    <p><strong>AVISO: Não avance antes de tentar resolver os problemas por conta própria! A prática deliberada é essencial para fixar o aprendizado.</strong></p>
+                    
+                    <h3>Gabarito - Prática de Aquecimento 1</h3>
+                    <p>Para pausar o jogo efetivamente afetando a física e as animações baseadas no tempo delta, modificamos a propriedade <code>Time.timeScale</code>. O método atualizado ficaria:</p>
+                    <div class="code-container">
+                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>public void ChangeState(GameState newState)
+{
+    CurrentState = newState;
+    
+    if (newState == GameState.Paused)
+    {
+        Time.timeScale = 0f; // Congela o tempo lógico
+    }
+    else if (newState == GameState.Playing)
+    {
+        Time.timeScale = 1f; // Retorna o tempo ao normal
+    }
+}</code></pre>
+                    </div>
+                    <p><em>Nota arquitetural:</em> É importante lembrar que funções como <code>Update</code> continuam a rodar com <code>Time.timeScale = 0</code>, no entanto, <code>Time.deltaTime</code> retornará zero. Portanto, lógicas independentes do pause devem utilizar <code>Time.unscaledDeltaTime</code> (por exemplo, animações de botões no menu de pause).</p>
+
+                    <h3>Gabarito - Prática de Aquecimento 2</h3>
+                    <p>A principal vantagem é a <strong>redução drástica do consumo de memória (Memory Footprint)</strong>.</p>
+                    <p>Se você declarar 5 variáveis numéricas diretamente no script de cada inimigo, instanciar 100 inimigos fará com que a memória aloque essas variáveis 100 vezes de forma individual.</p>
+                    <p>Ao utilizar o <code>ScriptableObject</code>, o arquivo de dados é carregado na memória apenas <strong>uma vez</strong>, independentemente de existirem 1, 100 ou 10.000 instâncias de inimigos na cena. Todos eles farão referência via ponteiros para o mesmo objeto em memória, otimizando a arquitetura do jogo consideravelmente e centralizando o ponto de alteração dos valores numéricos em um único local para o Game Designer.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Intersection Observer para reveal on scroll (suave fadeIn/up)
+        document.addEventListener("DOMContentLoaded", () => {
+            const sections = document.querySelectorAll("section");
+            const observerOptions = {
+                root: null,
+                rootMargin: "0px",
+                threshold: 0.15
+            };
+
+            const sectionObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                sectionObserver.observe(section);
+            });
+        });
+
+        // Função de copiar para área de transferência
+        function copyCode(button) {
+            const pre = button.nextElementSibling;
+            const codeText = pre.innerText;
+
+            navigator.clipboard.writeText(codeText).then(() => {
+                const originalText = button.innerText;
+                button.innerText = "Copiado!";
+                button.style.backgroundColor = "var(--accent-purple)";
+                button.style.color = "#fff";
+                button.style.borderColor = "var(--accent-purple)";
+
+                setTimeout(() => {
+                    button.innerText = originalText;
+                    button.style.backgroundColor = "rgba(0, 243, 255, 0.1)";
+                    button.style.color = "var(--accent-cyan)";
+                    button.style.borderColor = "var(--accent-cyan)";
+                }, 2000);
+            }).catch(err => {
+                console.error('Falha ao copiar: ', err);
+            });
+        }
+    </script>
+</body>
+</html>

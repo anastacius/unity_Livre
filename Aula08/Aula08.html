@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 8: Inserção de Elementos In-Game e Integração de Sistemas</title>
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --text-color: #e0e2ec;
+            --accent-purple: #b026ff;
+            --accent-cyan: #00f3ff;
+            --glass-bg: rgba(20, 22, 35, 0.6);
+            --glass-border: rgba(0, 243, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            z-index: 100;
+        }
+
+        nav h2 {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px var(--accent-cyan);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            display: block;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            background: rgba(176, 38, 255, 0.1);
+            color: var(--accent-purple);
+            text-shadow: 0 0 8px var(--accent-purple);
+            transform: translateX(5px);
+        }
+
+        .btn-back {
+            margin-top: auto;
+            background: transparent;
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            padding: 0.8rem;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1) inset;
+        }
+
+        .btn-back:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px var(--accent-cyan);
+        }
+
+        /* Main Content */
+        main {
+            margin-left: 280px;
+            padding: 0;
+            width: calc(100% - 280px);
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 4rem 10%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            color: var(--accent-purple);
+            text-shadow: 0 0 15px var(--accent-purple);
+            font-size: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px var(--accent-cyan);
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: #fff;
+            font-size: 1.5rem;
+            margin: 1.5rem 0 1rem;
+        }
+
+        p, ul, ol {
+            margin-bottom: 1.2rem;
+            font-size: 1.1rem;
+        }
+
+        ul, ol {
+            padding-left: 2rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        strong {
+            color: var(--accent-cyan);
+        }
+
+        blockquote {
+            background: rgba(176, 38, 255, 0.05);
+            border-left: 4px solid var(--accent-purple);
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        img {
+            max-width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+            margin: 2rem 0;
+            display: block;
+        }
+
+        /* Code Blocks */
+        .code-container {
+            position: relative;
+            margin: 2rem 0;
+        }
+
+        pre {
+            background: #08090d;
+            border: 1px solid rgba(176, 38, 255, 0.3);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            color: #a9b7c6;
+            font-family: 'Courier New', Courier, monospace;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+        }
+
+        code {
+            font-family: inherit;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--glass-bg);
+            color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            nav {
+                position: static;
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--glass-border);
+            }
+            main {
+                margin-left: 0;
+                width: 100%;
+            }
+            section {
+                padding: 3rem 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h2>Navegação</h2>
+        <ul>
+            <li><a href="#introducao">Introdução</a></li>
+            <li><a href="#acoplamento">1. O Problema do Acoplamento</a></li>
+            <li><a href="#estruturando">2. Estruturando os Componentes Base</a></li>
+            <li><a href="#controlador">3. O Controlador Principal</a></li>
+            <li><a href="#estado">4. Gerenciamento de Estado Básico</a></li>
+            <li><a href="#eventos">5. Eventos e Comunicação Desacoplada</a></li>
+            <li><a href="#desafio">6. Desafio Final</a></li>
+            <li><a href="#gabarito">Gabaritos e Resoluções</a></li>
+        </ul>
+        <a href="../index.html" class="btn-back">VOLTAR AO MENU</a>
+    </nav>
+
+    <main>
+        <section id="introducao">
+            <h1>Aula 8: Inserção de Elementos In-Game e Integração de Sistemas</h1>
+            <h2>Introdução</h2>
+            <p>Nas aulas anteriores, desenvolvemos diversas mecânicas isoladas: captura de entrada de dados (inputs), detecção de colisões e lógicas matemáticas de movimento. No entanto, um jogo não é feito de sistemas que operam no vácuo. O verdadeiro desafio da programação de jogos, e onde a arquitetura de software se faz mais necessária, é a integração.</p>
+            <p>A integração de sistemas consiste em fazer com que diferentes scripts e componentes conversem entre si de maneira eficiente, segura e escalável. Nesta aula, abordaremos a resolução de um problema clássico: como conectar mecânicas de movimento, colisões e entradas de dados em um único script de controle coeso para o personagem principal, sem criar o temido "Código Espaguete" (onde tudo depende de tudo e qualquer alteração quebra o jogo inteiro).</p>
+        </section>
+
+        <section id="acoplamento">
+            <h2>1. O Problema do Acoplamento e a Necessidade de um Controlador</h2>
+            <p>Quando começamos a programar em Unity, é muito comum colocarmos toda a lógica dentro de um único script, frequentemente chamado de <code>Player.cs</code>. Este script acaba lendo o teclado, aplicando força no Rigidbody, tocando sons e alterando animações.</p>
+            <p>Embora isso funcione para protótipos extremamente pequenos, à medida que o jogo cresce, esse script se torna impossível de manter. Surge então o conceito de <strong>Desacoplamento</strong>.</p>
+            <p>O desacoplamento significa separar as responsabilidades. Teremos um script focado apenas em ler o teclado, outro focado apenas em aplicar a física, e outro responsável por verificar o chão. O papel do Controlador Principal (o nosso <code>PlayerController</code>) será atuar como um "Maestro", lendo as intenções do sistema de Input e repassando as ordens para os sistemas de Movimento, condicionado aos dados do sistema de Colisão.</p>
+            
+            <h3>Prática Contínua 1: Reflexão de Arquitetura</h3>
+            <p>Antes de prosseguirmos, observe a seguinte estrutura de scripts hipotética:</p>
+            <ul>
+                <li><code>InputReader.cs</code>: Lê as teclas WASD e Espaço.</li>
+                <li><code>GroundDetector.cs</code>: Lança um Raycast para baixo e retorna verdadeiro se tocar no chão.</li>
+                <li><code>MovementMotor.cs</code>: Recebe um vetor de direção e aplica no Rigidbody.</li>
+            </ul>
+            <blockquote>
+                <strong>Provocação:</strong> Se o jogador apertar a tecla de pulo (Espaço), qual script deve tomar a decisão final de aplicar a força vertical? O <code>InputReader</code>, o <code>GroundDetector</code>, o <code>MovementMotor</code> ou um quarto script? Pense sobre a responsabilidade de cada um antes de continuar a leitura.
+            </blockquote>
+        </section>
+
+        <section id="estruturando">
+            <h2>2. Estruturando os Componentes Base</h2>
+            <p>Para que nossa integração funcione perfeitamente, precisamos que os componentes base existam e estejam focados em suas tarefas. Vamos simular a criação destes componentes modulares.</p>
+
+            <h3>O Gerenciador de Inputs (<code>InputManager</code>)</h3>
+            <p>A responsabilidade deste script é pura e simplesmente saber o que o jogador quer fazer. Ele não move o personagem.</p>
+            
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>using UnityEngine;
+
+public class InputManager : MonoBehaviour
+{
+    public Vector2 MovementInput { get; private set; }
+    public bool JumpRequested { get; private set; }
+
+    void Update()
+    {
+        float moveX = Input.GetAxisRaw("Horizontal");
+        float moveY = Input.GetAxisRaw("Vertical");
+        MovementInput = new Vector2(moveX, moveY).normalized;
+
+        JumpRequested = Input.GetButtonDown("Jump");
+    }
+
+    // Método para consumir o pulo e evitar que o personagem pule repetidamente
+    // com um único toque na tecla.
+    public void ConsumeJump()
+    {
+        JumpRequested = false;
+    }
+}</code></pre>
+            </div>
+
+            <h3>O Detector de Chão (<code>GroundDetector</code>)</h3>
+            <p>Responsável apenas por análises espaciais e colisões.</p>
+
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>using UnityEngine;
+
+public class GroundDetector : MonoBehaviour
+{
+    [Header("Configurações de Colisão")]
+    [SerializeField] private Transform groundCheckPoint;
+    [SerializeField] private float checkRadius = 0.2f;
+    [SerializeField] private LayerMask groundLayer;
+
+    public bool IsGrounded { get; private set; }
+
+    void Update()
+    {
+        // Realiza um teste de esfera na posição configurada
+        IsGrounded = Physics.CheckSphere(groundCheckPoint.position, checkRadius, groundLayer);
+    }
+
+    // Desenha a esfera no Editor para facilitar o debug visual
+    private void OnDrawGizmos()
+    {
+        if (groundCheckPoint != null)
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(groundCheckPoint.position, checkRadius);
+        }
+    }
+}</code></pre>
+            </div>
+
+            <h3>O Motor de Movimento (<code>MovementMotor</code>)</h3>
+            <p>Responsável por interagir com o componente Rigidbody de maneira segura.</p>
+
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class MovementMotor : MonoBehaviour
+{
+    private Rigidbody rb;
+    private Vector3 currentVelocity;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
+
+    public void Move(Vector3 direction, float speed)
+    {
+        Vector3 targetVelocity = direction * speed;
+        // Preserva a velocidade Y (gravidade)
+        targetVelocity.y = rb.velocity.y; 
+        
+        rb.velocity = targetVelocity;
+    }
+
+    public void Jump(float jumpForce)
+    {
+        // Zera a velocidade Y antes de aplicar o pulo para ter consistência
+        rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z);
+        rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+    }
+}</code></pre>
+            </div>
+
+            <h3>Prática Contínua 2: Análise de Código</h3>
+            <p>Observe o script <code>MovementMotor</code>. Ele exige a presença de um <code>Rigidbody</code> através da tag <code>[RequireComponent]</code>.</p>
+            <blockquote>
+                <strong>Exercício:</strong> Escreva em um bloco de notas quais seriam os passos no Editor da Unity para configurar um GameObject que utilizasse os três scripts acima. Que componentes estariam no mesmo objeto? Quais precisariam de objetos filhos?
+            </blockquote>
+        </section>
+
+        <section id="controlador">
+            <h2>3. O Controlador Principal: Conectando os Fios</h2>
+            <p>Agora que temos nossos subsistemas, o problema a ser resolvido é conectá-los. O <code>InputManager</code> não conhece o <code>MovementMotor</code>, e nenhum dos dois sabe sobre o <code>GroundDetector</code>. Essa ignorância mútua é excelente para a arquitetura, pois evita bugs em cascata.</p>
+            <p>Entra em cena o <code>PlayerController</code>. Ele irá ler as informações (Input e GroundDetector) e enviar comandos (MovementMotor).</p>
+            
+            <img src="placeholder.png" alt="Espaço para imagem - Representação visual da arquitetura Controlador, Motor, Detector de Chão e Input">
+
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>using UnityEngine;
+
+public class PlayerController : MonoBehaviour
+{
+    [Header("Referências dos Sistemas")]
+    [SerializeField] private InputManager input;
+    [SerializeField] private GroundDetector groundDetector;
+    [SerializeField] private MovementMotor motor;
+
+    [Header("Atributos do Personagem")]
+    [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private float jumpForce = 7f;
+
+    void Update()
+    {
+        HandleMovement();
+        HandleJump();
+    }
+
+    private void HandleMovement()
+    {
+        // 1. Coletar a intenção de movimento
+        Vector2 inputDirection = input.MovementInput;
+
+        // 2. Converter de Vector2 (Input 2D) para Vector3 (Mundo 3D)
+        Vector3 moveDirection = new Vector3(inputDirection.x, 0f, inputDirection.y);
+
+        // 3. Enviar ordem ao Motor
+        motor.Move(moveDirection, moveSpeed);
+    }
+
+    private void HandleJump()
+    {
+        // O Controlador toma a decisão baseado em múltiplas fontes
+        if (input.JumpRequested && groundDetector.IsGrounded)
+        {
+            motor.Jump(jumpForce);
+            
+            // Consome o input de pulo para não disparar várias vezes no mesmo frame
+            input.ConsumeJump();
+        }
+    }
+}</code></pre>
+            </div>
+
+            <p>Esta estrutura demonstra o padrão "Composição". O <code>PlayerController</code> <em>é composto</em> por um conjunto de comportamentos modulares. Se precisarmos mudar a forma como capturamos o input (por exemplo, migrando para o novo Input System da Unity), modificaremos ou trocaremos apenas o <code>InputManager</code>. O <code>PlayerController</code> e o <code>MovementMotor</code> permanecerão inalterados.</p>
+        </section>
+
+        <section id="estado">
+            <h2>4. Gerenciamento de Estado Básico</h2>
+            <p>Até agora, as ações estão soltas no método <code>Update</code>. Conforme novas integrações forem necessárias (como adicionar animações ou ataques), precisaremos saber em qual estado o jogador se encontra.</p>
+            <p>Uma Máquina de Estados (State Machine) simples resolve esse problema. O controlador passará a gerenciar não apenas a troca de informações, mas o "Estado" atual do personagem.</p>
+            <p>Vamos implementar um <code>enum</code> para mapear os estados.</p>
+
+            <h3>Prática Contínua 3: Criando Estados</h3>
+            <p>Vamos modificar nosso <code>PlayerController</code> para incluir estados.</p>
+
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>public enum PlayerState
+{
+    Idle,
+    Walking,
+    Jumping,
+    Falling
+}
+
+// Dentro da classe PlayerController...
+private PlayerState currentState = PlayerState.Idle;
+
+private void UpdateState()
+{
+    if (!groundDetector.IsGrounded)
+    {
+        if (motor.GetComponent&lt;Rigidbody&gt;().velocity.y &gt; 0)
+            currentState = PlayerState.Jumping;
+        else
+            currentState = PlayerState.Falling;
+    }
+    else if (input.MovementInput.sqrMagnitude &gt; 0.01f)
+    {
+        currentState = PlayerState.Walking;
+    }
+    else
+    {
+        currentState = PlayerState.Idle;
+    }
+}</code></pre>
+            </div>
+
+            <blockquote>
+                <strong>Exercício:</strong> Integre o método <code>UpdateState()</code> dentro do ciclo de vida do Unity no <code>PlayerController</code>. Em seguida, modifique a lógica do <code>HandleJump()</code> para que o jogador só possa pular se o <code>currentState</code> for igual a <code>PlayerState.Walking</code> ou <code>PlayerState.Idle</code>.
+            </blockquote>
+        </section>
+
+        <section id="eventos">
+            <h2>5. Eventos e Comunicação Desacoplada (Delegates e Actions)</h2>
+            <p>Embora o nosso <code>PlayerController</code> centralize muito bem as lógicas, e se quisermos tocar um som de "Pulo" quando o pulo for executado? Ou levantar uma nuvem de poeira quando tocar o chão?</p>
+            <p>Colocar gerenciadores de Áudio e Partículas dentro do <code>PlayerController</code> começaria a inchar nosso script, quebrando a regra de responsabilidade única. A solução profissional para isso é o uso de <strong>Eventos</strong>.</p>
+            <p>Podemos usar o <code>System.Action</code> do C# para criar eventos que outros scripts possam escutar.</p>
+
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>using System;
+using UnityEngine;
+
+public class PlayerController : MonoBehaviour
+{
+    // ... código anterior ...
+
+    // Declaração dos eventos
+    public event Action OnJumpPerformed;
+    public event Action OnLanded;
+
+    private bool wasGrounded;
+
+    void Update()
+    {
+        HandleMovement();
+        HandleJump();
+        CheckLanding();
+    }
+
+    private void HandleJump()
+    {
+        if (input.JumpRequested && groundDetector.IsGrounded)
+        {
+            motor.Jump(jumpForce);
+            input.ConsumeJump();
+            
+            // Dispara o evento de pulo, caso haja interessados
+            OnJumpPerformed?.Invoke();
+        }
+    }
+
+    private void CheckLanding()
+    {
+        bool isGroundedNow = groundDetector.IsGrounded;
+
+        // Se no frame passado não estava no chão e agora está, ele aterrissou.
+        if (!wasGrounded && isGroundedNow)
+        {
+            OnLanded?.Invoke();
+        }
+
+        wasGrounded = isGroundedNow;
+    }
+}</code></pre>
+            </div>
+
+            <p>Agora, você poderia criar um script totalmente separado chamado <code>PlayerAudio.cs</code>:</p>
+
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>using UnityEngine;
+
+[RequireComponent(typeof(AudioSource))]
+public class PlayerAudio : MonoBehaviour
+{
+    [SerializeField] private PlayerController controller;
+    [SerializeField] private AudioClip jumpSound;
+    [SerializeField] private AudioClip landSound;
+    
+    private AudioSource audioSource;
+
+    void Awake()
+    {
+        audioSource = GetComponent&lt;AudioSource&gt;();
+    }
+
+    void OnEnable()
+    {
+        // Inscreve-se nos eventos
+        controller.OnJumpPerformed += PlayJumpSound;
+        controller.OnLanded += PlayLandSound;
+    }
+
+    void OnDisable()
+    {
+        // Remove a inscrição quando o objeto for desativado (Prevenção de Memory Leaks)
+        controller.OnJumpPerformed -= PlayJumpSound;
+        controller.OnLanded -= PlayLandSound;
+    }
+
+    private void PlayJumpSound()
+    {
+        audioSource.PlayOneShot(jumpSound);
+    }
+
+    private void PlayLandSound()
+    {
+        audioSource.PlayOneShot(landSound);
+    }
+}</code></pre>
+            </div>
+
+            <h3>Prática Contínua 4: Adicionando novos ouvintes</h3>
+            <blockquote>
+                <strong>Desafio Rápido:</strong> Com base na estrutura de eventos demonstrada acima, escreva mentalmente ou em um rascunho como você faria um script <code>PlayerVFX</code> que instância um prefab de poeira (<code>dustParticlePrefab</code>) na posição dos pés do personagem toda vez que o evento <code>OnLanded</code> for disparado.
+            </blockquote>
+        </section>
+
+        <section id="desafio">
+            <h2>6. Desafio Final</h2>
+            <p>Chegou o momento de testar suas habilidades arquiteturais em Unity. Você deverá criar uma integração completa e avançar um passo além, realizando uma pesquisa independente.</p>
+            
+            <p><strong>Objetivo:</strong><br>
+            Construir um sistema que utilize todos os conceitos da aula de hoje (Input, Motor, Detecção, Controlador Principal) e adicionar um sistema de Atributos modular baseado em <code>ScriptableObjects</code>.</p>
+            
+            <p><strong>A Tarefa:</strong></p>
+            <ol>
+                <li>Monte o <code>PlayerController</code> conectando os três sistemas básicos fornecidos nos exemplos desta aula.</li>
+                <li>Adicione a lógica da Máquina de Estados e garanta que o jogador não possa pular enquanto estiver no estado <code>Falling</code> ou <code>Jumping</code>.</li>
+                <li>Implemente um evento <code>OnStartedWalking</code> e <code>OnStoppedWalking</code> baseados na mudança de estado.</li>
+            </ol>
+            
+            <p><strong>Pesquisa e Investigação:</strong><br>
+            Em vez de definir a <code>moveSpeed</code> e <code>jumpForce</code> diretamente no <code>PlayerController</code>, estude sobre o uso de <strong>Scriptable Objects</strong> na Unity.</p>
+            <ul>
+                <li>Crie uma classe chamada <code>PlayerStats</code> que herda de <code>ScriptableObject</code>.</li>
+                <li>Adicione as variáveis de velocidade e força do pulo dentro deste ScriptableObject.</li>
+                <li>Modifique o <code>PlayerController</code> para receber um objeto do tipo <code>PlayerStats</code> e extraia seus valores para aplicar na movimentação e no pulo.</li>
+            </ul>
+            
+            <p><em>Contexto da Pesquisa:</em> ScriptableObjects são ativos de dados na Unity. Eles permitem salvar valores independentes de cenas, sendo uma prática amplamente utilizada para balanceamento de jogos por Game Designers sem necessidade de abrir scripts.</p>
+        </section>
+
+        <section id="gabarito">
+            <h2>GABARITOS E RESOLUÇÕES</h2>
+            
+            <blockquote>
+                <strong>AVISO: Não avance antes de tentar resolver os problemas por conta própria! A programação só se consolida através do esforço cognitivo de resolver os obstáculos.</strong>
+            </blockquote>
+
+            <h3>Resolução - Prática Contínua 1</h3>
+            <p><strong>Resposta:</strong> O quarto script (O Controlador Principal ou Maestro).<br>
+            O <code>InputReader</code> apenas detecta a tecla. O <code>GroundDetector</code> apenas reporta a física. O <code>MovementMotor</code> apenas executa a ordem cega. Quem toma a decisão de avaliar se "existe a vontade de pular" E "existe o chão para dar o impulso", e então emitir a ordem para o Motor, é o Controlador.</p>
+
+            <h3>Resolução - Prática Contínua 2</h3>
+            <p><strong>Passos no Editor:</strong></p>
+            <ol>
+                <li>Criar um GameObject chamado "Player".</li>
+                <li>Adicionar nele os componentes <code>Rigidbody</code>, <code>CapsuleCollider</code>, <code>PlayerController</code>, <code>InputManager</code> e <code>MovementMotor</code>.</li>
+                <li>Criar um GameObject filho vazio chamado "GroundCheck", posicionado na base (pés) da cápsula do Player.</li>
+                <li>Adicionar o script <code>GroundDetector</code> ao objeto "Player" (ou mesmo no GroundCheck, dependendo do design preferido. Se adicionado no Player, arraste a referência do transform do objeto filho "GroundCheck" para o slot no Inspector).</li>
+                <li>Configurar uma layer "Ground" para o cenário e designá-la na LayerMask do Detector.</li>
+            </ol>
+
+            <h3>Resolução - Prática Contínua 3</h3>
+            <p><strong>Código Integrado:</strong></p>
+            
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>void Update()
+{
+    UpdateState(); // Chamado a cada frame para manter o controle
+    HandleMovement();
+    HandleJump();
+}
+
+private void HandleJump()
+{
+    // Pula apenas se a intenção existir e o estado permitir
+    bool canJumpState = currentState == PlayerState.Idle || currentState == PlayerState.Walking;
+
+    if (input.JumpRequested && groundDetector.IsGrounded && canJumpState)
+    {
+        motor.Jump(jumpForce);
+        input.ConsumeJump();
+    }
+}</code></pre>
+            </div>
+
+            <h3>Resolução - Prática Contínua 4</h3>
+            <p><strong>Script PlayerVFX.cs:</strong></p>
+
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>using UnityEngine;
+
+public class PlayerVFX : MonoBehaviour
+{
+    [SerializeField] private PlayerController controller;
+    [SerializeField] private GameObject dustParticlePrefab;
+    [SerializeField] private Transform feetTransform;
+
+    void OnEnable()
+    {
+        controller.OnLanded += SpawnDust;
+    }
+
+    void OnDisable()
+    {
+        controller.OnLanded -= SpawnDust;
+    }
+
+    private void SpawnDust()
+    {
+        if(dustParticlePrefab != null && feetTransform != null)
+        {
+            Instantiate(dustParticlePrefab, feetTransform.position, Quaternion.identity);
+        }
+    }
+}</code></pre>
+            </div>
+
+            <h3>Resolução - Desafio Final (Pesquisa e Investigação - Scriptable Objects)</h3>
+            
+            <p><strong>1. O ScriptableObject (PlayerStats.cs):</strong></p>
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>using UnityEngine;
+
+[CreateAssetMenu(fileName = "NewPlayerStats", menuName = "Game Stats/Player Stats")]
+public class PlayerStats : ScriptableObject
+{
+    public float moveSpeed = 6f;
+    public float jumpForce = 8f;
+    
+    // Podem ser adicionados outros dados futuramente, como MaxHealth.
+}</code></pre>
+            </div>
+            
+            <p><em>Como criar na Unity:</em> Clique com botão direito na aba Project -> Create -> Game Stats -> Player Stats. Um arquivo de dados será gerado.</p>
+
+            <p><strong>2. A integração no PlayerController:</strong></p>
+            <div class="code-container">
+                <button class="copy-btn">Copiar</button>
+<pre><code>using System;
+using UnityEngine;
+
+public class PlayerController : MonoBehaviour
+{
+    [Header("Referências")]
+    [SerializeField] private InputManager input;
+    [SerializeField] private GroundDetector groundDetector;
+    [SerializeField] private MovementMotor motor;
+
+    [Header("Atributos via ScriptableObject")]
+    [SerializeField] private PlayerStats stats; // Referência ao arquivo gerado!
+
+    public event Action OnStartedWalking;
+    public event Action OnStoppedWalking;
+
+    private PlayerState currentState = PlayerState.Idle;
+    private PlayerState previousState = PlayerState.Idle;
+
+    void Update()
+    {
+        UpdateState();
+        HandleMovement();
+        HandleJump();
+    }
+
+    private void UpdateState()
+    {
+        previousState = currentState;
+
+        if (!groundDetector.IsGrounded)
+        {
+            currentState = motor.GetComponent&lt;Rigidbody&gt;().velocity.y &gt; 0 ? PlayerState.Jumping : PlayerState.Falling;
+        }
+        else if (input.MovementInput.sqrMagnitude &gt; 0.01f)
+        {
+            currentState = PlayerState.Walking;
+        }
+        else
+        {
+            currentState = PlayerState.Idle;
+        }
+
+        // Verificando mudança de estado para disparar eventos
+        if (previousState != PlayerState.Walking && currentState == PlayerState.Walking)
+        {
+            OnStartedWalking?.Invoke();
+        }
+        else if (previousState == PlayerState.Walking && currentState != PlayerState.Walking)
+        {
+            OnStoppedWalking?.Invoke();
+        }
+    }
+
+    private void HandleMovement()
+    {
+        Vector2 inputDir = input.MovementInput;
+        Vector3 moveDir = new Vector3(inputDir.x, 0, inputDir.y);
+        
+        // Utilizando o valor do ScriptableObject
+        motor.Move(moveDir, stats.moveSpeed); 
+    }
+
+    private void HandleJump()
+    {
+        bool canJump = currentState == PlayerState.Idle || currentState == PlayerState.Walking;
+
+        if (input.JumpRequested && groundDetector.IsGrounded && canJump)
+        {
+            // Utilizando o valor do ScriptableObject
+            motor.Jump(stats.jumpForce);
+            input.ConsumeJump();
+        }
+    }
+}</code></pre>
+            </div>
+            
+            <p>Esta arquitetura garante um código altamente manutenível, expansível e blindado contra modificações acidentais, permitindo uma integração limpa entre as intenções do jogador (inputs), o estado físico do mundo (detecção) e o resultado mecânico (motor).</p>
+        </section>
+    </main>
+
+    <script>
+        // Intersection Observer for Reveal on Scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.15
+        });
+
+        document.querySelectorAll('section').forEach((section) => {
+            observer.observe(section);
+        });
+
+        // Copy Code Button functionality
+        document.querySelectorAll('.copy-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const codeBlock = button.nextElementSibling.querySelector('code');
+                navigator.clipboard.writeText(codeBlock.innerText).then(() => {
+                    button.innerText = 'Copiado!';
+                    setTimeout(() => {
+                        button.innerText = 'Copiar';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Falha ao copiar texto: ', err);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 12: Construção do Arquivo Executável com Unity</title>
+    <style>
+        :root {
+            --bg-dark: #0d0e15;
+            --purple-neon: #b026ff;
+            --cyan-neon: #00f3ff;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --glass-bg: rgba(20, 22, 35, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            display: flex;
+        }
+
+        /* Sidebar Nav */
+        nav {
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            color: var(--cyan-neon);
+            border: 1px solid var(--cyan-neon);
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+        }
+        
+        .back-btn:hover {
+            background-color: var(--cyan-neon);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: block;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        nav ul li a:hover, nav ul li a.active {
+            color: #fff;
+            background: rgba(176, 38, 255, 0.1);
+            border-left: 3px solid var(--purple-neon);
+            text-shadow: 0 0 8px var(--purple-neon);
+        }
+
+        /* Main Content */
+        main {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            padding: 0;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 4rem 5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1, h2, h3, h4 {
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #fff;
+            text-shadow: 0 0 20px var(--purple-neon), 0 0 40px var(--purple-neon);
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            color: var(--cyan-neon);
+            text-shadow: 0 0 10px var(--cyan-neon);
+            margin-top: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--purple-neon);
+            margin-top: 2rem;
+        }
+
+        h4 {
+            font-size: 1.2rem;
+            color: #fff;
+            margin-top: 1.5rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 1.2rem;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+
+        ul li::marker {
+            color: var(--cyan-neon);
+        }
+
+        .highlight-box {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-left: 4px solid var(--purple-neon);
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        .code-container {
+            position: relative;
+            margin: 2rem 0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #11121a;
+            border: 1px solid #2a2d3e;
+            box-shadow: 0 0 15px rgba(0,0,0,0.6);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1a1b26;
+            padding: 8px 15px;
+            border-bottom: 1px solid #2a2d3e;
+        }
+
+        .code-lang {
+            color: var(--cyan-neon);
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .copy-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            color: #fff;
+            border-color: var(--purple-neon);
+            background: rgba(176, 38, 255, 0.2);
+            box-shadow: 0 0 8px rgba(176, 38, 255, 0.4);
+        }
+
+        pre {
+            padding: 1.5rem;
+            overflow-x: auto;
+            color: #a9b7c6;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            color: #d898ff;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        .image-placeholder {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        
+        .image-placeholder img {
+            max-width: 100%;
+            border-radius: 10px;
+            border: 2px solid rgba(0, 243, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        }
+
+        strong {
+            color: #fff;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple-neon), transparent);
+            margin: 3rem 0;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            nav {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 1rem;
+                border-right: none;
+                border-bottom: 1px solid var(--glass-border);
+            }
+            main {
+                margin-left: 0;
+                width: 100%;
+            }
+            section {
+                padding: 3rem 2rem;
+            }
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="../index.html" class="back-btn">&larr; Voltar ao Menu</a>
+        <ul id="nav-menu">
+            <li><a href="#intro" class="active">1. Introdução</a></li>
+            <li><a href="#anatomia">2. Anatomia de um Build</a></li>
+            <li><a href="#build-settings">3. Build Settings</a></li>
+            <li><a href="#player-settings">4. Player Settings</a></li>
+            <li><a href="#compilando">5. Compilando o Projeto</a></li>
+            <li><a href="#debugging">6. Testes e Debugging</a></li>
+            <li><a href="#otimizacao">7. Otimização de Build</a></li>
+            <li><a href="#desafio">8. Desafio Final</a></li>
+            <li><a href="#gabarito">9. Gabarito e Resoluções</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="intro">
+            <h1>Aula 12: Construção do Arquivo Executável com Unity</h1>
+            <p>Bem-vindo à Aula 12. Chegamos a um momento crucial no desenvolvimento de qualquer jogo: a transição do ambiente controlado do editor para o produto final e independente. O processo de "Build", ou construção, é onde a Unity compila todo o seu código, comprime seus recursos (texturas, áudios, modelos 3D) e gera um arquivo executável que pode ser distribuído e jogado em computadores que não possuem a engine instalada.</p>
+            <p>Nesta aula, abordaremos a resolução de problemas comuns nesse processo, aprenderemos a configurar adequadamente os parâmetros de compilação para a plataforma PC, e exploraremos como testar e depurar falhas que só aparecem quando o jogo roda fora da Unity.</p>
+            <p>Prepare-se para uma imersão técnica profunda. A qualidade do seu build dita a qualidade da experiência do seu usuário final.</p>
+        </section>
+
+        <section id="anatomia">
+            <h2>1. A Anatomia de um Build</h2>
+            <p>Quando você pressiona "Play" dentro do Unity Editor, a engine não compila o jogo da mesma forma que em um build final. O editor utiliza atalhos para iniciar rapidamente, carregando recursos dinamicamente da sua pasta de projeto e mantendo uma série de ferramentas de depuração ativas.</p>
+            <p>Em contrapartida, durante o processo de Build, a Unity executa várias etapas complexas:</p>
+            <ol>
+                <li><strong>Coleta de Cenas:</strong> Apenas as cenas explicitamente adicionadas à lista de compilação serão incluídas.</li>
+                <li><strong>Compilação de Código:</strong> Seus scripts C# são compilados e transformados em bibliotecas DLL (ou código nativo C++ caso utilize o IL2CPP).</li>
+                <li><strong>Processamento de Assets:</strong> Texturas são comprimidas, arquivos de áudio são codificados e modelos 3D são otimizados.</li>
+                <li><strong>Stripping:</strong> A engine remove partes de código e bibliotecas que não estão sendo utilizadas para reduzir o tamanho final do arquivo.</li>
+                <li><strong>Empacotamento:</strong> Tudo é consolidado em arquivos binários que o executável gerado saberá ler.</li>
+            </ol>
+            <p>A diferença fundamental entre rodar no editor e rodar no build gera um fenômeno muito comum: "Meu jogo funciona no Unity, mas quebra no executável". Isso ocorre por diferenças de tempo de carregamento (loading times), variáveis de ambiente ou recursos não referenciados que o editor perdoa, mas o build não.</p>
+
+            <div class="highlight-box">
+                <h3>Prática 1: Provocação Inicial</h3>
+                <p>Reflita sobre o seu projeto atual. Se você utilizou arquivos de texto soltos na sua pasta de projeto e tentou acessá-los via caminhos absolutos do seu computador (exemplo: <code>C:/Usuarios/SeuNome/jogo/dados.txt</code>), o que acontecerá no computador do jogador?</p>
+                <p><strong>Ação:</strong> Revise seus scripts e certifique-se de que caminhos absolutos locais não estão sendo usados. O correto é utilizar caminhos relativos ou pastas especiais como <code>Application.dataPath</code> e <code>Application.persistentDataPath</code>.</p>
+            </div>
+        </section>
+
+        <section id="build-settings">
+            <h2>2. Configurações de Construção (Build Settings)</h2>
+            <p>A janela <em>Build Settings</em> (acessada em <code>File &gt; Build Settings</code>) é o painel central para gerenciar a exportação do seu projeto.</p>
+            <div class="image-placeholder">
+                <img src="placeholder.png" alt="Espaço para imagem: Janela de Build Settings da Unity">
+            </div>
+
+            <h3>2.1 Scenes In Build</h3>
+            <p>A seção superior desta janela exibe as <em>Scenes In Build</em>. A cena que estiver na posição <code>0</code> (índice zero) será <strong>sempre</strong> a primeira a ser carregada quando o jogador abrir o executável.</p>
+            <ul>
+                <li>Para adicionar a cena atual, clique em <strong>Add Open Scenes</strong>.</li>
+                <li>Você pode arrastar as cenas diretamente da janela <em>Project</em> para a lista.</li>
+                <li>Cenas desmarcadas na caixa de seleção não serão compiladas no executável final.</li>
+            </ul>
+
+            <h3>2.2 Seleção de Plataforma</h3>
+            <p>Na lista <em>Platform</em>, selecionamos o alvo da nossa construção. Para esta aula, focaremos em <strong>PC, Mac &amp; Linux Standalone</strong>.</p>
+            <p>Se o botão <em>Switch Platform</em> estiver disponível, significa que o seu projeto está configurado para uma plataforma diferente. Mudar de plataforma força a Unity a reimportar todos os assets para o formato da nova plataforma, o que pode levar tempo.</p>
+
+            <h3>2.3 Arquitetura</h3>
+            <p>Para PC Standalone, o <em>Target Platform</em> define o sistema operacional (Windows, macOS, Linux). A <em>Architecture</em> define o processador alvo. Hoje, o padrão absoluto da indústria para PC é <strong>x86_64</strong> (64-bits). Fazer builds x86 (32-bits) está em desuso e limita o uso de memória RAM do seu jogo a cerca de 3 GB, o que pode causar travamentos severos em projetos 3D modernos.</p>
+
+            <div class="highlight-box">
+                <h3>Prática 2: Preparação do Ambiente</h3>
+                <p>Abra um projeto funcional que você possui.</p>
+                <ol>
+                    <li>Vá até <code>File &gt; Build Settings</code>.</li>
+                    <li>Assegure-se de que a plataforma <em>PC, Mac &amp; Linux Standalone</em> está ativa.</li>
+                    <li>Adicione pelo menos duas cenas: um Menu Principal e uma Fase do jogo.</li>
+                    <li>Ajuste a ordem arrastando o Menu Principal para o índice 0.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="player-settings">
+            <h2>3. Player Settings: A Identidade do Jogo</h2>
+            <p>O botão <em>Player Settings...</em> (no canto inferior esquerdo da janela Build Settings) abre as configurações do jogador, que ditam como a janela do sistema operacional tratará seu aplicativo. Vamos explorar as abas cruciais.</p>
+            <div class="image-placeholder">
+                <img src="placeholder.png" alt="Espaço para imagem: Janela de Player Settings na Unity">
+            </div>
+
+            <h3>3.1 Informações do Produto (Product Information)</h3>
+            <ul>
+                <li><strong>Company Name:</strong> O nome do seu estúdio ou o seu nome como desenvolvedor. Usado na criação das pastas de arquivos de save no sistema operacional do usuário.</li>
+                <li><strong>Product Name:</strong> O nome do jogo. Será o nome do executável e da pasta de dados gerada.</li>
+                <li><strong>Version:</strong> A versão do jogo (ex: 1.0.0). Crucial para controle e atualizações futuras.</li>
+            </ul>
+
+            <h3>3.2 Resolution and Presentation</h3>
+            <p>Nesta aba, definimos o comportamento inicial da janela.</p>
+            <ul>
+                <li><strong>Fullscreen Mode:</strong> Define se o jogo inicia em <em>Exclusive Fullscreen</em> (ocupa a tela inteira com máximo desempenho), <em>Fullscreen Window</em> (tela inteira em janela sem bordas, facilita o Alt+Tab) ou <em>Windowed</em> (modo janela).</li>
+                <li><strong>Default Is Native Resolution:</strong> Se marcado, o jogo tenta abrir na resolução nativa do monitor do usuário.</li>
+                <li><strong>Run In Background:</strong> Muito importante. Se desmarcado, o jogo congela completamente sua execução caso o jogador clique em outra janela. Para jogos multiplayer, isso causa desconexões instantâneas. Se você deseja que a música continue ou o processamento de rede se mantenha quando o jogo perder o foco, ative esta opção.</li>
+            </ul>
+
+            <h3>3.3 Splash Image</h3>
+            <p>É aqui que a tela de carregamento (com a logo da Unity e as suas logos) é configurada. A versão gratuita da Unity obriga a exibição do logo <em>Made with Unity</em>, mas você pode customizar o estilo (fundo escuro, claro, adicionar logos do seu próprio estúdio para aparecerem antes ou junto ao logo da engine).</p>
+            <div class="image-placeholder">
+                <img src="placeholder.png" alt="Espaço para imagem: Configuração de Splash Image na Unity">
+            </div>
+
+            <h3>3.4 Other Settings (Configurações Avançadas)</h3>
+            <p>Esta aba contém configurações extremamente técnicas de engenharia de software:</p>
+
+            <h4>Scripting Backend</h4>
+            <p>A Unity oferece dois motores de processamento de scripts:</p>
+            <ol>
+                <li><strong>Mono:</strong> Uma compilação rápida via JIT (Just-In-Time). Ideal para iterações durante o desenvolvimento. Gera builds velozes, mas o código executável pode ser facilmente decompilado.</li>
+                <li><strong>IL2CPP:</strong> Converte o código IL (Intermediate Language) gerado pelo C# em código C++ altamente otimizado antes de criar binários nativos. O resultado é um executável de alta performance e muito mais difícil de sofrer engenharia reversa. O tempo de compilação do build, contudo, é drasticamente maior. Recomenda-se para builds comerciais finais.</li>
+            </ol>
+
+            <h4>Api Compatibility Level</h4>
+            <p>Determina o subconjunto da biblioteca base do .NET que seus scripts podem utilizar.</p>
+            <ul>
+                <li><strong>.NET Standard 2.1:</strong> Menor tamanho, melhor compatibilidade com bibliotecas de terceiros modernas, ideal para a grande maioria dos projetos atuais.</li>
+                <li><strong>.NET Framework:</strong> Inclui bibliotecas maiores, usado quando você necessita de algum pacote antigo ou ferramenta pesada do ecossistema .NET que não funciona no Standard.</li>
+            </ul>
+
+            <div class="highlight-box">
+                <h3>Prática 3: Configuração de Executável Comercial</h3>
+                <ol>
+                    <li>Acesse as <em>Player Settings</em>.</li>
+                    <li>Modifique o <em>Company Name</em> para um nome fictício de estúdio e o <em>Product Name</em> para "Projeto Aula 12".</li>
+                    <li>Na aba <em>Resolution and Presentation</em>, mude o <em>Fullscreen Mode</em> para <em>Windowed</em> e ajuste a resolução padrão para 1280x720.</li>
+                    <li>Na aba <em>Other Settings</em>, se possuir os módulos instalados, tente mudar o <em>Scripting Backend</em> para <em>IL2CPP</em>. (Atenção: se a build falhar mais tarde, retorne para <em>Mono</em>, pois a instalação padrão não inclui os compiladores C++ nativos sem marcar a opção no Unity Hub).</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="compilando">
+            <h2>4. Compilando o Projeto</h2>
+            <p>Com as configurações prontas, retornamos ao <em>Build Settings</em>.</p>
+            <p>Temos dois botões principais: <strong>Build</strong> e <strong>Build And Run</strong>.</p>
+            <ul>
+                <li><strong>Build:</strong> Pede que você escolha uma pasta destino e compila o projeto.</li>
+                <li><strong>Build And Run:</strong> Compila e imediatamente executa o jogo após a finalização.</li>
+            </ul>
+
+            <h3>Boas Práticas de Estruturação de Pastas</h3>
+            <p>NUNCA salve o build final diretamente na pasta principal do seu projeto da Unity ou na pasta <em>Assets</em>. Isso causará corrupção de repositório, conflitos cíclicos e inclusão indevida dos arquivos compilados dentro do seu próprio projeto fonte.</p>
+            <p>Crie uma pasta separada, de preferência fora da estrutura interna do projeto, ou uma pasta chamada <code>Builds</code> na raiz principal (ao lado das pastas <em>Assets</em> e <em>ProjectSettings</em>), garantindo que ela esteja incluída no arquivo <code>.gitignore</code> se você usar controle de versão.</p>
+            <p>Ao construir para Windows, a Unity gera um arquivo <code>.exe</code>, um arquivo <code>UnityPlayer.dll</code>, e uma pasta <code>[NomeDoJogo]_Data</code>. Todos estes elementos devem permanecer juntos na mesma pasta para que o jogo funcione. Quando for enviar o jogo para alguém, você deve compactar todos estes arquivos (em um <code>.zip</code> ou <code>.rar</code>). Se enviar apenas o <code>.exe</code>, o jogo não funcionará no computador de destino.</p>
+        </section>
+
+        <section id="debugging">
+            <h2>5. Testes Pós-Unity e Debugging (Depuração de Build)</h2>
+            <p>Assim que o executável é gerado, começa a verdadeira provação do desenvolvedor. A regra de ouro é: jogue seu próprio build inteiro antes de enviá-lo ao público.</p>
+
+            <h3>5.1 Development Build</h3>
+            <p>Na janela de Build Settings, você encontra um checkbox chamado <strong>Development Build</strong>. Ao ativá-lo, a Unity fará as seguintes modificações silenciosas:</p>
+            <ul>
+                <li>Incluirá símbolos de depuração (debug symbols).</li>
+                <li>Mostrará mensagens de erro (<code>Debug.LogError</code> e Exceptions não tratadas) diretamente na tela, em um pequeno console no canto inferior.</li>
+                <li>Habilitará o <em>Autoconnect Profiler</em>, que permite que você utilize a janela Profiler da Unity conectada diretamente no executável em execução, analisando gargalos de CPU e memória do build final.</li>
+            </ul>
+            
+            <div class="image-placeholder">
+                <img src="placeholder.png" alt="Espaço para imagem: Console de erro em um Development Build">
+            </div>
+
+            <h3>5.2 Lendo os Logs do Jogo</h3>
+            <p>Quando um jogo trava sem exibir erros na tela e o editor já não está mais executando, você precisa ler o arquivo de Log. O Unity salva todo texto jogado pelo comando <code>Debug.Log</code>, assim como crashes internos da engine, em um arquivo de texto no sistema do usuário final.</p>
+            <p>No Windows, os arquivos <code>Player.log</code> e <code>Player-prev.log</code> (o log do último encerramento e do penúltimo encerramento, respectivamente) se encontram na seguinte pasta oculta:</p>
+            <code>%USERPROFILE%\AppData\LocalLow\[CompanyName]\[ProductName]</code>
+            
+            <p>No Linux:</p>
+            <code>~/.config/unity3d/[CompanyName]/[ProductName]/Player.log</code>
+            
+            <p>No macOS:</p>
+            <code>~/Library/Logs/[CompanyName]/[ProductName]/Player.log</code>
+
+            <p>Esses arquivos são os melhores amigos do desenvolvedor. Se um jogador reportar um bug que você não consegue reproduzir na sua máquina, a primeira coisa que você deve solicitar é que ele lhe envie o arquivo <code>Player.log</code>.</p>
+
+            <div class="highlight-box">
+                <h3>Prática 4: Geração de Falha e Análise</h3>
+                <p>Vamos simular um erro clássico.</p>
+                <ol>
+                    <li>Crie um script chamado <code>SimuladorDeFalha.cs</code>.</li>
+                    <li>No método <code>Start</code>, escreva: <code>Debug.Log("Iniciando Jogo.");</code></li>
+                    <li>Crie uma variável pública não iniciada: <code>public Transform alvo;</code></li>
+                    <li>No método <code>Update</code>, acesse o alvo sem verificação: <code>Debug.Log(alvo.position);</code></li>
+                    <li>Coloque o script em um objeto na cena. NÃO arraste nada para o campo <code>alvo</code>.</li>
+                    <li>Faça um Build com a opção <strong>Development Build</strong> ativa.</li>
+                    <li>Execute o jogo. Observe o erro vermelho de <em>NullReferenceException</em> brotando no canto da tela do build.</li>
+                    <li>Encerre o jogo, encontre o arquivo <code>Player.log</code> na sua máquina (usando os caminhos mostrados acima) e abra-o com um bloco de notas para enxergar exatamente a linha do seu código que causou a queda.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="otimizacao">
+            <h2>6. Otimização no Processo de Build</h2>
+            <p>Se o seu build final resulta em um arquivo de 5 Gigabytes para um jogo que deveria ser simples, é necessário analisar o tamanho do log de build. O Unity permite verificar o que está ocupando espaço.</p>
+            <p>Após fazer o build, você pode clicar nos três pontinhos verticais no canto superior direito do Console e acessar <code>Open Editor Log</code>.</p>
+            <div class="image-placeholder">
+                <img src="placeholder.png" alt="Espaço para imagem: Acesso ao Editor Log na Unity">
+            </div>
+            <p>Lá dentro, procure pela seção <strong>Build Report</strong>. Ele listará o tamanho total de compressão distribuído por tipo de asset:</p>
+            <ul>
+                <li>Textures: 75.2%</li>
+                <li>Meshes: 10.1%</li>
+                <li>Sounds: 12.3%</li>
+                <li>Scripts: 0.4%</li>
+            </ul>
+            <p>Isso permite localizar imediatamente de onde vem o peso excessivo. Se as texturas estão pesando demais, é hora de reduzir a <em>Max Size</em> (resolução máxima) delas nos <em>Import Settings</em> de cada textura. Se os sons estão pesando, mude a compressão de áudio (Force To Mono e Vorbis com qualidade reduzida).</p>
+        </section>
+
+        <section id="desafio">
+            <h2>7. Desafio Final</h2>
+            <p>Chegou a hora de consolidar o conhecimento e explorar novas fronteiras técnicas.</p>
+            
+            <h3>O Problema:</h3>
+            <p>O estúdio que o contratou precisa entregar duas versões do mesmo jogo toda semana: uma versão Demo Gratuita (que contém apenas a cena de índice 0) e uma versão Premium Completa (que contém a cena de índice 0 e de índice 1). Fazer as configurações manualmente via <em>Build Settings</em> toda sexta-feira é perigoso, toma muito tempo e está causando erros humanos por esquecimento de checkboxes.</p>
+            
+            <h3>Sua Missão:</h3>
+            <ol>
+                <li>Configure na Unity uma cena de nome <code>Menu</code> e outra chamada <code>Fase_1</code>.</li>
+                <li>Crie uma estrutura funcional no projeto.</li>
+                <li><strong>Etapa de Pesquisa e Investigação:</strong> Na Unity, é possível criar "Scripts de Editor" para automatizar compilações. Investigue sobre a classe <code>BuildPipeline</code> e o método <code>BuildPipeline.BuildPlayer</code>.</li>
+                <li>Você deve criar um script de editor chamado <code>AutomacaoDeBuild.cs</code> (este script deve, obrigatoriamente, ser colocado dentro de uma pasta chamada <code>Editor</code> no seu projeto para que não seja incluído na versão final de jogadores).</li>
+                <li>O script deve adicionar novos botões no menu superior da Unity (via o atributo <code>[MenuItem]</code>) chamado <code>Build/Construir Demo</code> e <code>Build/Construir Premium</code>.</li>
+                <li>Quando "Construir Demo" for clicado, o código deve compilar o projeto contendo apenas a cena <code>Menu</code> e salvar na pasta <code>Builds/Demo/Demo.exe</code>.</li>
+                <li>Quando "Construir Premium" for clicado, o código deve compilar o projeto contendo <code>Menu</code> e <code>Fase_1</code>, e salvar na pasta <code>Builds/Premium/Premium.exe</code>.</li>
+            </ol>
+            <p>Escreva as lógicas, teste o funcionamento clicando nos novos botões que você criou no menu superior do Unity Editor e confira se os executáveis correspondentes são gerados nos caminhos corretos.</p>
+        </section>
+
+        <section id="gabarito">
+            <h2>8. Gabaritos e Resoluções</h2>
+            
+            <div class="highlight-box" style="border-left-color: #ff2a2a; text-shadow: 0 0 10px rgba(255,42,42,0.5);">
+                <h3 style="color: #ff2a2a; margin-top: 0;">AVISO</h3>
+                <p>Não avance antes de tentar resolver os problemas por conta própria!</p>
+            </div>
+
+            <h3>Resolução do Desafio Final</h3>
+            <p>Para automatizar processos na Unity, utilizamos os recursos de extensão do editor da API <code>UnityEditor</code>. Scripts de editor devem sempre estar dentro de pastas nomeadas exatamente <code>Editor</code>, garantindo que o compilador não os insira no build final e não cause erros do tipo "Namespace não encontrado" ao tentar usar bibliotecas exclusivas de edição fora dela.</p>
+            <p>Código para <code>AutomacaoDeBuild.cs</code>:</p>
+
+            <div class="code-container">
+                <div class="code-header">
+                    <span class="code-lang">csharp</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                </div>
+                <pre><code>using UnityEngine;
+using UnityEditor; // Obrigatório para estender o Editor.
+using UnityEditor.Build.Reporting; // Importante para recuperar os relatórios de build modernos.
+using System.IO;
+
+public class AutomacaoDeBuild
+{
+    // O atributo MenuItem cria opções clicáveis no menu de navegação da janela do Unity
+    [MenuItem("Build/Construir Demo")]
+    public static void BuildDemo()
+    {
+        // Define as cenas da Demo
+        string[] cenas = { "Assets/Scenes/Menu.unity" };
+        
+        // Define o caminho de saída
+        string caminhoDestino = "Builds/Demo/Demo.exe";
+        
+        // Garante que o diretório exista
+        Directory.CreateDirectory("Builds/Demo");
+
+        // Configura as opções do build
+        BuildPlayerOptions options = new BuildPlayerOptions();
+        options.scenes = cenas;
+        options.locationPathName = caminhoDestino;
+        options.target = BuildTarget.StandaloneWindows64;
+        options.options = BuildOptions.None; // Nenhuma flag especial ativa.
+
+        // Executa o build
+        BuildReport relatorio = BuildPipeline.BuildPlayer(options);
+        BuildSummary resumo = relatorio.summary;
+
+        if (resumo.result == BuildResult.Succeeded)
+        {
+            Debug.Log("Build Demo finalizado com sucesso. Tamanho final: " + (resumo.totalSize / 1048576) + " MB");
+        }
+        else if (resumo.result == BuildResult.Failed)
+        {
+            Debug.LogError("Ocorreu um erro no Build Demo.");
+        }
+    }
+
+    [MenuItem("Build/Construir Premium")]
+    public static void BuildPremium()
+    {
+        // Define as cenas Premium
+        string[] cenas = { "Assets/Scenes/Menu.unity", "Assets/Scenes/Fase_1.unity" };
+        
+        string caminhoDestino = "Builds/Premium/Premium.exe";
+        Directory.CreateDirectory("Builds/Premium");
+
+        BuildPlayerOptions options = new BuildPlayerOptions();
+        options.scenes = cenas;
+        options.locationPathName = caminhoDestino;
+        options.target = BuildTarget.StandaloneWindows64;
+        
+        // Usando o Development Flag apenas para mostrar como é feito no script
+        // options.options = BuildOptions.Development; 
+        options.options = BuildOptions.None;
+
+        BuildReport relatorio = BuildPipeline.BuildPlayer(options);
+        BuildSummary resumo = relatorio.summary;
+
+        if (resumo.result == BuildResult.Succeeded)
+        {
+            Debug.Log("Build Premium finalizado com sucesso. Tamanho final: " + (resumo.totalSize / 1048576) + " MB");
+        }
+        else if (resumo.result == BuildResult.Failed)
+        {
+            Debug.LogError("Ocorreu um erro no Build Premium.");
+        }
+    }
+}</code></pre>
+            </div>
+
+            <h3>Análise do Código:</h3>
+            <ul>
+                <li>Utilizamos a struct <code>BuildPlayerOptions</code> para definir parâmetros finos antes da execução do método de construção.</li>
+                <li>Passamos manualmente as strings contendo o caminho interno das cenas do projeto. O programador deve garantir que estas strings reflitam precisamente a hierarquia dos arquivos e seus nomes.</li>
+                <li><code>BuildPipeline.BuildPlayer</code> realiza todo o esforço de forma assíncrona, travando o editor durante o processo e devolvendo um objeto <code>BuildReport</code>.</li>
+                <li>Verificamos a variável de <em>enum</em> <code>BuildResult</code> no <code>summary</code> do relatório para saber se o processo terminou bem ou de forma defeituosa, logando uma mensagem correspondente.</li>
+            </ul>
+            <p>Essa base permite que estúdios criem sistemas em lote gigantes, configurando builds para diferentes plataformas durante as noites, tudo a partir de apenas um clique.</p>
+        </section>
+    </main>
+
+    <script>
+        // Smooth reveal for sections
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('#nav-menu a');
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.3
+        };
+
+        const sectionObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    
+                    // Update nav
+                    let id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            sectionObserver.observe(section);
+        });
+
+        // Copy code function
+        function copyCode(button) {
+            const codeBlock = button.parentElement.nextElementSibling.querySelector('code');
+            const textToCopy = codeBlock.innerText;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                button.innerText = 'Copiado!';
+                button.style.backgroundColor = 'rgba(176, 38, 255, 0.4)';
+                button.style.borderColor = 'var(--purple-neon)';
+                button.style.color = '#fff';
+                
+                setTimeout(() => {
+                    button.innerText = 'Copiar';
+                    button.style.backgroundColor = 'transparent';
+                    button.style.borderColor = 'var(--glass-border)';
+                    button.style.color = 'var(--text-muted)';
+                }, 2000);
+            }).catch(err => {
+                console.error('Erro ao copiar: ', err);
+                button.innerText = 'Erro';
+            });
+        }
+    </script>
+</body>
+</html>

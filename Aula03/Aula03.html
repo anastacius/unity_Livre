@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 3: Inserção de Elementos In-Game (Gráficos)</title>
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --accent-purple: #b026ff;
+            --accent-cyan: #00f3ff;
+            --text-color: #e0e0e0;
+            --glass-bg: rgba(13, 14, 21, 0.6);
+            --glass-border: rgba(0, 243, 255, 0.2);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding: 0.8rem 1.5rem;
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-cyan));
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 8px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(176, 38, 255, 0.4);
+        }
+
+        .back-btn:hover {
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .sidebar ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sidebar a:not(.back-btn) {
+            text-decoration: none;
+            color: #aaa;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            padding: 0.5rem;
+            border-radius: 5px;
+            display: block;
+        }
+
+        .sidebar a:not(.back-btn):hover, .sidebar a.active {
+            color: #fff;
+            background: rgba(0, 243, 255, 0.1);
+            text-shadow: 0 0 8px var(--accent-cyan);
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        /* Content */
+        .content {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            position: relative;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1, h2, h3 {
+            color: #fff;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-shadow: 0 0 20px var(--accent-purple);
+            background: -webkit-linear-gradient(45deg, var(--accent-purple), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            text-shadow: 0 0 10px var(--accent-cyan);
+            border-bottom: 2px solid var(--accent-purple);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            margin-top: 1.5rem;
+        }
+
+        p, ul, ol {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: #ccc;
+        }
+
+        ul, ol {
+            padding-left: 2rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        strong {
+            color: #fff;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+
+        blockquote {
+            background: var(--glass-bg);
+            border-left: 5px solid var(--accent-purple);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 0 8px 8px 0;
+            box-shadow: inset 0 0 20px rgba(176, 38, 255, 0.1);
+            position: relative;
+        }
+        
+        blockquote p {
+            margin-bottom: 0.5rem;
+            color: #e0e0e0;
+        }
+
+        blockquote p:last-child {
+            margin-bottom: 0;
+        }
+
+        .img-container {
+            margin: 2rem 0;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px dashed var(--accent-cyan);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .img-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        code {
+            background: #1a1c29;
+            color: var(--accent-cyan);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        pre {
+            background: #1a1c29;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: #e0e0e0;
+        }
+
+        /* Copy Button */
+        .code-wrapper {
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent-purple);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        .copy-btn:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <a href="../index.html" class="back-btn">Voltar</a>
+        <ul>
+            <li><a href="#intro" class="active">Introdução</a></li>
+            <li><a href="#fundamentos">1. Fundamentos</a></li>
+            <li><a href="#configs">2. Configurações</a></li>
+            <li><a href="#tilemaps">3. Tilemaps</a></li>
+            <li><a href="#hierarquia">4. Hierarquia</a></li>
+            <li><a href="#desafio">5. Desafio Final</a></li>
+            <li><a href="#gabarito">Gabaritos</a></li>
+        </ul>
+    </nav>
+
+    <div class="content">
+        <section id="intro">
+            <h1>Aula 3: Inserção de Elementos In-Game (Gráficos)</h1>
+            <p>Bem-vindo à terceira aula do nosso curso de Unity. Até agora, você compreendeu a interface do motor e os conceitos fundamentais de GameObjects e Componentes. Hoje, daremos um passo crucial para tornar o seu projeto visualmente palpável: a inserção, configuração e organização de elementos gráficos bidimensionais (Sprites e Tilemaps).</p>
+            <p>Nossa metodologia hoje será baseada em um <strong>Estudo de Caso</strong>. Você atuará como o arquiteto técnico de um cenário 2D, onde a eficiência na configuração dos assets e a limpeza na hierarquia são requisitos inegociáveis para o sucesso do projeto.</p>
+        </section>
+
+        <section id="fundamentos">
+            <h2>1. Fundamentos de Importação de Assets Gráficos</h2>
+            <p>Na Unity, qualquer arquivo externo que você traz para o seu projeto (imagens, sons, modelos 3D, scripts) é chamado de <strong>Asset</strong>. No contexto de jogos 2D, nossos assets gráficos primários são imagens bitmap, geralmente nos formatos PNG ou TGA, que suportam transparência (canal Alpha).</p>
+            <p>Quando você arrasta uma imagem para a aba <em>Project</em> da Unity, o motor não simplesmente a copia. Ele cria um arquivo <code>.meta</code> oculto associado a essa imagem. Este arquivo armazena todas as configurações de como a Unity deve interpretar e renderizar aquele gráfico específico.</p>
+
+            <h3>O Papel do Tipo de Textura (Texture Type)</h3>
+            <p>Ao selecionar uma imagem recém-importada na janela <em>Project</em>, a janela <em>Inspector</em> revelará as configurações de importação. A configuração mais importante é o <strong>Texture Type</strong>.</p>
+            
+            <div class="img-container">
+                <img src="placeholder.png" alt="Espaço para imagem - Janela Inspector Texture Type">
+            </div>
+
+            <p>Por padrão, se o seu projeto estiver configurado como 3D, a Unity pode importar imagens como <em>Default</em> (usado para texturas em modelos 3D). Para jogos 2D, você deve garantir que o <em>Texture Type</em> esteja definido como <strong>Sprite (2D and UI)</strong>. Isso diz ao motor que a imagem deve ser tratada como um elemento gráfico independente que pode ser desenhado diretamente na tela, e não enrolado em uma malha 3D.</p>
+
+            <blockquote>
+                <p><strong>Provocação Prática 1:</strong></p>
+                <p>Abra a Unity, crie um projeto 2D (ou use um existente). Crie uma pasta chamada <code>Sprites</code> na aba <em>Project</em>. Arraste qualquer imagem <code>.png</code> do seu computador para esta pasta. Selecione a imagem e olhe o <em>Inspector</em>. O <em>Texture Type</em> está correto? O que acontece se você mudar para <em>Default</em> e tentar arrastar a imagem para a <em>Scene</em>?</p>
+                <p><em>(Não avance antes de testar isso mentalmente ou na prática. Consulte o gabarito no final do documento para validar sua observação).</em></p>
+            </blockquote>
+        </section>
+
+        <section id="configs">
+            <h2>2. Configurações Profundas de Sprite</h2>
+            <p>Definir o tipo como Sprite é apenas o começo. Existem configurações críticas que determinam a qualidade visual e o comportamento físico do seu gráfico.</p>
+
+            <h3>Pixels Per Unit (PPU)</h3>
+            <p>O PPU (Pixels Por Unidade) é indiscutivelmente a métrica mais importante na configuração de gráficos 2D na Unity. Ele define quantos pixels da sua imagem original equivalem a 1 unidade no espaço mundial (World Space) da Unity.</p>
+            <p>Por padrão, a Unity define o PPU como 100. Isso significa que uma imagem de 100x100 pixels ocupará exatamente 1x1 unidade no grid da cena.</p>
+            <ul>
+                <li><strong>Por que isso importa?</strong> O sistema de física da Unity (Box2D) é otimizado para objetos que tenham dimensões entre 0.1 e 10 unidades. Se você tiver um personagem que tem 1000 pixels de altura e mantiver o PPU em 100, ele terá 10 unidades de altura na Unity, o que está no limite superior do ideal para a simulação física.</li>
+                <li><strong>Consistência:</strong> Em um projeto profissional, você deve definir um PPU padrão e mantê-lo consistente para todos os assets. Se o seu personagem tem 32x32 pixels e foi desenhado para ocupar 1 "bloco" de espaço, seu PPU deve ser 32.</li>
+            </ul>
+
+            <h3>Sprite Mode: Single vs. Multiple</h3>
+            <p>Muitas vezes, recebemos gráficos na forma de <em>Sprite Sheets</em> (folhas de sprites) — uma única imagem grande contendo vários quadros de animação ou vários elementos de cenário.</p>
+            <div class="img-container">
+                <img src="placeholder.png" alt="Espaço para imagem - Exemplo de Sprite Sheet">
+            </div>
+            <ul>
+                <li><strong>Single:</strong> A imagem inteira é tratada como um único sprite.</li>
+                <li><strong>Multiple:</strong> Permite fatiar (slice) a imagem em vários sprites menores.</li>
+            </ul>
+            <p>Para fatiar uma imagem, após definir o <em>Sprite Mode</em> para <em>Multiple</em> e clicar em <em>Apply</em>, você deve usar o <strong>Sprite Editor</strong> (pode requerer a instalação do pacote <em>2D Sprite</em> via <em>Package Manager</em>). O Sprite Editor permite cortes automáticos ou baseados em grid, dividindo a folha em sprites individuais que podem ser usados separadamente na cena.</p>
+            <div class="img-container">
+                <img src="placeholder.png" alt="Espaço para imagem - Janela do Sprite Editor">
+            </div>
+
+            <h3>Filter Mode e Compression</h3>
+            <p>Estas configurações afetam diretamente como a imagem é renderizada, especialmente quando escalonada.</p>
+            <ul>
+                <li><strong>Filter Mode:</strong>
+                    <ul>
+                        <li><em>Bilinear / Trilinear:</em> Suaviza os pixels quando a imagem é esticada. Ideal para jogos com estilo pintura ou alta resolução.</li>
+                        <li><em>Point (no filter):</em> Mantém as bordas duras dos pixels. <strong>Absolutamente essencial para jogos Pixel Art</strong>.</li>
+                    </ul>
+                </li>
+                <li><strong>Compression:</strong> Comprime a imagem para economizar memória (VRAM). Em Pixel Art, a compressão geralmente causa artefatos visuais (borrões), então costuma ser definida como <em>None</em>.</li>
+            </ul>
+
+            <blockquote>
+                <p><strong>Prática Rápida 2: O Desafio do Pixel Art</strong></p>
+                <p>Imagine que você importou um personagem em Pixel Art de 16x16 pixels. Ao colocá-lo na cena e dar zoom na aba <em>Game</em>, ele parece embaçado e turvo.</p>
+                <p>Liste exatamente quais configurações no <em>Inspector</em> você deve alterar para que ele fique perfeitamente nítido e mantenha a estética retrô.</p>
+                <p><em>(Escreva sua resposta e depois verifique o gabarito).</em></p>
+            </blockquote>
+        </section>
+
+        <section id="tilemaps">
+            <h2>3. Construção de Cenários com Tilemaps</h2>
+            <p>Inserir sprites individuais para construir o chão de um jogo de plataforma seria exaustivo e ineficiente. Para resolver isso, a Unity oferece o sistema de <strong>Tilemap</strong>.</p>
+            <p>O Tilemap é uma estrutura composta por três elementos principais:</p>
+            <ol>
+                <li><strong>Grid:</strong> O componente raiz que define as células matemáticas do mundo (retangulares, isométricas ou hexagonais).</li>
+                <li><strong>Tilemap:</strong> Um componente que atua como uma "camada" de pintura. Fica anexado a um GameObject filho do Grid.</li>
+                <li><strong>Tile Palette:</strong> Uma janela de interface que funciona como a paleta de cores de um pintor, onde você armazena os "Tiles" (blocos) que usará para pintar no Tilemap.</li>
+            </ol>
+
+            <h3>Criando um Tilemap Eficiente</h3>
+            <ol>
+                <li><strong>Setup:</strong> Crie um Tilemap clicando com o botão direito na aba <em>Hierarchy</em> -&gt; <em>2D Object</em> -&gt; <em>Tilemap</em> -&gt; <em>Rectangular</em>. A Unity criará um objeto <code>Grid</code> com um filho <code>Tilemap</code>.</li>
+                <li><strong>Paleta:</strong> Acesse <em>Window</em> -&gt; <em>2D</em> -&gt; <em>Tile Palette</em>. Crie uma nova paleta.</li>
+                <li><strong>Tiles:</strong> Arraste seus sprites fatiados da janela <em>Project</em> para a janela <em>Tile Palette</em>. A Unity pedirá para salvar os arquivos de tipo <code>.asset</code>, que são os "Tiles" propriamente ditos (estruturas de dados que dizem ao Tilemap qual sprite renderizar).</li>
+                <li><strong>Pintura:</strong> Selecione uma ferramenta (como o pincel) na <em>Tile Palette</em>, escolha um tile e clique na aba <em>Scene</em> para pintar.</li>
+            </ol>
+            <div class="img-container">
+                <img src="placeholder.png" alt="Espaço para imagem - Window Tile Palette">
+            </div>
+
+            <p><strong>Nota sobre PPU e Tilemaps:</strong> Para que os blocos se encaixem perfeitamente no Grid, o tamanho em pixels de cada bloco (ex: 32x32) deve coincidir com o PPU definido nas configurações de importação da imagem (ex: PPU = 32). Se o PPU for 100 e o bloco tiver 32 pixels, ele ocupará apenas cerca de um terço de uma célula do Grid, deixando espaços vazios.</p>
+        </section>
+
+        <section id="hierarquia">
+            <h2>4. Hierarquia, Organização e Sorting Layers</h2>
+            <p>Em um Estudo de Caso de um projeto real, a organização da cena dita a escalabilidade do projeto. Uma <em>Hierarchy</em> bagunçada resulta em bugs e dificuldade de manutenção.</p>
+
+            <h3>Estrutura de Objetos Vazios</h3>
+            <p>Utilize GameObjects vazios (Create Empty) como pastas para organizar sua cena. Uma estrutura recomendada inicial seria:</p>
+            <pre><code>- [MANAGERS]
+- [ENVIRONMENT]
+  - Grid
+    - Background_Tilemap
+    - Ground_Tilemap
+    - Foreground_Tilemap
+- [ACTORS]
+  - Player
+  - Enemies
+- [UI]</code></pre>
+            <div class="img-container">
+                <img src="placeholder.png" alt="Espaço para imagem - Exemplo de Hierarchy organizada">
+            </div>
+
+            <h3>Lidando com a Ordem de Renderização (Sorting)</h3>
+            <p>Em um ambiente 2D (diferente do 3D onde a profundidade Z decide quem fica na frente de quem), a Unity usa um sistema específico para determinar qual sprite será desenhado sobre o outro. Isso é gerenciado pelo componente <strong>Sprite Renderer</strong> e pelo <strong>Tilemap Renderer</strong>.</p>
+            <p>As regras de renderização na Unity 2D seguem esta ordem de prioridade (do mais importante para o menos importante):</p>
+            <ol>
+                <li><strong>Sorting Layer:</strong> Camadas lógicas (ex: Background, Midground, Foreground). Você pode criar novas camadas em <em>Edit</em> -&gt; <em>Project Settings</em> -&gt; <em>Tags and Layers</em>. O que está mais abaixo na lista é renderizado na frente.</li>
+                <li><strong>Order in Layer:</strong> Um número inteiro dentro da mesma Sorting Layer. Números maiores são renderizados na frente de números menores. (Ex: Order 1 aparece sobre Order 0).</li>
+                <li><strong>Z-Axis (Distância da Câmera):</strong> Caso ambos Sorting Layer e Order in Layer sejam idênticos, a Unity usará a posição Z do Transform (em relação à câmera) para desempatar. No entanto, depender do eixo Z para ordenação 2D não é a prática recomendada.</li>
+            </ol>
+
+            <blockquote>
+                <p><strong>Provocação Prática 3: O Conflito de Renderização</strong></p>
+                <p>Você tem o Player e uma Árvore, ambos na Sorting Layer "Default" e ambos com Order in Layer 0. O Player se move e passa pela Árvore. Ocorrerá o chamado <em>Z-fighting</em> ou uma oscilação indesejada visualmente (flickering), onde ora o Player está na frente, ora atrás da Árvore, dependendo de fatores de renderização interna.</p>
+                <p>Como você configuraria o <em>Sprite Renderer</em> do Player e da Árvore para garantir que o Player sempre passe na frente da Árvore?</p>
+            </blockquote>
+        </section>
+
+        <section id="desafio">
+            <h2>5. Desafio Final: O Nível Desconhecido</h2>
+            <p>Chegou o momento de aplicar todo o conhecimento desta aula em um desafio prático de integração.</p>
+            <p><strong>Cenário:</strong> Você foi encarregado de montar o primeiro nível de um jogo de exploração espacial 2D.</p>
+            <p><strong>Tarefa:</strong></p>
+            <ol>
+                <li>Crie um novo projeto 2D.</li>
+                <li>Crie uma pasta <code>Sprites</code>. Encontre (ou crie no Paint/Photoshop) duas imagens:
+                    <ul>
+                        <li>Uma folha de sprites (Sprite Sheet) contendo 4 blocos de terreno diferentes juntos numa mesma imagem (digamos, uma imagem de 128x32 pixels, contendo 4 blocos de 32x32).</li>
+                        <li>Uma imagem de um personagem (um quadrado de 32x32 de outra cor serve).</li>
+                    </ul>
+                </li>
+                <li>Configure a importação da sua Sprite Sheet para fatiar os 4 blocos perfeitamente. Lembre-se de configurar o <em>Texture Type</em> e o <em>PPU</em> corretamente para que cada bloco tenha exatamente 1 unidade de tamanho na Unity.</li>
+                <li>Crie a estrutura de organização na aba <em>Hierarchy</em> utilizando Objetos Vazios, conforme sugerido na Seção 4.</li>
+                <li>Crie Sorting Layers apropriadas (ex: Fundo, Terreno, Entidades).</li>
+                <li>Construa um Tilemap para criar um chão simples usando a <em>Tile Palette</em>. Aloque o Tilemap na Sorting Layer correta.</li>
+                <li>Insira seu personagem na cena e configure sua Sorting Layer para que ele fique em frente ao terreno.</li>
+            </ol>
+
+            <p><strong>A Etapa de Pesquisa e Investigação:</strong></p>
+            <p>Durante o desenvolvimento profissional, você precisará buscar novos conhecimentos que não foram explicitamente dados em aula.<br>
+            Pesquise na documentação da Unity sobre <strong>Sprite Atlas</strong>.<br>
+            Responda por escrito: O que é um Sprite Atlas na Unity? Qual problema de performance (especificamente relacionado aos <em>Draw Calls</em> ou <em>Batches</em>) ele resolve quando temos dezenas de sprites individuais soltos na aba <em>Project</em>?</p>
+        </section>
+
+        <section id="gabarito">
+            <h2>[GABARITOS E RESOLUÇÕES]</h2>
+            <p><strong>AVISO: Não avance antes de tentar resolver os problemas por conta própria!</strong></p>
+
+            <h3>Resolução: Provocação Prática 1</h3>
+            <p>Se você mudar o <em>Texture Type</em> para <em>Default</em> em um projeto 2D, a Unity não criará o componente interno necessário para renderizá-lo como um objeto 2D isolado. Se você tentar arrastar a imagem com tipo <em>Default</em> para a aba <em>Scene</em>, a Unity não criará um GameObject com um componente <em>Sprite Renderer</em>. Ao invés disso, ela tentará aplicar essa imagem como um material em um objeto 3D. Portanto, para gráficos in-game em 2D, <em>Sprite (2D and UI)</em> é mandatório.</p>
+
+            <h3>Resolução: Prática Rápida 2 (O Desafio do Pixel Art)</h3>
+            <p>Para garantir que imagens em Pixel Art fiquem nítidas e sem distorção:</p>
+            <ol>
+                <li><strong>Filter Mode:</strong> Deve ser alterado de <em>Bilinear</em> para <strong>Point (no filter)</strong>. Isso impede que a Unity tente suavizar as cores entre os pixels.</li>
+                <li><strong>Compression:</strong> Deve ser definida como <strong>None</strong>. Compressores modernos criam artefatos (blocos borrados) que arruínam a precisão matemática do Pixel Art.</li>
+            </ol>
+
+            <h3>Resolução: Provocação Prática 3 (O Conflito de Renderização)</h3>
+            <p>Para resolver conflitos de ordenação de forma elegante e garantida, você deve manipular o <em>Order in Layer</em>.<br>
+            Mantendo ambos na mesma Sorting Layer (ex: "Default"), você deve definir o <strong>Order in Layer</strong> do Player para um valor maior que o da Árvore.</p>
+            <ul>
+                <li>Árvore: Order in Layer = 0</li>
+                <li>Player: Order in Layer = 1</li>
+            </ul>
+            <p>Desta forma, o motor gráfico sempre renderizará o Player por último, desenhando-o sobre a Árvore, independentemente das suas posições no eixo Z.</p>
+
+            <h3>Resolução: Desafio Final (Pesquisa sobre Sprite Atlas)</h3>
+            <p><strong>O que é?</strong> Um <em>Sprite Atlas</em> é um asset criado na Unity que empacota (junta) múltiplos sprites individuais em uma única grande textura (uma folha de sprite gerada automaticamente pelo motor sob o capô).</p>
+            <p><strong>Qual problema resolve?</strong> Ele otimiza o uso de memória e a performance de renderização reduzindo os <em>Draw Calls</em>. Quando a placa de vídeo desenha elementos na tela, cada mudança de textura requer uma instrução separada (um Draw Call ou Batch), o que consome processamento da CPU. Se você tem 50 sprites diferentes espalhados na cena vindos de 50 arquivos de imagem diferentes, são 50 Draw Calls. Se você coloca todos esses 50 sprites em um único Sprite Atlas, a Unity carrega apenas uma textura na memória e desenha os 50 elementos em um único Draw Call (ou em pouquíssimos), melhorando drasticamente a performance gráfica do jogo.</p>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Intersection Observer for scroll animations and active nav link
+            const sections = document.querySelectorAll("section");
+            const navLinks = document.querySelectorAll(".sidebar a[href^='#']");
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                        
+                        let id = entry.target.getAttribute("id");
+                        navLinks.forEach(link => {
+                            link.classList.remove("active");
+                            if (link.getAttribute("href") === "#" + id) {
+                                link.classList.add("active");
+                            }
+                        });
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+
+            // Copy buttons for code blocks
+            const preElements = document.querySelectorAll('pre');
+            preElements.forEach(pre => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'code-wrapper';
+                pre.parentNode.insertBefore(wrapper, pre);
+                wrapper.appendChild(pre);
+
+                const copyBtn = document.createElement('button');
+                copyBtn.innerText = 'Copiar';
+                copyBtn.className = 'copy-btn';
+                wrapper.appendChild(copyBtn);
+
+                copyBtn.addEventListener('click', () => {
+                    const code = pre.querySelector('code') ? pre.querySelector('code').innerText : pre.innerText;
+                    navigator.clipboard.writeText(code).then(() => {
+                        copyBtn.innerText = 'Copiado!';
+                        setTimeout(() => {
+                            copyBtn.innerText = 'Copiar';
+                        }, 2000);
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

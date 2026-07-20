@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 07: Física Aplicada aos Elementos In-Game</title>
+    <style>
+        :root {
+            --bg-dark: #0d0e15;
+            --accent-purple: #b026ff;
+            --accent-cyan: #00f3ff;
+            --text-light: #e0e5ff;
+            --glass-bg: rgba(25, 27, 40, 0.6);
+            --glass-border: rgba(0, 243, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Nav Bar */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 1000;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 10px;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 2px solid var(--accent-purple);
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: var(--accent-purple);
+            box-shadow: 0 0 10px rgba(176, 38, 255, 0.3);
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-purple);
+            color: #fff;
+            text-shadow: none;
+            box-shadow: 0 0 20px var(--accent-purple);
+        }
+
+        /* Sections */
+        section {
+            min-height: 100vh;
+            padding: 100px 10vw 50px 10vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1, h2, h3 {
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-shadow: 0 0 20px var(--accent-purple);
+            color: var(--accent-purple);
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+            border-bottom: 2px solid var(--accent-cyan);
+            padding-bottom: 10px;
+            display: inline-block;
+            margin-top: 40px;
+        }
+
+        h3 {
+            font-size: 1.6rem;
+            color: #fff;
+            margin-top: 30px;
+        }
+
+        p, ul, ol {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        ul, ol {
+            padding-left: 40px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+        }
+
+        .glass-card.challenge {
+            border-color: var(--accent-purple);
+            box-shadow: 0 8px 32px rgba(176, 38, 255, 0.2);
+        }
+
+        /* Highlights */
+        strong {
+            color: var(--accent-cyan);
+        }
+
+        /* Code Blocks */
+        .code-container {
+            position: relative;
+            background: #000;
+            border-radius: 10px;
+            border: 1px solid #333;
+            padding: 20px;
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        code, pre {
+            font-family: 'Courier New', Courier, monospace;
+            color: #00f3ff;
+            font-size: 0.95rem;
+        }
+
+        .inline-code {
+            background: #1a1a24;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #b026ff;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.8rem;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+
+        /* Images */
+        .img-placeholder {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 20px auto;
+            border: 2px dashed var(--accent-purple);
+            border-radius: 10px;
+            padding: 10px;
+            background: rgba(176, 38, 255, 0.1);
+            text-align: center;
+        }
+
+        /* Blockquotes / Callouts */
+        blockquote {
+            border-left: 5px solid var(--accent-purple);
+            background: rgba(176, 38, 255, 0.1);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+            font-style: italic;
+        }
+        
+        .alert-caution {
+            border-left-color: #ff3b30;
+            background: rgba(255, 59, 48, 0.1);
+            color: #ff3b30;
+        }
+        .alert-caution strong { color: #ff3b30; }
+        
+        .alert-note {
+            border-left-color: #34c759;
+            background: rgba(52, 199, 89, 0.1);
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--accent-purple), transparent);
+            margin: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-links">
+            <a href="#intro">Introdução</a>
+            <a href="#physics-engine">Motor de Física</a>
+            <a href="#colliders">Colliders</a>
+            <a href="#triggers">Triggers</a>
+            <a href="#boundaries">Limites de Tela</a>
+            <a href="#torque">Rotação</a>
+            <a href="#challenge">Desafio Final</a>
+            <a href="#solutions">Gabaritos</a>
+        </div>
+        <a href="../index.html" class="back-btn">Voltar ao Menu</a>
+    </nav>
+
+    <!-- Introdução -->
+    <section id="intro" class="reveal">
+        <h1>Aula 07: Física Aplicada aos Elementos In-Game (Colisões e Rotação)</h1>
+        
+        <div class="glass-card">
+            <h2>1. Introdução e Objetivos da Aula</h2>
+            <p>Nesta sétima aula do nosso curso livre de Unity, mergulharemos profundamente no motor de física da engine. A física em jogos não serve apenas para simular a realidade, mas para criar mecânicas de gameplay consistentes, previsíveis e, acima de tudo, divertidas.</p>
+            <p>Nosso objetivo central será baseado na metodologia de <strong>Resolução de Problema</strong>. O problema proposto é: <em>Como criar um sistema funcional onde o personagem interage com obstáculos e limites da tela de maneiras diferentes, utilizando física rígida e triggers, e respondendo a esses impactos com rotações dinâmicas?</em></p>
+            <p>Para resolver este problema, passaremos por uma jornada de quatro horas que cobrirá desde os fundamentos dos componentes <span class="inline-code">Rigidbody</span> e <span class="inline-code">Collider</span> até o cálculo de respostas rotacionais após um impacto. Prepare-se para muito código e configuração de cena.</p>
+        </div>
+    </section>
+
+    <!-- Motor de Física -->
+    <section id="physics-engine" class="reveal">
+        <div class="glass-card">
+            <h2>2. O Motor de Física da Unity: Visão Geral</h2>
+            <p>A Unity utiliza motores de física robustos e otimizados: PhysX para 3D e Box2D para 2D. Embora os conceitos matemáticos por trás deles sejam complexos, a Unity abstrai a maior parte do cálculo pesado através de componentes nativos. No entanto, compreender como a engine processa essas informações é vital para evitar comportamentos bizarros, como objetos atravessando paredes (o famoso <em>tunneling</em>).</p>
+
+            <h3>2.1. O Ciclo de Física: FixedUpdate</h3>
+            <p>Diferente do método <span class="inline-code">Update</span>, que roda a cada frame desenhado na tela (e varia de acordo com a taxa de quadros por segundo), as simulações de física rodam em um ciclo fixo, gerenciado pelo método <span class="inline-code">FixedUpdate</span>.</p>
+            
+            <img src="placeholder.png" alt="Espaço para imagem demonstrando o ciclo FixedUpdate" class="img-placeholder">
+
+            <blockquote>
+                <strong>Conceito Chave:</strong> O <span class="inline-code">FixedUpdate</span> é chamado em intervalos de tempo constantes (por padrão, 0.02 segundos ou 50 vezes por segundo). Todas as aplicações de força, manipulações de velocidade e cálculos de colisão devem ocorrer dentro deste ciclo ou a partir das callbacks geradas por ele. Se você aplicar física no <span class="inline-code">Update</span>, seu jogo terá inconsistências severas dependendo do hardware do jogador.
+            </blockquote>
+
+            <h3>2.2. Rigidbody (Corpos Rígidos)</h3>
+            <p>O componente <span class="inline-code">Rigidbody</span> (ou <span class="inline-code">Rigidbody2D</span> em projetos bidimensionais) é o que entrega o controle do seu GameObject ao motor de física. Sem ele, um objeto não é afetado pela gravidade, não possui massa e não pode receber forças.</p>
+            
+            <img src="placeholder.png" alt="Espaço para imagem da interface do componente Rigidbody" class="img-placeholder">
+
+            <p>Existem três classificações principais para o comportamento de um corpo rígido na Unity:</p>
+            <ol>
+                <li><strong>Dynamic:</strong> O objeto é totalmente simulado pela física. Ele cai, bate, gira e responde a forças externas. Ideal para o personagem do jogador ou objetos que podem ser empurrados.</li>
+                <li><strong>Kinematic:</strong> O objeto não é afetado por forças ou gravidade, mas ainda pode colidir com objetos dinâmicos. Seu movimento é ditado via código (alterando a propriedade de posição). Ideal para plataformas móveis ou portas.</li>
+                <li><strong>Static:</strong> (Na verdade, é a ausência de um Rigidbody aliada à presença de um Collider). Objetos estáticos nunca devem se mover. Eles servem de chão, paredes e obstáculos fixos.</li>
+            </ol>
+        </div>
+
+        <div class="glass-card challenge">
+            <h3>Prática Contínua 1: Aquecimento Físico</h3>
+            <p><strong>Tarefa:</strong></p>
+            <ol>
+                <li>Crie uma cena nova.</li>
+                <li>Adicione um cubo (ou quadrado em 2D) para ser o "Chão". Escale-o horizontalmente.</li>
+                <li>Adicione uma esfera (ou círculo) para ser o "Personagem". Posicione-o acima do chão.</li>
+                <li>Adicione um Rigidbody à esfera.</li>
+                <li>Aperte Play. O que acontece? Por que o chão não cai, mas a esfera sim?</li>
+            </ol>
+            <p><strong>Reflexão:</strong> Note que a ausência do Rigidbody no chão o torna estático. A esfera, com Rigidbody Dinâmico, sofre a ação da gravidade padrão da Unity (-9.81 no eixo Y).</p>
+        </div>
+    </section>
+
+    <!-- Colliders -->
+    <section id="colliders" class="reveal">
+        <div class="glass-card">
+            <h2>3. O Mundo das Colisões: Colliders</h2>
+            <p>Se o Rigidbody dá massa e submissão à física, os <strong>Colliders</strong> dão forma. O motor de física precisa de representações matemáticas simplificadas para calcular se dois objetos se tocam. Usar a malha complexa de um personagem 3D de alta qualidade para calcular física destruiria o desempenho do jogo. Portanto, usamos formas primitivas: caixas, esferas e cápsulas.</p>
+            
+            <img src="placeholder.png" alt="Espaço para imagem demonstrando os componentes Collider" class="img-placeholder">
+
+            <p>Para que uma colisão (o ato físico de dois objetos se baterem e não se atravessarem) ocorra na Unity, é necessário que:</p>
+            <ol>
+                <li>Ambos os objetos tenham um componente <span class="inline-code">Collider</span> (ou <span class="inline-code">Collider2D</span>).</li>
+                <li>Pelo menos um dos objetos (geralmente o que está se movendo) tenha um componente <span class="inline-code">Rigidbody</span>.</li>
+            </ol>
+
+            <h3>Callbacks de Colisão (Física Rígida)</h3>
+            <p>Quando dois objetos colidem dessa forma, o motor de física chama automaticamente métodos específicos nos scripts anexados a esses objetos. Estes são os callbacks de <span class="inline-code">Collision</span>:</p>
+            <ul>
+                <li><span class="inline-code">OnCollisionEnter(Collision collision)</span>: Chamado no exato instante em que o contato começa.</li>
+                <li><span class="inline-code">OnCollisionStay(Collision collision)</span>: Chamado continuamente enquanto os objetos estiverem se tocando.</li>
+                <li><span class="inline-code">OnCollisionExit(Collision collision)</span>: Chamado no exato instante em que o contato termina.</li>
+            </ul>
+            <p>O parâmetro <span class="inline-code">Collision</span> contém informações ricas sobre o impacto, incluindo a força da batida, os pontos exatos de contato e as normais da superfície (a direção perpendicular à superfície do impacto).</p>
+        </div>
+    </section>
+
+    <!-- Triggers -->
+    <section id="triggers" class="reveal">
+        <div class="glass-card">
+            <h2>4. Física Rígida vs. Triggers</h2>
+            <p>Aqui entramos no cerne do nosso problema. Nem toda interação em um jogo deve resultar em objetos quicando ou bloqueando a passagem um do outro. Muitas vezes, queremos saber se um personagem entrou em uma zona específica (como um <em>checkpoint</em>, ou um campo de veneno, ou ao coletar uma moeda) sem que o movimento do personagem seja fisicamente impedido.</p>
+            <p>É aqui que entram os <strong>Triggers</strong> (Gatilhos).</p>
+            <p>Se você marcar a caixa <span class="inline-code">Is Trigger</span> no componente Collider, a física rígida é desligada. O objeto não impedirá a passagem de ninguém. Em vez disso, ele passa a atuar como um alarme invisível (ou visível, se tiver renderizador).</p>
+
+            <h3>Callbacks de Trigger</h3>
+            <p>As interações com triggers geram um conjunto diferente de callbacks:</p>
+            <ul>
+                <li><span class="inline-code">OnTriggerEnter(Collider other)</span></li>
+                <li><span class="inline-code">OnTriggerStay(Collider other)</span></li>
+                <li><span class="inline-code">OnTriggerExit(Collider other)</span></li>
+            </ul>
+            <p>Observe a diferença na assinatura do método: em vez de um objeto <span class="inline-code">Collision</span>, recebemos a referência direta ao <span class="inline-code">Collider</span> do objeto invasor. Como não houve colisão física real, não há cálculo de ponto de impacto, força ou normais de superfície. É um simples evento booleano de intersecção geométrica.</p>
+        </div>
+
+        <div class="glass-card challenge">
+            <h3>Prática Contínua 2: Bloqueadores e Coletáveis</h3>
+            <p><strong>Tarefa:</strong></p>
+            <ol>
+                <li>Crie um script chamado <span class="inline-code">InteracaoFisica</span> e anexe-o ao seu Personagem.</li>
+                <li>Na sua cena, crie um obstáculo (uma parede) sem ativar o modo Trigger.</li>
+                <li>Crie um segundo objeto que representará uma "Zona de Dano", e marque seu Collider como <span class="inline-code">Is Trigger</span>.</li>
+                <li>No script <span class="inline-code">InteracaoFisica</span>, escreva os métodos <span class="inline-code">OnCollisionEnter</span> e <span class="inline-code">OnTriggerEnter</span>.</li>
+                <li>Faça o console imprimir "Bati em uma parede opaca!" quando colidir com a parede, e "Entrei em uma área perigosa!" quando atravessar o trigger.</li>
+            </ol>
+            <p><em>(Lembre-se de usar as Tags para identificar quem é quem no código).</em></p>
+        </div>
+    </section>
+
+    <!-- Limites de Tela -->
+    <section id="boundaries" class="reveal">
+        <div class="glass-card">
+            <h2>5. Lidando com os Limites da Tela (Screen Boundaries)</h2>
+            <p>Em muitos jogos, especialmente bidimensionais ou com câmera estática (como <em>Asteroids</em> ou <em>Pong</em>), precisamos garantir que o personagem não saia da tela.</p>
+            
+            <p>Existem duas abordagens arquiteturais para resolver isso:</p>
+            <p><strong>Abordagem 1: Paredes Físicas.</strong><br>
+            Criar objetos estáticos com Colliders posicionados exatamente nas bordas da câmera. É fácil, rápido, mas restringe o nível se a câmera precisar se mover dinamicamente em cenários maiores.</p>
+            
+            <p><strong>Abordagem 2: Cálculos de Viewport/World Space via Código.</strong><br>
+            Nesta abordagem, o script verifica a posição do personagem a cada frame e impede que os valores X ou Y excedam os limites gerados pela câmera. Esta técnica fornece mais controle e é menos propensa a bugs de <em>tunneling</em> em altas velocidades.</p>
+            
+            <p>Vamos focar no conceito da Abordagem 2, transformando a posição matemática em uma força oposta simulando uma batida elástica em limites invisíveis.</p>
+
+            <h3>Conversão de Coordenadas</h3>
+            <p>A câmera na Unity visualiza o mundo, mas a tela possui seu próprio sistema de coordenadas (Viewport: 0,0 inferior esquerdo até 1,1 superior direito). Podemos transformar coordenadas do Mundo (World Space) para o Viewport para saber se o personagem saiu da tela, e imediatamente aplicar uma força restritiva.</p>
+        </div>
+    </section>
+
+    <!-- Rotação Dinâmica -->
+    <section id="torque" class="reveal">
+        <div class="glass-card">
+            <h2>6. Rotação Dinâmica e Torque</h2>
+            <p>Até agora, falamos sobre translações (movimentos no espaço X, Y, Z). Porém, o problema da aula exige uma resposta rotacional. Quando o personagem bater em um obstáculo, ele deve girar responsivamente em relação ao impacto.</p>
+            
+            <p>Para rotacionar fisicamente um corpo usando o <span class="inline-code">Rigidbody</span>, não devemos manipular a propriedade <span class="inline-code">transform.rotation</span> diretamente (isso quebra a simulação física). Em vez disso, aplicamos <strong>Torque</strong>.</p>
+            
+            <p>Torque é uma força rotacional. A aplicação contínua de torque faz o objeto acelerar sua rotação.</p>
+            <ul>
+                <li><span class="inline-code">Rigidbody.AddTorque(Vector3 torque, ForceMode mode)</span></li>
+                <li><span class="inline-code">Rigidbody2D.AddTorque(float torque, ForceMode2D mode)</span> <em>(Note que em 2D a rotação só ocorre em torno do eixo Z).</em></li>
+            </ul>
+
+            <h3>Calculando a Rotação de Impacto</h3>
+            <p>Para tornar a rotação "responsiva" (ou seja, fazer sentido visualmente dependendo de onde e como ocorreu a colisão), precisamos analisar o objeto <span class="inline-code">Collision</span> que recebemos no <span class="inline-code">OnCollisionEnter</span>.</p>
+            
+            <p>O dado mais importante é o ponto de contato e a normal do contato (a direção apontando para fora da superfície colidida).</p>
+            
+            <p>Ao calcularmos a distância entre o Centro de Massa do nosso personagem e o Ponto de Contato, podemos determinar a alavanca do impacto. Se a batida for exatamente no centro, o torque é zero. Se for na beirada, o torque será máximo. O motor de física já faz isso por baixo dos panos se o objeto estiver com as restrições rotacionais (Freeze Rotation) desmarcadas.</p>
+            
+            <p>Porém, para fins de controle de <em>game feel</em> (a sensação do jogo), muitas vezes nós marcamos "Freeze Rotation" no Rigidbody e controlamos a rotação de forma procedimental via script no momento do impacto.</p>
+        </div>
+
+        <div class="glass-card challenge">
+            <h3>Prática Contínua 3 e 4: Integrando Rotação no Código</h3>
+            <p>Vamos estruturar a lógica.</p>
+            <p><strong>Cenário:</strong> O jogador controla um "Navegador" que flutua. Ao bater em paredes laterais de forma brusca, a nave perde o controle por um segundo e gira velozmente.</p>
+            <p><strong>Lógica sugerida (Pseudo-análise):</strong></p>
+            <ol>
+                <li>O personagem move-se aplicando forças.</li>
+                <li>Ocorre a colisão (<span class="inline-code">OnCollisionEnter</span>).</li>
+                <li>O script checa se o objeto com o qual colidimos possui a tag "Obstaculo".</li>
+                <li>Se sim, removemos temporariamente o controle do jogador.</li>
+                <li>Lemos o primeiro ponto de contato (<span class="inline-code">collision.GetContact(0)</span>).</li>
+                <li>Calculamos um produto vetorial (Cross Product) entre o vetor de velocidade de impacto e a normal da superfície para determinar a direção ideal de rotação.</li>
+                <li>Aplicamos um torque repentino usando <span class="inline-code">AddTorque</span>.</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- Desafio Final -->
+    <section id="challenge" class="reveal">
+        <div class="glass-card challenge">
+            <h2>7. Desafio Final: A Arena de Testes Físicos</h2>
+            <p>Chegou o momento de integrar todo o conhecimento da aula em um único projeto funcional, resolvendo definitivamente o problema proposto na metodologia.</p>
+            
+            <p><strong>A Missão:</strong> Construir a "Arena do Disco".</p>
+            
+            <p><strong>Requisitos e Passos:</strong></p>
+            <ol>
+                <li><strong>A Arena:</strong> Crie um piso quadrado fechado por quatro paredes invisíveis usando restrições lógicas de limite de tela (Viewport checking) OU utilizando triggers físicos posicionados nas bordas que ativam lógicas de repulsão.</li>
+                <li><strong>O Disco (Player):</strong> Crie um cilindro (ou círculo 2D) com um Rigidbody. Faça um script de movimentação simples baseada em aplicação de força contínua (<span class="inline-code">AddForce</span>) em resposta às setas do teclado. A rotação do Rigidbody deve estar travada (Freeze Rotation nos eixos de movimento).</li>
+                <li><strong>Os Obstáculos (Física Rígida):</strong> Espalhe caixas pela arena. O disco deve colidir com elas.</li>
+                <li><strong>A Resposta Rotacional:</strong> Quando o Disco colidir em alta velocidade com as caixas, ele deve:
+                    <ul>
+                        <li>Destravar momentaneamente sua rotação via script.</li>
+                        <li>Sofrer uma aplicação de Torque violenta, fazendo-o girar intensamente (simulando perda de controle).</li>
+                        <li>O Torque aplicado deve ser proporcional à velocidade relativa (Relative Velocity) do impacto recebida no objeto <span class="inline-code">Collision</span>.</li>
+                    </ul>
+                </li>
+                <li><strong>O Campo Minado (Triggers):</strong> Coloque esferas menores na arena, mas em formato de Triggers. Elas não possuem restrição física. Quando o Disco entrar nelas, sua velocidade máxima permitida no motor deve ser reduzida pela metade enquanto estiver lá dentro (<span class="inline-code">OnTriggerStay</span> ou controle de estado com <span class="inline-code">Enter</span> e <span class="inline-code">Exit</span>).</li>
+            </ol>
+
+            <p><strong>Etapa de Pesquisa e Investigação:</strong></p>
+            <p>Antes de escrever a solução final, pesquise na documentação oficial da Unity sobre o conceito de <strong>Physics Material</strong> (ou Physics Material 2D). Você precisará criar e aplicar um material físico ao seu Disco e às Paredes para garantir que ele "quique" nas paredes mantendo energia, sem perder toda a velocidade em uma colisão. Investigue os conceitos de <em>Bounciness</em> e <em>Friction</em>. Integre o material na sua resolução.</p>
+            
+            <img src="placeholder.png" alt="Espaço para imagem mostrando Physics Material na Unity" class="img-placeholder">
+        </div>
+
+        <blockquote class="alert-caution">
+            <strong>AVISO:</strong> A seguir estão os gabaritos sugeridos para as práticas e o desafio final. Não role a página e não avance antes de tentar resolver os problemas por conta própria, sujar as mãos no código e cometer erros. A depuração e o teste fazem parte do aprendizado do motor físico.
+        </blockquote>
+    </section>
+
+    <!-- Gabaritos -->
+    <section id="solutions" class="reveal">
+        <div class="glass-card">
+            <h2>8. Gabaritos e Resoluções</h2>
+
+            <h3>Gabarito da Prática Contínua 2</h3>
+            <p>Neste código simples, assumimos que as tags "Obstaculo" e "ZonaDePerigo" foram devidamente configuradas na Unity e atribuídas aos respectivos objetos.</p>
+            
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                <pre><code>using UnityEngine;
+
+public class InteracaoFisica : MonoBehaviour
+{
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Obstaculo"))
+        {
+            Debug.Log("Bati em uma parede opaca! Objeto: " + collision.gameObject.name);
+        }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("ZonaDePerigo"))
+        {
+            Debug.Log("Entrei em uma área perigosa! Trigger: " + other.gameObject.name);
+        }
+    }
+}</code></pre>
+            </div>
+
+            <h3>Gabarito da Pesquisa sobre Physics Material</h3>
+            <p><strong>O que você deve ter descoberto:</strong> O <span class="inline-code">Physic Material</span> é um asset independente que você cria clicando com o botão direito na janela Project > Create > Physic Material. Ele contém propriedades como <em>Friction</em> (Atrito estático e dinâmico) e <em>Bounciness</em> (Restituição elástica). Para fazer um objeto quicar sem perder velocidade, você configura o Bounciness para 1 e Friction para 0. Em seguida, arrasta esse asset para a propriedade Material dentro do componente Collider.</p>
+
+            <h3>Gabarito do Desafio Final: A Arena do Disco</h3>
+            <p>Este é o script principal do Disco, demonstrando a integração de movimentação por força, limites lógicos de tela, colisão rígida que destrava rotação responsiva e interações de trigger. Este exemplo é projetado para um ambiente 3D, utilizando o plano XZ para movimento.</p>
+
+            <div class="code-container">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                <pre><code>using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class DiscoController : MonoBehaviour
+{
+    [Header("Configurações de Movimento")]
+    public float forceMultiplier = 15f;
+    public float maxSpeed = 10f;
+    private float currentMaxSpeed;
+
+    [Header("Limites de Tela (World Space Simples)")]
+    public float boundX = 9f;
+    public float boundZ = 9f;
+
+    [Header("Configurações de Impacto")]
+    public float torqueMultiplier = 50f;
+    public float tempoRecuperacao = 1.5f;
+
+    private Rigidbody rb;
+    private bool controlePerdido = false;
+    private float timerControle = 0f;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        currentMaxSpeed = maxSpeed;
+        
+        // Garante que a rotação esteja inicialmente travada
+        rb.constraints = RigidbodyConstraints.FreezeRotation;
+    }
+
+    void Update()
+    {
+        GerenciarRecuperacao();
+        ManterNosLimites();
+    }
+
+    void FixedUpdate()
+    {
+        if (!controlePerdido)
+        {
+            Movimentar();
+        }
+    }
+
+    private void Movimentar()
+    {
+        float moveH = Input.GetAxis("Horizontal");
+        float moveV = Input.GetAxis("Vertical");
+
+        Vector3 direcao = new Vector3(moveH, 0f, moveV).normalized;
+        rb.AddForce(direcao * forceMultiplier, ForceMode.Force);
+
+        // Limita a velocidade máxima
+        if (rb.linearVelocity.magnitude > currentMaxSpeed)
+        {
+            rb.linearVelocity = rb.linearVelocity.normalized * currentMaxSpeed;
+        }
+    }
+
+    private void ManterNosLimites()
+    {
+        Vector3 pos = transform.position;
+        bool corrigido = false;
+
+        // Repulsão suave nos limites
+        if (pos.x > boundX) { pos.x = boundX; corrigido = true; }
+        else if (pos.x < -boundX) { pos.x = -boundX; corrigido = true; }
+
+        if (pos.z > boundZ) { pos.z = boundZ; corrigido = true; }
+        else if (pos.z < -boundZ) { pos.z = -boundZ; corrigido = true; }
+
+        if (corrigido)
+        {
+            transform.position = pos;
+            // Inverte a velocidade no eixo atingido (efeito quique simples no limite da lógica)
+            Vector3 vel = rb.linearVelocity;
+            if (Mathf.Abs(pos.x) >= boundX) vel.x = -vel.x;
+            if (Mathf.Abs(pos.z) >= boundZ) vel.z = -vel.z;
+            rb.linearVelocity = vel;
+        }
+    }
+
+    private void GerenciarRecuperacao()
+    {
+        if (controlePerdido)
+        {
+            timerControle -= Time.deltaTime;
+            if (timerControle <= 0f)
+            {
+                controlePerdido = false;
+                
+                // Retrava a rotação e reseta para a posição neutra
+                rb.constraints = RigidbodyConstraints.FreezeRotation;
+                transform.rotation = Quaternion.identity;
+                
+                // Zera as forças rotacionais residuais
+                rb.angularVelocity = Vector3.zero;
+            }
+        }
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Obstaculo"))
+        {
+            float velImpacto = collision.relativeVelocity.magnitude;
+            
+            // Só aplica perda de controle se o impacto for forte
+            if (velImpacto > 3f)
+            {
+                PerderControleRotacional(collision);
+            }
+        }
+    }
+
+    private void PerderControleRotacional(Collision collision)
+    {
+        controlePerdido = true;
+        timerControle = tempoRecuperacao;
+
+        // Destrava a rotação totalmente
+        rb.constraints = RigidbodyConstraints.None;
+
+        // Calcula a força de rotação (Torque) responsiva
+        // Usamos um produto vetorial entre a normal do contato e a direção para criar um eixo de giro
+        Vector3 normal = collision.GetContact(0).normal;
+        Vector3 direcaoTorque = Vector3.Cross(normal, Vector3.up);
+
+        float forcaFinal = collision.relativeVelocity.magnitude * torqueMultiplier;
+        
+        rb.AddTorque(direcaoTorque * forcaFinal, ForceMode.Impulse);
+    }
+
+    // Gerenciamento de Triggers (Campos de lentidão)
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("ZonaDeLentidao"))
+        {
+            currentMaxSpeed = maxSpeed / 2f;
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("ZonaDeLentidao"))
+        {
+            currentMaxSpeed = maxSpeed;
+        }
+    }
+}</code></pre>
+            </div>
+
+            <blockquote class="alert-note">
+                <strong>NOTA:</strong> No Unity 6 ou superior, o uso de <span class="inline-code">rb.velocity</span> está obsoleto, dando lugar a <span class="inline-code">rb.linearVelocity</span>. O script acima adota esta sintaxe contemporânea. O script consolida todos os tópicos discutidos na aula, tratando física rígida, restrições matemáticas e estados acionados por triggers.
+            </blockquote>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script>
+        // Intersection Observer para revelar elementos ao scrollar
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                } else {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, revealOptions);
+
+        revealElements.forEach(el => {
+            revealOnScroll.observe(el);
+        });
+
+        // Função para copiar código
+        function copyCode(button) {
+            const codeBlock = button.nextElementSibling.querySelector('code');
+            const textToCopy = codeBlock.innerText;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalText = button.innerText;
+                button.innerText = 'Copiado!';
+                button.style.backgroundColor = 'var(--accent-purple)';
+                button.style.color = '#fff';
+                
+                setTimeout(() => {
+                    button.innerText = originalText;
+                    button.style.backgroundColor = 'var(--glass-bg)';
+                    button.style.color = 'var(--accent-cyan)';
+                }, 2000);
+            }).catch(err => {
+                console.error('Falha ao copiar texto: ', err);
+            });
+        }
+    </script>
+</body>
+</html>

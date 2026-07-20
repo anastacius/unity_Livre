@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 05 - Lógica de Programação Aplicada a Jogos</title>
+    <style>
+        :root {
+            --bg-color: #0d0e15;
+            --text-color: #e0e0e0;
+            --accent-purple: #b026ff;
+            --accent-cyan: #00f3ff;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-purple);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+        }
+
+        .sidebar {
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            background: rgba(13, 14, 21, 0.85);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1rem;
+            box-sizing: border-box;
+            z-index: 100;
+        }
+
+        .sidebar h3 {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .sidebar a {
+            color: var(--text-color);
+            text-decoration: none;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            border-left: 2px solid transparent;
+            font-size: 0.95rem;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            color: var(--accent-cyan);
+            background: var(--glass-bg);
+            border-left: 2px solid var(--accent-cyan);
+            text-shadow: 0 0 8px var(--accent-cyan);
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 12px 15px;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, var(--accent-purple), var(--accent-cyan));
+            color: #fff !important;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+            border: none !important;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .back-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--accent-purple);
+        }
+
+        main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 0;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 4rem 8%;
+            box-sizing: border-box;
+            border-bottom: 1px solid var(--glass-border);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        section.reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1, h2, h3, h4 {
+            color: #fff;
+            text-shadow: 0 0 10px var(--accent-purple);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 15px var(--accent-cyan);
+        }
+
+        h2 {
+            font-size: 2rem;
+            border-bottom: 2px solid var(--accent-purple);
+            padding-bottom: 10px;
+            margin-top: 2rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            text-shadow: 0 0 5px var(--accent-cyan);
+            margin-top: 2rem;
+        }
+
+        p, li {
+            line-height: 1.7;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        code {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--accent-cyan);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+        }
+
+        pre {
+            background: #000;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            overflow-x: auto;
+            position: relative;
+            margin: 1.5rem 0;
+        }
+
+        pre code {
+            background: none;
+            color: #a9b7c6;
+            padding: 0;
+            text-shadow: none;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent-purple);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.3s;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        .copy-btn:hover {
+            box-shadow: 0 0 10px var(--accent-purple);
+            background: var(--accent-cyan);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            max-width: 600px;
+            display: block;
+            margin: 2rem auto;
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 10px;
+            padding: 20px;
+            background: var(--glass-bg);
+            text-align: center;
+            color: var(--accent-cyan);
+            font-style: italic;
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-purple);
+            margin: 1.5rem 0;
+            padding: 15px 20px;
+            background: var(--glass-bg);
+            border-radius: 0 8px 8px 0;
+        }
+        
+        ol, ul {
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <a href="../index.html" class="back-btn">Voltar ao Início</a>
+        <h3>Navegação</h3>
+        <a href="#introducao">1. Introdução</a>
+        <a href="#input">2. A Classe Input</a>
+        <a href="#movimentacao">3. Eixos e Movimentação</a>
+        <a href="#loops">4. Repetições (Loops)</a>
+        <a href="#unindo-logica">5. Unindo Lógica</a>
+        <a href="#desafio">6. Desafio Final</a>
+        <a href="#gabarito">Gabaritos e Resoluções</a>
+    </nav>
+
+    <main>
+        <section id="introducao">
+            <h1>Aula 05 - Lógica de Programação Aplicada a Jogos: Repetições e Dispositivos de Entrada</h1>
+            <h2>1. Introdução</h2>
+            <p>Bem-vindo à quinta aula do nosso curso de Unity. Até este momento, você compreendeu os conceitos fundamentais sobre como os objetos existem no espaço tridimensional e bidimensional, além de ter tido o seu primeiro contato com a criação de scripts e manipulação de variáveis. Hoje, daremos um passo monumental na sua jornada como desenvolvedor de jogos: vamos dar vida ao seu jogo permitindo que o jogador interaja com ele.</p>
+            <p>Um jogo sem interação é apenas um filme prestes a acontecer. A interatividade é o coração da mídia interativa, e ela ocorre através dos dispositivos de entrada, primariamente o teclado e o mouse em computadores. Nesta aula, exploraremos profundamente como capturar essas entradas e traduzi-las em ações dentro do jogo, especificamente na movimentação de objetos.</p>
+            <p>Além disso, mergulharemos em um dos pilares da lógica de programação: as estruturas de repetição (loops). Você entenderá como instruir o computador a executar tarefas exaustivas de forma instantânea e eficiente, poupando linhas de código e expandindo as possibilidades mecânicas dos seus projetos.</p>
+            <p>Prepare o seu editor de código e a engine Unity. O foco desta aula será intenso, técnico e exigirá a sua atenção plena.</p>
+        </section>
+
+        <section id="input">
+            <h2>2. Capturando a Vontade do Jogador: A Classe Input</h2>
+            <p>A Unity fornece uma classe estática poderosa chamada <code>Input</code>. Esta classe atua como uma ponte entre o hardware do jogador e a lógica do seu jogo. Ela é responsável por sondar (fazer o polling) o estado do teclado, mouse, controles e até toques na tela em dispositivos móveis, a cada quadro (frame) gerado pela engine.</p>
+            
+            <h3>2.1. A Natureza do Método Update</h3>
+            <p>Antes de prosseguirmos com os comandos da classe <code>Input</code>, é crucial relembrar o ciclo de vida dos scripts na Unity, especificamente o método <code>Update()</code>.</p>
+            <p>O método <code>Update()</code> é chamado uma vez por frame. Se o seu jogo está rodando a 60 frames por segundo (FPS), o método <code>Update()</code> será executado 60 vezes em um único segundo. É exatamente dentro deste método que devemos escutar as entradas do jogador. Se tentarmos ler os inputs no método <code>Start()</code>, o jogo registrará o teclado apenas no exato milissegundo em que o objeto for instanciado, o que não serve para ações contínuas.</p>
+            <img src="placeholder.png" alt="Espaço para imagem - Script Lifecycle" class="image-placeholder">
+
+            <h3>2.2. Teclado: GetKey, GetKeyDown e GetKeyUp</h3>
+            <p>A leitura de teclas específicas é feita através de três métodos principais, cada um servindo a um propósito mecânico distinto:</p>
+            <ul>
+                <li><strong>Input.GetKeyDown(KeyCode tecla):</strong> Retorna <code>true</code> apenas no frame exato em que o jogador pressiona a tecla para baixo. É ideal para ações pontuais, como pular, atirar um projétil ou abrir o inventário.</li>
+                <li><strong>Input.GetKey(KeyCode tecla):</strong> Retorna <code>true</code> continuamente durante todos os frames em que a tecla estiver sendo mantida pressionada. É utilizado para ações contínuas, como carregar um ataque especial, acelerar um veículo ou caminhar.</li>
+                <li><strong>Input.GetKeyUp(KeyCode tecla):</strong> Retorna <code>true</code> apenas no frame exato em que o jogador solta a tecla. Pode ser usado para interromper uma ação, como soltar a corda de um arco.</li>
+            </ul>
+            <p>O <code>KeyCode</code> é uma enumeração (Enum) da Unity que contém um mapeamento para praticamente todas as teclas de um teclado padrão. Por exemplo: <code>KeyCode.Space</code>, <code>KeyCode.W</code>, <code>KeyCode.Escape</code>.</p>
+            
+            <blockquote>
+                <strong>Exemplo Prático (Apenas leitura):</strong><br>
+                Se quisermos que um personagem pule ao pressionar a barra de espaço, o código seria estruturado da seguinte forma:
+<pre><code class="language-csharp">void Update()
+{
+    if (Input.GetKeyDown(KeyCode.Space))
+    {
+        // Lógica para fazer o personagem pular
+        Debug.Log("O jogador pulou.");
+    }
+}</code></pre>
+            </blockquote>
+
+            <h3>2.3. Mouse: GetMouseButton, Posição e Raycasting Básico</h3>
+            <p>O mouse é o principal dispositivo apontador. A classe <code>Input</code> oferece métodos semelhantes ao do teclado para capturar os botões do mouse:</p>
+            <ul>
+                <li><strong>Input.GetMouseButtonDown(int button):</strong> Botão pressionado neste frame.</li>
+                <li><strong>Input.GetMouseButton(int button):</strong> Botão mantido pressionado.</li>
+                <li><strong>Input.GetMouseButtonUp(int button):</strong> Botão solto.</li>
+            </ul>
+            <p>O parâmetro inteiro <code>button</code> representa qual botão está sendo lido: <code>0</code> para o botão esquerdo, <code>1</code> para o direito e <code>2</code> para o botão do meio (scroll).</p>
+            <p>Além dos cliques, a posição atual do cursor na tela é frequentemente necessária (para mirar uma arma, por exemplo). Podemos acessar isso via <code>Input.mousePosition</code>, que retorna um <code>Vector3</code> representando as coordenadas em pixels na tela (onde X e Y são as coordenadas e Z é ignorado, mantendo-se em zero em telas 2D convencionais).</p>
+            
+            <img src="placeholder.png" alt="Espaço para imagem - Coordenadas do Mouse" class="image-placeholder">
+
+            <h3>[ PRÁTICA 1: O Rastreador de Eventos ]</h3>
+            <p><strong>Objetivo:</strong> Criar um script para entender a cadência dos inputs.</p>
+            <ol>
+                <li>Abra a Unity e crie um novo projeto 3D (ou 2D, não afetará este teste).</li>
+                <li>Crie um novo script C# chamado <code>InputTracker</code>.</li>
+                <li>Anexe este script à Câmera Principal (Main Camera) para garantir que ele esteja ativo na cena.</li>
+                <li>Abra o script e modifique o método <code>Update()</code> para verificar e imprimir mensagens no Console (<code>Debug.Log</code>) sob três condições diferentes:
+                    <ul>
+                        <li>Quando a tecla "R" for pressionada (apenas no instante do clique).</li>
+                        <li>Enquanto a tecla "F" estiver sendo segurada.</li>
+                        <li>Quando o botão esquerdo do mouse for solto.</li>
+                    </ul>
+                </li>
+            </ol>
+            <p><strong>Provocação:</strong> Execute o jogo, segure a tecla "F" por dois segundos e observe o Console. Quantas mensagens foram geradas? Por que isso acontece e qual o impacto disso no processamento do jogo?</p>
+        </section>
+
+        <section id="movimentacao">
+            <h2>3. Movimentação Contínua e a Variável Eixos (Axes)</h2>
+            <p>Embora possamos criar movimentação lendo diretamente as teclas W, A, S e D usando <code>Input.GetKey</code>, a Unity oferece uma abstração mais elegante e profissional: os <strong>Axes</strong> (Eixos) do Input Manager.</p>
+
+            <h3>3.1. Input.GetAxis</h3>
+            <p>Em vez de atrelar o código diretamente a teclas físicas (o que dificulta permitir que o jogador reconfigure os controles depois), a Unity cria "Eixos Virtuais". Por padrão, existe um eixo chamado "Horizontal" (mapeado para as setas Esquerda/Direita e as teclas A/D) e um eixo "Vertical" (mapeado para Cima/Baixo e W/S).</p>
+            <p>Podemos ler o valor desses eixos usando o método <code>Input.GetAxis("NomeDoEixo")</code>.</p>
+            <p>Este método retorna um valor do tipo <code>float</code> que varia de -1.0 a 1.0:</p>
+            <ul>
+                <li>No eixo Horizontal: Pressionar 'A' ou Seta para Esquerda faz o valor ir em direção a -1.0. Pressionar 'D' ou Seta para Direita faz o valor ir em direção a 1.0. Zero significa que nenhuma tecla está sendo pressionada.</li>
+                <li>No eixo Vertical: Pressionar 'S' vai para -1.0. Pressionar 'W' vai para 1.0.</li>
+            </ul>
+            <p>A vantagem do <code>GetAxis</code> é que ele possui suavização automática (smoothing). Se você joga em um controle de videogame (gamepad), o direcional analógico fornecerá valores precisos como 0.5 ou -0.7, dependendo da inclinação do controle, permitindo que o personagem ande ou corra. No teclado, o valor transiciona suavemente de 0 para 1 em uma fração de segundo, simulando inércia. Se você precisa do valor bruto imediato, sem suavização, utiliza-se <code>Input.GetAxisRaw</code>.</p>
+
+            <h3>3.2. A Importância de Time.deltaTime</h3>
+            <p>Quando você tenta mover um objeto multiplicando o input por uma velocidade dentro do <code>Update()</code>, você esbarra em um problema crítico de sincronismo de hardware: <strong>a velocidade dependente de frame rate</strong>.</p>
+            <p>Imagine um computador de alto desempenho que roda seu jogo a 120 FPS. Se você diz "mova 1 metro por frame", o objeto se moverá 120 metros em um segundo. Agora imagine um computador mais modesto que roda a 30 FPS. O mesmo objeto se moverá apenas 30 metros no mesmo segundo. O jogo seria injogável de forma consistente entre máquinas diferentes.</p>
+            <p>A solução universal para isso é a variável <code>Time.deltaTime</code>.</p>
+            <p><code>Time.deltaTime</code> é o tempo, em segundos, que levou para o último frame ser renderizado. No computador a 120 FPS, o <code>deltaTime</code> será aproximadamente 0.0083 segundos. No computador a 30 FPS, será cerca de 0.0333 segundos.</p>
+            <p>Ao multiplicarmos nosso valor de movimento por <code>Time.deltaTime</code>, nós alteramos a instrução de "mova X metros por frame" para "mova X metros por <strong>segundo</strong>".</p>
+            <ul>
+                <li>Computador 120 FPS: 120 frames * (1 metro * 0.0083) = Aproximadamente 1 metro por segundo.</li>
+                <li>Computador 30 FPS: 30 frames * (1 metro * 0.0333) = Aproximadamente 1 metro por segundo.</li>
+            </ul>
+            <p>O resultado é um movimento fluído, padronizado e independente da potência da máquina do usuário.</p>
+
+            <h3>[ PRÁTICA 2: O Deslizador ]</h3>
+            <p><strong>Objetivo:</strong> Criar um script para mover um cubo usando o Input Manager.</p>
+            <ol>
+                <li>Crie um Cubo na sua cena (GameObject > 3D Object > Cube).</li>
+                <li>Crie um script chamado <code>PlayerMovement</code> e anexe ao Cubo.</li>
+                <li>Declare uma variável pública (para aparecer no Inspector) do tipo <code>float</code> chamada <code>speed</code> e defina um valor inicial, como 5.0f.</li>
+                <li>No método <code>Update()</code>, capture os eixos "Horizontal" e "Vertical" em duas variáveis float locais.</li>
+                <li>Crie um vetor de movimento (<code>Vector3</code>) onde X é o input horizontal, Y é 0 e Z é o input vertical (para jogos 3D vistos de cima).</li>
+                <li>Aplique a movimentação usando <code>transform.Translate</code>. Lembre-se da fórmula: <code>movimento * velocidade * Time.deltaTime</code>.</li>
+            </ol>
+            <p><strong>Provocação:</strong> Teste o jogo com e sem o <code>Time.deltaTime</code> multiplicando a movimentação (talvez você precise diminuir muito o valor de <code>speed</code> para conseguir ver algo sem o deltaTime). Consegue sentir a diferença na suavidade do controle, além da óbvia mudança na velocidade geral?</p>
+            <img src="placeholder.png" alt="Espaço para imagem - Criando um cubo na Unity" class="image-placeholder">
+        </section>
+
+        <section id="loops">
+            <h2>4. Estruturas de Repetição (Loops)</h2>
+            <p>Na programação, há frequentemente o requisito de executar a mesma operação, ou operações muito similares, múltiplas vezes consecutivas. Copiar e colar a mesma linha de código repetidas vezes viola o princípio DRY (Don't Repeat Yourself) e torna o código impossível de escalar.</p>
+            <p>Para resolver isso, utilizamos estruturas de repetição, também conhecidas como <strong>loops</strong>. Os loops executam um bloco de código repetidas vezes até que uma condição de parada seja atendida.</p>
+
+            <h3>4.1. O Laço 'While'</h3>
+            <p>O laço <code>while</code> (enquanto) é a estrutura mais fundamental. Ele avalia uma condição boleana; se for verdadeira, executa o bloco de código. Ao chegar no fim do bloco, ele avalia a condição novamente. O processo continua até que a condição se torne falsa.</p>
+            <p><strong>Sintaxe básica:</strong></p>
+<pre><code class="language-csharp">while (condicao)
+{
+    // Código a ser repetido
+}</code></pre>
+            <p>É crucial que algo dentro do bloco modifique a variável avaliada na condição. Caso contrário, você criará um <strong>loop infinito</strong>, o que fará com que o computador trave em uma execução eterna, consumindo todos os recursos e fechando a Unity abruptamente.</p>
+            <p><strong>Exemplo:</strong> Contando de 1 a 5.</p>
+<pre><code class="language-csharp">int contador = 1;
+while (contador <= 5)
+{
+    Debug.Log("Contagem: " + contador);
+    contador++; // Equivalente a contador = contador + 1;
+}</code></pre>
+
+            <h3>4.2. O Laço 'For'</h3>
+            <p>O laço <code>for</code> (para) é muito semelhante ao <code>while</code>, mas sua sintaxe condensa a inicialização, a condição de parada e o incremento em uma única linha. É excelente para quando você sabe exatamente quantas vezes deseja que o loop seja executado.</p>
+            <p><strong>Sintaxe básica:</strong></p>
+<pre><code class="language-csharp">for (inicializacao; condicao; incremento/decremento)
+{
+    // Código a ser repetido
+}</code></pre>
+            <p><strong>Exemplo:</strong> O mesmo contador de 1 a 5, mas estruturado com <code>for</code>.</p>
+<pre><code class="language-csharp">for (int i = 1; i <= 5; i++)
+{
+    Debug.Log("Contagem: " + i);
+}</code></pre>
+            <p>A variável <code>i</code> (comumente usada como índice) só existe dentro do escopo do laço <code>for</code>.</p>
+
+            <h3>4.3. O Laço 'Foreach'</h3>
+            <p>O <code>foreach</code> (para cada) é especializado em iterar sobre coleções de dados, como Arrays (vetores) ou Listas. Ele elimina a necessidade de gerenciar índices manualmente, visitando cada elemento da coleção sequencialmente até chegar ao final.</p>
+            <p><strong>Sintaxe básica:</strong></p>
+<pre><code class="language-csharp">foreach (Tipo nomeVariavel in colecao)
+{
+    // Código a ser executado para cada elemento
+}</code></pre>
+            <p>Embora não aprofundaremos em coleções nesta aula especificamente, o <code>foreach</code> é a ferramenta definitiva quando você tem "uma caixa cheia de objetos" e precisa "fazer algo com cada objeto que está na caixa".</p>
+
+            <h3>[ PRÁTICA 3: A Fábrica de Cubos ]</h3>
+            <p><strong>Objetivo:</strong> Compreender a automação de tarefas em um único frame utilizando loops.</p>
+            <p>Nós podemos usar a programação para criar objetos instantes após o jogo começar, em vez de arrastá-los manualmente para a cena. Faremos isso instanciando primitivas.</p>
+            <ol>
+                <li>Crie um script chamado <code>CubeSpawner</code>.</li>
+                <li>Anexe o script a um GameObject vazio na cena.</li>
+                <li>No método <code>Start()</code> (e não no Update!), escreva um laço <code>for</code> que execute 10 vezes.</li>
+                <li>Dentro do laço, utilize o comando <code>GameObject.CreatePrimitive(PrimitiveType.Cube);</code></li>
+                <li>Este comando, contudo, criaria 10 cubos exatamente na mesma posição, sobrepostos. Para resolver isso, guarde o cubo criado em uma variável temporária:<br><code>GameObject novoCubo = GameObject.CreatePrimitive(PrimitiveType.Cube);</code></li>
+                <li>Mude a posição deste novo cubo multiplicando o índice do laço (<code>i</code>) por 2.<br><code>novoCubo.transform.position = new Vector3(i * 2.0f, 0, 0);</code></li>
+            </ol>
+            <p><strong>Provocação:</strong> Execute o jogo. Você deve ver uma linha perfeita de 10 cubos. Todo o processo ocorreu em uma fração de milissegundo no frame 0 do seu jogo. O que aconteceria se você colocasse esse laço de repetição dentro do método <code>Update()</code>? Pense no consumo de memória RAM antes de testar (ou não teste, se não quiser que sua Unity pare de responder).</p>
+        </section>
+
+        <section id="unindo-logica">
+            <h2>5. Unindo Lógica: Inputs e Repetições Aplicadas</h2>
+            <p>A teoria isolada é útil, mas o design de jogos exige que os sistemas conversem entre si. O verdadeiro poder da lógica de programação se revela quando combinamos a captura da intenção do jogador com as estruturas de automação oferecidas pelos loops.</p>
+
+            <h3>5.1. Mecânicas baseadas em Loops e Inputs</h3>
+            <p>Como podemos unir os dois conceitos aprendidos hoje? Pense em uma mecânica de "Dash" (uma corrida rápida temporária), um ataque que atinge múltiplos alvos, ou um sistema construtor que ergue muros através da repetição instantânea de blocos quando o jogador clica na tela.</p>
+            <p>Ao projetar uma habilidade especial, você poderia verificar se uma tecla foi pressionada (<code>Input.GetKeyDown</code>). Se for verdadeira, um laço <code>for</code> pode ser acionado para instanciar instantaneamente um escudo de 5 partículas orbitando o jogador, posicionando-os matematicamente em círculo com base no iterador do loop.</p>
+            <p>A lógica de jogos costuma seguir essa estrutura de causa e efeito orquestrada por algoritmos de verificação iterativa.</p>
+        </section>
+
+        <section id="desafio">
+            <h2>6. DESAFIO FINAL DA AULA: O Sistema de Telemetria de Drone</h2>
+            <p><strong>Metodologia: Resolução de Problema</strong></p>
+            <p>Chegou o momento de testar seus conhecimentos integrando tudo o que foi abordado nesta aula. A sua capacidade de interpretar o problema, planejar a estrutura lógica, e pesquisar novas soluções será avaliada na prática.</p>
+            
+            <p><strong>Cenário:</strong><br>Você foi contratado para criar um protótipo inicial para o simulador de voo de um Drone em um plano 2D. O Drone (representado por uma Esfera ou Cubo) responde a comandos de propulsão. O seu cliente quer que a movimentação seja responsiva ao teclado e que o drone possua um "sistema de rastreamento de radar" ativado pelo jogador.</p>
+            
+            <p><strong>Requisitos do Sistema:</strong></p>
+            <ol>
+                <li><strong>O Ator Principal:</strong> Deve existir um GameObject na cena para representar o Drone. Um material colorido ajuda na visualização.</li>
+                <li><strong>Controle de Voo:</strong> O script anexado ao Drone deve capturar o Input dos eixos "Horizontal" e "Vertical" e aplicá-los utilizando <code>transform.Translate</code>. A movimentação precisa ser independente do frame rate (utilizando <code>Time.deltaTime</code>). O inspetor deve permitir ajustar a velocidade global do drone.</li>
+                <li><strong>O Radar de Varredura (O uso da repetição):</strong> O Drone possui um radar experimental. Quando o jogador apertar a tecla "Espaço", o radar varre a área num raio de ação.
+                    <ul>
+                        <li><strong>A Implementação do Radar:</strong> Como ainda não aprendemos colisão complexa de área, você simulará essa mecânica. Quando a tecla Espaço for pressionada, o script deve entrar em um laço de repetição (<code>for</code> ou <code>while</code>).</li>
+                        <li>Este laço deve se repetir exatamente <strong>5 vezes</strong>.</li>
+                        <li>A cada iteração (repetição) do laço, o console deve imprimir a mensagem: <em>"Pulso de radar [numero do pulso] emitido com sucesso."</em>, onde o número do pulso reflete o iterador atual.</li>
+                    </ul>
+                </li>
+                <li><strong>ETAPA DE PESQUISA E INVESTIGAÇÃO (Novo Conceito):</strong> O seu cliente notou que o drone pode voar para fora dos limites da tela do simulador infinitamente, e se perder.
+                    <ul>
+                        <li><strong>O Problema:</strong> Como impedir que os valores de posição X e Y (ou Z, dependendo do eixo) do Transform ultrapassem determinados limites numéricos?</li>
+                        <li><strong>A Investigação:</strong> Pesquise na documentação da Unity C# a estrutura matemática <code>Mathf.Clamp</code>.</li>
+                        <li><strong>A Aplicação:</strong> Incorpore <code>Mathf.Clamp</code> na lógica de movimentação do seu script. Imediatamente após calcular o movimento do frame e aplicar ao <code>transform.position</code>, re-atribua o <code>transform.position</code> limitando o eixo Horizontal entre -10 e 10, e o eixo Vertical entre -5 e 5. Lembre-se que você não pode alterar componentes de um Vector3 diretamente (como <code>transform.position.x = 5</code>), você precisa recriar o vetor.</li>
+                    </ul>
+                </li>
+            </ol>
+            <p><strong>O seu objetivo é entregar um único script, anexado ao Drone, que resolva todos os requisitos listados acima.</strong></p>
+            <p>Reserve um tempo considerável para este desafio. Pense, escreva, erre, corrija a sintaxe, e não hesite em utilizar a documentação oficial ou o próprio editor inteligente do seu ambiente de desenvolvimento para autocompletar e guiar os métodos.</p>
+            <img src="placeholder.png" alt="Espaço para imagem - Variáveis no Inspector da Unity" class="image-placeholder">
+        </section>
+
+        <section id="gabarito">
+            <h2>[GABARITOS E RESOLUÇÕES]</h2>
+            <p><strong>AVISO: Não avance antes de tentar resolver os problemas por conta própria! A habilidade fundamental de um programador não é saber memorizar códigos, mas sim a capacidade de resolver problemas lógicos enfrentando a frustração do erro. Analisar o gabarito sem tentar suprime o seu desenvolvimento.</strong></p>
+
+            <h3>Resolução da Prática 1: O Rastreador de Eventos</h3>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class InputTracker : MonoBehaviour
+{
+    void Update()
+    {
+        // Retorna verdadeiro apenas no frame da descida do botão
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            Debug.Log("Tecla R pressionada agora.");
+        }
+
+        // Retorna verdadeiro continuamente a cada frame enquanto segurado
+        if (Input.GetKey(KeyCode.F))
+        {
+            Debug.Log("Segurando tecla F...");
+        }
+
+        // Retorna verdadeiro apenas no frame em que o botão 0 (esquerdo) é solto
+        if (Input.GetMouseButtonUp(0))
+        {
+            Debug.Log("Botão esquerdo do mouse solto.");
+        }
+    }
+}</code></pre>
+            <p><em>Resposta da provocação:</em> Ao segurar "F" por dois segundos, centenas de mensagens são enviadas ao Console (dependendo da taxa de atualização do seu computador). Realizar operações pesadas (como carregar recursos pesados, cálculos físicos enormes ou instanciar dezenas de objetos complexos) dentro de um <code>Input.GetKey</code> em <code>Update()</code> causará uma queda severa no desempenho do jogo, pois o comando será processado e alocado dezenas ou centenas de vezes por segundo desnecessariamente.</p>
+
+            <h3>Resolução da Prática 2: O Deslizador</h3>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class PlayerMovement : MonoBehaviour
+{
+    public float speed = 5.0f;
+
+    void Update()
+    {
+        float inputX = Input.GetAxis("Horizontal");
+        float inputZ = Input.GetAxis("Vertical");
+
+        Vector3 move = new Vector3(inputX, 0, inputZ);
+        
+        transform.Translate(move * speed * Time.deltaTime);
+    }
+}</code></pre>
+            <p><em>Resposta da provocação:</em> Sem o <code>Time.deltaTime</code>, o movimento, além de frenético e quebrado, flutuaria enormemente na responsividade de milissegundo a milissegundo dependendo do que o sistema operacional estivesse processando no fundo do computador.</p>
+
+            <h3>Resolução da Prática 3: A Fábrica de Cubos</h3>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class CubeSpawner : MonoBehaviour
+{
+    void Start()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            GameObject novoCubo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            novoCubo.transform.position = new Vector3(i * 2.0f, 0, 0);
+        }
+    }
+}</code></pre>
+            <p><em>Resposta da provocação:</em> Se você inserir um loop que instancia objetos primitivos dentro do <code>Update()</code>, o seu jogo estará gerando (10 objetos * Frame Rate) por segundo. A 60 FPS, são 600 objetos criados e empilhados a cada segundo. A memória RAM seria saturada rapidamente em questão de minutos ou segundos (dependendo da complexidade do objeto), ocasionando um colapso de performance e possivelmente forçando a Engine ou o próprio Windows/SO a encerrar o processo para liberar memória.</p>
+
+            <h3>Resolução do Desafio Final: Sistema de Telemetria de Drone</h3>
+            <p>Abaixo, a resolução completa do roteiro solicitado. Note a estrutura limpa e o uso do conceito investigado.</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class DroneController : MonoBehaviour
+{
+    // Requisito 2: Ajuste de velocidade via Inspector
+    public float droneSpeed = 7.5f;
+
+    void Update()
+    {
+        // Requisito 2: Controle de Voo - Capturando Inputs
+        float movementX = Input.GetAxis("Horizontal");
+        float movementY = Input.GetAxis("Vertical");
+
+        // Assumindo um ambiente 2D visual, trabalhamos nos eixos X e Y
+        Vector3 displacement = new Vector3(movementX, movementY, 0);
+        
+        // Aplicando a movimentação e garantindo independência de frame rate
+        transform.Translate(displacement * droneSpeed * Time.deltaTime);
+
+        // Requisito 4: Pesquisa e Investigação (O Clamp)
+        // Guardamos as posições atuais
+        float currentX = transform.position.x;
+        float currentY = transform.position.y;
+        float currentZ = transform.position.z;
+
+        // Utilizamos Mathf.Clamp para limitar matematicamente os limites inferior e superior
+        float clampedX = Mathf.Clamp(currentX, -10f, 10f);
+        float clampedY = Mathf.Clamp(currentY, -5f, 5f);
+
+        // Como Vector3.x e .y são propriedades apenas de leitura direta em transform.position,
+        // devemos atribuir um Vector3 completamente novo.
+        transform.position = new Vector3(clampedX, clampedY, currentZ);
+
+
+        // Requisito 3: Radar de Varredura utilizando Loop e Input pontual
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            Debug.Log("Iniciando varredura de radar...");
+            
+            // Loop For configurado para executar exatamente 5 vezes
+            for (int i = 1; i <= 5; i++)
+            {
+                Debug.Log("Pulso de radar " + i + " emitido com sucesso.");
+            }
+            
+            Debug.Log("Varredura concluída.");
+        }
+    }
+}</code></pre>
+            <p>Parabéns por concluir esta aula extensa. Você agora domina os alicerces fundamentais da interação dentro de uma engine de jogos. Descanse, e nos vemos na próxima etapa.</p>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Intersection Observer for scroll reveal and sidebar navigation highlight
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.sidebar a[href^="#"]');
+            
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.3
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('reveal');
+                        
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(sec => observer.observe(sec));
+
+            // Smooth scrolling logic for anchor links
+            navLinks.forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+
+            // Copy to clipboard buttons logic
+            document.querySelectorAll('pre').forEach(pre => {
+                const btn = document.createElement('button');
+                btn.className = 'copy-btn';
+                btn.innerText = 'Copiar';
+                pre.appendChild(btn);
+                
+                btn.addEventListener('click', () => {
+                    const code = pre.querySelector('code').innerText;
+                    navigator.clipboard.writeText(code).then(() => {
+                        btn.innerText = 'Copiado!';
+                        setTimeout(() => btn.innerText = 'Copiar', 2000);
+                    }).catch(err => {
+                        console.error('Falha ao copiar código', err);
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
