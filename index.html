@@ -213,5 +213,50 @@
         </a>
     </main>
 
+
+    <script>
+        const unlockDates = {
+            "Aula02": "2026-08-05T00:00:00",
+            "Aula03": "2026-08-10T00:00:00",
+            "Aula04": "2026-08-12T00:00:00",
+            "Aula05": "2026-08-17T00:00:00",
+            "Aula06": "2026-08-19T00:00:00",
+            "Aula07": "2026-08-24T00:00:00",
+            "Aula08": "2026-08-26T00:00:00",
+            "Aula09": "2026-08-31T00:00:00",
+            "Aula10": "2026-09-02T00:00:00",
+            "Aula11": "2026-09-09T00:00:00",
+            "Aula12": "2026-09-14T00:00:00"
+        };
+
+        const now = new Date();
+
+        document.querySelectorAll('.class-card').forEach(card => {
+            const href = card.getAttribute('href');
+            if (!href) return;
+            
+            const match = href.match(/Aula(\d{2})/);
+            if (match) {
+                const aulaKey = "Aula" + match[1];
+                if (unlockDates[aulaKey]) {
+                    const unlockDate = new Date(unlockDates[aulaKey]);
+                    if (now < unlockDate) {
+                        card.classList.add('locked-card');
+                        card.setAttribute('href', 'javascript:void(0)');
+                        card.style.opacity = '0.5';
+                        card.style.filter = 'grayscale(100%)';
+                        card.style.cursor = 'not-allowed';
+                        card.style.pointerEvents = 'none';
+
+                        const titleDiv = card.querySelector('.class-title');
+                        if (titleDiv) {
+                            const dateStr = unlockDate.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo'});
+                            titleDiv.innerHTML += `<br><span style="font-size: 0.9rem; color: #ff2a2a; margin-top: 10px; display: inline-block; font-weight: 600;">🔒 Libera em ${dateStr}</span>`;
+                        }
+                    }
+                }
+            }
+        });
+    </script>
 </body>
 </html>

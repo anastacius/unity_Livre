@@ -238,6 +238,26 @@
             }
         }
     </style>
+
+    <script>
+        (function() {
+            var unlockDate = new Date("2026-08-19T00:00:00");
+            var now = new Date();
+            if (now < unlockDate) {
+                document.documentElement.style.display = 'none';
+                window.onload = function() {
+                    document.body.innerHTML = `
+                        <div style="height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #0d0e15; color: #e0e0e0; font-family: 'Inter', sans-serif;">
+                            <h1 style="font-family: 'Orbitron', sans-serif; font-size: 3rem; color: #ff2a2a; margin-bottom: 20px; text-shadow: 0 0 10px #ff2a2a;">🔒 ACESSO NEGADO</h1>
+                            <p style="font-size: 1.2rem; color: #00f3ff; margin-bottom: 30px;">Esta aula será liberada no dia 19/08/2026.</p>
+                            <a href="../index.html" style="padding: 10px 20px; background: rgba(176, 38, 255, 0.2); border: 1px solid #b026ff; color: #fff; text-decoration: none; border-radius: 8px; transition: all 0.3s; cursor: pointer;">Voltar para o Início</a>
+                        </div>
+                    `;
+                    document.documentElement.style.display = 'block';
+                };
+            }
+        })();
+    </script>
 </head>
 <body>
 <nav>
