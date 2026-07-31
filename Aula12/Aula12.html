@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aula 12: Construção do Arquivo Executável com Unity</title>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Construção do Arquivo Executável com Unity</title>
+<style>
         :root {
             --bg-dark: #0d0e15;
             --purple-neon: #b026ff;
@@ -296,281 +296,226 @@
     </style>
 </head>
 <body>
-    <nav>
-        <a href="../index.html" class="back-btn">&larr; Voltar ao Menu</a>
-        <ul id="nav-menu">
-            <li><a href="#intro" class="active">1. Introdução</a></li>
-            <li><a href="#anatomia">2. Anatomia de um Build</a></li>
-            <li><a href="#build-settings">3. Build Settings</a></li>
-            <li><a href="#player-settings">4. Player Settings</a></li>
-            <li><a href="#compilando">5. Compilando o Projeto</a></li>
-            <li><a href="#debugging">6. Testes e Debugging</a></li>
-            <li><a href="#otimizacao">7. Otimização de Build</a></li>
-            <li><a href="#desafio">8. Desafio Final</a></li>
-            <li><a href="#gabarito">9. Gabarito e Resoluções</a></li>
-        </ul>
-    </nav>
-
-    <main>
-        <section id="intro">
-            <h1>Aula 12: Construção do Arquivo Executável com Unity</h1>
-            <p>Bem-vindo à Aula 12. Chegamos a um momento crucial no desenvolvimento de qualquer jogo: a transição do ambiente controlado do editor para o produto final e independente. O processo de "Build", ou construção, é onde a Unity compila todo o seu código, comprime seus recursos (texturas, áudios, modelos 3D) e gera um arquivo executável que pode ser distribuído e jogado em computadores que não possuem a engine instalada.</p>
-            <p>Nesta aula, abordaremos a resolução de problemas comuns nesse processo, aprenderemos a configurar adequadamente os parâmetros de compilação para a plataforma PC, e exploraremos como testar e depurar falhas que só aparecem quando o jogo roda fora da Unity.</p>
-            <p>Prepare-se para uma imersão técnica profunda. A qualidade do seu build dita a qualidade da experiência do seu usuário final.</p>
-        </section>
-
-        <section id="anatomia">
-            <h2>1. A Anatomia de um Build</h2>
-            <p>Quando você pressiona "Play" dentro do Unity Editor, a engine não compila o jogo da mesma forma que em um build final. O editor utiliza atalhos para iniciar rapidamente, carregando recursos dinamicamente da sua pasta de projeto e mantendo uma série de ferramentas de depuração ativas.</p>
-            <p>Em contrapartida, durante o processo de Build, a Unity executa várias etapas complexas:</p>
-            <ol>
-                <li><strong>Coleta de Cenas:</strong> Apenas as cenas explicitamente adicionadas à lista de compilação serão incluídas.</li>
-                <li><strong>Compilação de Código:</strong> Seus scripts C# são compilados e transformados em bibliotecas DLL (ou código nativo C++ caso utilize o IL2CPP).</li>
-                <li><strong>Processamento de Assets:</strong> Texturas são comprimidas, arquivos de áudio são codificados e modelos 3D são otimizados.</li>
-                <li><strong>Stripping:</strong> A engine remove partes de código e bibliotecas que não estão sendo utilizadas para reduzir o tamanho final do arquivo.</li>
-                <li><strong>Empacotamento:</strong> Tudo é consolidado em arquivos binários que o executável gerado saberá ler.</li>
-            </ol>
-            <p>A diferença fundamental entre rodar no editor e rodar no build gera um fenômeno muito comum: "Meu jogo funciona no Unity, mas quebra no executável". Isso ocorre por diferenças de tempo de carregamento (loading times), variáveis de ambiente ou recursos não referenciados que o editor perdoa, mas o build não.</p>
-
-            <div class="highlight-box">
-                <h3>Prática 1: Provocação Inicial</h3>
-                <p>Reflita sobre o seu projeto atual. Se você utilizou arquivos de texto soltos na sua pasta de projeto e tentou acessá-los via caminhos absolutos do seu computador (exemplo: <code>C:/Usuarios/SeuNome/jogo/dados.txt</code>), o que acontecerá no computador do jogador?</p>
-                <p><strong>Ação:</strong> Revise seus scripts e certifique-se de que caminhos absolutos locais não estão sendo usados. O correto é utilizar caminhos relativos ou pastas especiais como <code>Application.dataPath</code> e <code>Application.persistentDataPath</code>.</p>
-            </div>
-        </section>
-
-        <section id="build-settings">
-            <h2>2. Configurações de Construção (Build Settings)</h2>
-            <p>A janela <em>Build Settings</em> (acessada em <code>File &gt; Build Settings</code>) é o painel central para gerenciar a exportação do seu projeto.</p>
-            <div class="image-placeholder">
-                <img src="placeholder.png" alt="Espaço para imagem: Janela de Build Settings da Unity">
-            </div>
-
-            <h3>2.1 Scenes In Build</h3>
-            <p>A seção superior desta janela exibe as <em>Scenes In Build</em>. A cena que estiver na posição <code>0</code> (índice zero) será <strong>sempre</strong> a primeira a ser carregada quando o jogador abrir o executável.</p>
-            <ul>
-                <li>Para adicionar a cena atual, clique em <strong>Add Open Scenes</strong>.</li>
-                <li>Você pode arrastar as cenas diretamente da janela <em>Project</em> para a lista.</li>
-                <li>Cenas desmarcadas na caixa de seleção não serão compiladas no executável final.</li>
-            </ul>
-
-            <h3>2.2 Seleção de Plataforma</h3>
-            <p>Na lista <em>Platform</em>, selecionamos o alvo da nossa construção. Para esta aula, focaremos em <strong>PC, Mac &amp; Linux Standalone</strong>.</p>
-            <p>Se o botão <em>Switch Platform</em> estiver disponível, significa que o seu projeto está configurado para uma plataforma diferente. Mudar de plataforma força a Unity a reimportar todos os assets para o formato da nova plataforma, o que pode levar tempo.</p>
-
-            <h3>2.3 Arquitetura</h3>
-            <p>Para PC Standalone, o <em>Target Platform</em> define o sistema operacional (Windows, macOS, Linux). A <em>Architecture</em> define o processador alvo. Hoje, o padrão absoluto da indústria para PC é <strong>x86_64</strong> (64-bits). Fazer builds x86 (32-bits) está em desuso e limita o uso de memória RAM do seu jogo a cerca de 3 GB, o que pode causar travamentos severos em projetos 3D modernos.</p>
-
-            <div class="highlight-box">
-                <h3>Prática 2: Preparação do Ambiente</h3>
-                <p>Abra um projeto funcional que você possui.</p>
-                <ol>
-                    <li>Vá até <code>File &gt; Build Settings</code>.</li>
-                    <li>Assegure-se de que a plataforma <em>PC, Mac &amp; Linux Standalone</em> está ativa.</li>
-                    <li>Adicione pelo menos duas cenas: um Menu Principal e uma Fase do jogo.</li>
-                    <li>Ajuste a ordem arrastando o Menu Principal para o índice 0.</li>
-                </ol>
-            </div>
-        </section>
-
-        <section id="player-settings">
-            <h2>3. Player Settings: A Identidade do Jogo</h2>
-            <p>O botão <em>Player Settings...</em> (no canto inferior esquerdo da janela Build Settings) abre as configurações do jogador, que ditam como a janela do sistema operacional tratará seu aplicativo. Vamos explorar as abas cruciais.</p>
-            <div class="image-placeholder">
-                <img src="placeholder.png" alt="Espaço para imagem: Janela de Player Settings na Unity">
-            </div>
-
-            <h3>3.1 Informações do Produto (Product Information)</h3>
-            <ul>
-                <li><strong>Company Name:</strong> O nome do seu estúdio ou o seu nome como desenvolvedor. Usado na criação das pastas de arquivos de save no sistema operacional do usuário.</li>
-                <li><strong>Product Name:</strong> O nome do jogo. Será o nome do executável e da pasta de dados gerada.</li>
-                <li><strong>Version:</strong> A versão do jogo (ex: 1.0.0). Crucial para controle e atualizações futuras.</li>
-            </ul>
-
-            <h3>3.2 Resolution and Presentation</h3>
-            <p>Nesta aba, definimos o comportamento inicial da janela.</p>
-            <ul>
-                <li><strong>Fullscreen Mode:</strong> Define se o jogo inicia em <em>Exclusive Fullscreen</em> (ocupa a tela inteira com máximo desempenho), <em>Fullscreen Window</em> (tela inteira em janela sem bordas, facilita o Alt+Tab) ou <em>Windowed</em> (modo janela).</li>
-                <li><strong>Default Is Native Resolution:</strong> Se marcado, o jogo tenta abrir na resolução nativa do monitor do usuário.</li>
-                <li><strong>Run In Background:</strong> Muito importante. Se desmarcado, o jogo congela completamente sua execução caso o jogador clique em outra janela. Para jogos multiplayer, isso causa desconexões instantâneas. Se você deseja que a música continue ou o processamento de rede se mantenha quando o jogo perder o foco, ative esta opção.</li>
-            </ul>
-
-            <h3>3.3 Splash Image</h3>
-            <p>É aqui que a tela de carregamento (com a logo da Unity e as suas logos) é configurada. A versão gratuita da Unity obriga a exibição do logo <em>Made with Unity</em>, mas você pode customizar o estilo (fundo escuro, claro, adicionar logos do seu próprio estúdio para aparecerem antes ou junto ao logo da engine).</p>
-            <div class="image-placeholder">
-                <img src="placeholder.png" alt="Espaço para imagem: Configuração de Splash Image na Unity">
-            </div>
-
-            <h3>3.4 Other Settings (Configurações Avançadas)</h3>
-            <p>Esta aba contém configurações extremamente técnicas de engenharia de software:</p>
-
-            <h4>Scripting Backend</h4>
-            <p>A Unity oferece dois motores de processamento de scripts:</p>
-            <ol>
-                <li><strong>Mono:</strong> Uma compilação rápida via JIT (Just-In-Time). Ideal para iterações durante o desenvolvimento. Gera builds velozes, mas o código executável pode ser facilmente decompilado.</li>
-                <li><strong>IL2CPP:</strong> Converte o código IL (Intermediate Language) gerado pelo C# em código C++ altamente otimizado antes de criar binários nativos. O resultado é um executável de alta performance e muito mais difícil de sofrer engenharia reversa. O tempo de compilação do build, contudo, é drasticamente maior. Recomenda-se para builds comerciais finais.</li>
-            </ol>
-
-            <h4>Api Compatibility Level</h4>
-            <p>Determina o subconjunto da biblioteca base do .NET que seus scripts podem utilizar.</p>
-            <ul>
-                <li><strong>.NET Standard 2.1:</strong> Menor tamanho, melhor compatibilidade com bibliotecas de terceiros modernas, ideal para a grande maioria dos projetos atuais.</li>
-                <li><strong>.NET Framework:</strong> Inclui bibliotecas maiores, usado quando você necessita de algum pacote antigo ou ferramenta pesada do ecossistema .NET que não funciona no Standard.</li>
-            </ul>
-
-            <div class="highlight-box">
-                <h3>Prática 3: Configuração de Executável Comercial</h3>
-                <ol>
-                    <li>Acesse as <em>Player Settings</em>.</li>
-                    <li>Modifique o <em>Company Name</em> para um nome fictício de estúdio e o <em>Product Name</em> para "Projeto Aula 12".</li>
-                    <li>Na aba <em>Resolution and Presentation</em>, mude o <em>Fullscreen Mode</em> para <em>Windowed</em> e ajuste a resolução padrão para 1280x720.</li>
-                    <li>Na aba <em>Other Settings</em>, se possuir os módulos instalados, tente mudar o <em>Scripting Backend</em> para <em>IL2CPP</em>. (Atenção: se a build falhar mais tarde, retorne para <em>Mono</em>, pois a instalação padrão não inclui os compiladores C++ nativos sem marcar a opção no Unity Hub).</li>
-                </ol>
-            </div>
-        </section>
-
-        <section id="compilando">
-            <h2>4. Compilando o Projeto</h2>
-            <p>Com as configurações prontas, retornamos ao <em>Build Settings</em>.</p>
-            <p>Temos dois botões principais: <strong>Build</strong> e <strong>Build And Run</strong>.</p>
-            <ul>
-                <li><strong>Build:</strong> Pede que você escolha uma pasta destino e compila o projeto.</li>
-                <li><strong>Build And Run:</strong> Compila e imediatamente executa o jogo após a finalização.</li>
-            </ul>
-
-            <h3>Boas Práticas de Estruturação de Pastas</h3>
-            <p>NUNCA salve o build final diretamente na pasta principal do seu projeto da Unity ou na pasta <em>Assets</em>. Isso causará corrupção de repositório, conflitos cíclicos e inclusão indevida dos arquivos compilados dentro do seu próprio projeto fonte.</p>
-            <p>Crie uma pasta separada, de preferência fora da estrutura interna do projeto, ou uma pasta chamada <code>Builds</code> na raiz principal (ao lado das pastas <em>Assets</em> e <em>ProjectSettings</em>), garantindo que ela esteja incluída no arquivo <code>.gitignore</code> se você usar controle de versão.</p>
-            <p>Ao construir para Windows, a Unity gera um arquivo <code>.exe</code>, um arquivo <code>UnityPlayer.dll</code>, e uma pasta <code>[NomeDoJogo]_Data</code>. Todos estes elementos devem permanecer juntos na mesma pasta para que o jogo funcione. Quando for enviar o jogo para alguém, você deve compactar todos estes arquivos (em um <code>.zip</code> ou <code>.rar</code>). Se enviar apenas o <code>.exe</code>, o jogo não funcionará no computador de destino.</p>
-        </section>
-
-        <section id="debugging">
-            <h2>5. Testes Pós-Unity e Debugging (Depuração de Build)</h2>
-            <p>Assim que o executável é gerado, começa a verdadeira provação do desenvolvedor. A regra de ouro é: jogue seu próprio build inteiro antes de enviá-lo ao público.</p>
-
-            <h3>5.1 Development Build</h3>
-            <p>Na janela de Build Settings, você encontra um checkbox chamado <strong>Development Build</strong>. Ao ativá-lo, a Unity fará as seguintes modificações silenciosas:</p>
-            <ul>
-                <li>Incluirá símbolos de depuração (debug symbols).</li>
-                <li>Mostrará mensagens de erro (<code>Debug.LogError</code> e Exceptions não tratadas) diretamente na tela, em um pequeno console no canto inferior.</li>
-                <li>Habilitará o <em>Autoconnect Profiler</em>, que permite que você utilize a janela Profiler da Unity conectada diretamente no executável em execução, analisando gargalos de CPU e memória do build final.</li>
-            </ul>
-            
-            <div class="image-placeholder">
-                <img src="placeholder.png" alt="Espaço para imagem: Console de erro em um Development Build">
-            </div>
-
-            <h3>5.2 Lendo os Logs do Jogo</h3>
-            <p>Quando um jogo trava sem exibir erros na tela e o editor já não está mais executando, você precisa ler o arquivo de Log. O Unity salva todo texto jogado pelo comando <code>Debug.Log</code>, assim como crashes internos da engine, em um arquivo de texto no sistema do usuário final.</p>
-            <p>No Windows, os arquivos <code>Player.log</code> e <code>Player-prev.log</code> (o log do último encerramento e do penúltimo encerramento, respectivamente) se encontram na seguinte pasta oculta:</p>
-            <code>%USERPROFILE%\AppData\LocalLow\[CompanyName]\[ProductName]</code>
-            
-            <p>No Linux:</p>
-            <code>~/.config/unity3d/[CompanyName]/[ProductName]/Player.log</code>
-            
-            <p>No macOS:</p>
-            <code>~/Library/Logs/[CompanyName]/[ProductName]/Player.log</code>
-
-            <p>Esses arquivos são os melhores amigos do desenvolvedor. Se um jogador reportar um bug que você não consegue reproduzir na sua máquina, a primeira coisa que você deve solicitar é que ele lhe envie o arquivo <code>Player.log</code>.</p>
-
-            <div class="highlight-box">
-                <h3>Prática 4: Geração de Falha e Análise</h3>
-                <p>Vamos simular um erro clássico.</p>
-                <ol>
-                    <li>Crie um script chamado <code>SimuladorDeFalha.cs</code>.</li>
-                    <li>No método <code>Start</code>, escreva: <code>Debug.Log("Iniciando Jogo.");</code></li>
-                    <li>Crie uma variável pública não iniciada: <code>public Transform alvo;</code></li>
-                    <li>No método <code>Update</code>, acesse o alvo sem verificação: <code>Debug.Log(alvo.position);</code></li>
-                    <li>Coloque o script em um objeto na cena. NÃO arraste nada para o campo <code>alvo</code>.</li>
-                    <li>Faça um Build com a opção <strong>Development Build</strong> ativa.</li>
-                    <li>Execute o jogo. Observe o erro vermelho de <em>NullReferenceException</em> brotando no canto da tela do build.</li>
-                    <li>Encerre o jogo, encontre o arquivo <code>Player.log</code> na sua máquina (usando os caminhos mostrados acima) e abra-o com um bloco de notas para enxergar exatamente a linha do seu código que causou a queda.</li>
-                </ol>
-            </div>
-        </section>
-
-        <section id="otimizacao">
-            <h2>6. Otimização no Processo de Build</h2>
-            <p>Se o seu build final resulta em um arquivo de 5 Gigabytes para um jogo que deveria ser simples, é necessário analisar o tamanho do log de build. O Unity permite verificar o que está ocupando espaço.</p>
-            <p>Após fazer o build, você pode clicar nos três pontinhos verticais no canto superior direito do Console e acessar <code>Open Editor Log</code>.</p>
-            <div class="image-placeholder">
-                <img src="placeholder.png" alt="Espaço para imagem: Acesso ao Editor Log na Unity">
-            </div>
-            <p>Lá dentro, procure pela seção <strong>Build Report</strong>. Ele listará o tamanho total de compressão distribuído por tipo de asset:</p>
-            <ul>
-                <li>Textures: 75.2%</li>
-                <li>Meshes: 10.1%</li>
-                <li>Sounds: 12.3%</li>
-                <li>Scripts: 0.4%</li>
-            </ul>
-            <p>Isso permite localizar imediatamente de onde vem o peso excessivo. Se as texturas estão pesando demais, é hora de reduzir a <em>Max Size</em> (resolução máxima) delas nos <em>Import Settings</em> de cada textura. Se os sons estão pesando, mude a compressão de áudio (Force To Mono e Vorbis com qualidade reduzida).</p>
-        </section>
-
-        <section id="desafio">
-            <h2>7. Desafio Final</h2>
-            <p>Chegou a hora de consolidar o conhecimento e explorar novas fronteiras técnicas.</p>
-            
-            <h3>O Problema:</h3>
-            <p>O estúdio que o contratou precisa entregar duas versões do mesmo jogo toda semana: uma versão Demo Gratuita (que contém apenas a cena de índice 0) e uma versão Premium Completa (que contém a cena de índice 0 e de índice 1). Fazer as configurações manualmente via <em>Build Settings</em> toda sexta-feira é perigoso, toma muito tempo e está causando erros humanos por esquecimento de checkboxes.</p>
-            
-            <h3>Sua Missão:</h3>
-            <ol>
-                <li>Configure na Unity uma cena de nome <code>Menu</code> e outra chamada <code>Fase_1</code>.</li>
-                <li>Crie uma estrutura funcional no projeto.</li>
-                <li><strong>Etapa de Pesquisa e Investigação:</strong> Na Unity, é possível criar "Scripts de Editor" para automatizar compilações. Investigue sobre a classe <code>BuildPipeline</code> e o método <code>BuildPipeline.BuildPlayer</code>.</li>
-                <li>Você deve criar um script de editor chamado <code>AutomacaoDeBuild.cs</code> (este script deve, obrigatoriamente, ser colocado dentro de uma pasta chamada <code>Editor</code> no seu projeto para que não seja incluído na versão final de jogadores).</li>
-                <li>O script deve adicionar novos botões no menu superior da Unity (via o atributo <code>[MenuItem]</code>) chamado <code>Build/Construir Demo</code> e <code>Build/Construir Premium</code>.</li>
-                <li>Quando "Construir Demo" for clicado, o código deve compilar o projeto contendo apenas a cena <code>Menu</code> e salvar na pasta <code>Builds/Demo/Demo.exe</code>.</li>
-                <li>Quando "Construir Premium" for clicado, o código deve compilar o projeto contendo <code>Menu</code> e <code>Fase_1</code>, e salvar na pasta <code>Builds/Premium/Premium.exe</code>.</li>
-            </ol>
-            <p>Escreva as lógicas, teste o funcionamento clicando nos novos botões que você criou no menu superior do Unity Editor e confira se os executáveis correspondentes são gerados nos caminhos corretos.</p>
-        </section>
-
-        <section id="gabarito">
-            <h2>8. Gabaritos e Resoluções</h2>
-            
-            <div class="highlight-box" style="border-left-color: #ff2a2a; text-shadow: 0 0 10px rgba(255,42,42,0.5);">
-                <h3 style="color: #ff2a2a; margin-top: 0;">AVISO</h3>
-                <p>Não avance antes de tentar resolver os problemas por conta própria!</p>
-            </div>
-
-            <h3>Resolução do Desafio Final</h3>
-            <p>Para automatizar processos na Unity, utilizamos os recursos de extensão do editor da API <code>UnityEditor</code>. Scripts de editor devem sempre estar dentro de pastas nomeadas exatamente <code>Editor</code>, garantindo que o compilador não os insira no build final e não cause erros do tipo "Namespace não encontrado" ao tentar usar bibliotecas exclusivas de edição fora dela.</p>
-            <p>Código para <code>AutomacaoDeBuild.cs</code>:</p>
-
-            <div class="code-container">
-                <div class="code-header">
-                    <span class="code-lang">csharp</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
-                </div>
-                <pre><code>using UnityEngine;
-using UnityEditor; // Obrigatório para estender o Editor.
-using UnityEditor.Build.Reporting; // Importante para recuperar os relatórios de build modernos.
+<nav>
+<a class="back-btn" href="../index.html">← Voltar ao Menu</a>
+<ul id="nav-menu">
+<li><a class="active" href="#intro">Introdução</a></li>
+<li><a href="#anatomia">1. Anatomia de um Build</a></li>
+<li><a href="#build-settings">2. Build Settings</a></li>
+<li><a href="#player-settings">3. Player Settings</a></li>
+<li><a href="#compilando">4. Compilando o Projeto</a></li>
+<li><a href="#debugging">5. Testes e Debugging</a></li>
+<li><a href="#otimizacao">6. Otimização de Build</a></li>
+<li><a href="#desafio">7. Mão na massa</a></li>
+<li><a href="#gabarito">8. Gabarito e Resoluções</a></li>
+</ul>
+</nav>
+<main>
+<section id="intro">
+<h1>Construção do Arquivo Executável com Unity</h1>
+<p>A transição do ambiente controlado do editor para o produto final e independente exige a compilação do código, compressão dos recursos (texturas, áudios, modelos 3D) e geração de um arquivo executável que opera de forma autônoma, sem a engine instalada.</p>
+<p>O processo envolve a resolução de problemas de exportação, configuração de parâmetros de compilação para PC e depuração de falhas fora do ambiente da Unity.</p>
+<p>A qualidade do build determina a estabilidade e a experiência do usuário final.</p>
+</section>
+<section id="anatomia">
+<h2>1. A Anatomia de um Build</h2>
+<p>Ao iniciar o projeto no Unity Editor, a compilação utiliza atalhos para execução rápida, carregando recursos dinamicamente e mantendo ferramentas de depuração ativas.</p>
+<p>Durante o processo de Build, as seguintes etapas são executadas:</p>
+<ol>
+<li><strong>Coleta de Cenas:</strong> Apenas as cenas explicitamente adicionadas à lista de compilação são incluídas.</li>
+<li><strong>Compilação de Código:</strong> Scripts C# são transformados em bibliotecas DLL ou em código nativo C++ com IL2CPP.</li>
+<li><strong>Processamento de Assets:</strong> Texturas são comprimidas, arquivos de áudio codificados e modelos 3D otimizados.</li>
+<li><strong>Stripping:</strong> O código e as bibliotecas não utilizados são removidos para reduzir o tamanho do arquivo.</li>
+<li><strong>Empacotamento:</strong> O conteúdo é consolidado em arquivos binários legíveis pelo executável.</li>
+</ol>
+<p>As diferenças entre o editor e o build causam problemas frequentes. O jogo pode funcionar perfeitamente no Unity e falhar no executável devido a variações nos tempos de carregamento, referências inválidas e variáveis de ambiente.</p>
+<div class="highlight-box">
+<h3>Mão na massa: Estrutura de caminhos</h3>
+<p>O uso de caminhos absolutos para acessar arquivos de texto (exemplo: <code>C:/Usuarios/SeuNome/jogo/dados.txt</code>) resulta em falhas na máquina do usuário, pois a estrutura de diretórios é diferente.</p>
+<p>Substitua caminhos absolutos por caminhos relativos ou variáveis como <code>Application.dataPath</code> e <code>Application.persistentDataPath</code> nos scripts.</p>
+</div>
+</section>
+<section id="build-settings">
+<h2>2. Configurações de Construção (Build Settings)</h2>
+<p>A janela <em>Build Settings</em> (acessada em <code>File &gt; Build Settings</code>) concentra a gestão da exportação do projeto.</p>
+<div class="image-placeholder">
+<img alt="Espaço para imagem: Janela de Build Settings da Unity" src="janela_build_settings_unity.png"/>
+</div>
+<h3>2.1 Scenes In Build</h3>
+<p>A seção superior exibe as <em>Scenes In Build</em>. A cena no índice <code>0</code> será a primeira a ser carregada na execução.</p>
+<ul>
+<li>Adicione a cena atual clicando em <strong>Add Open Scenes</strong>.</li>
+<li>Arraste cenas diretamente da janela <em>Project</em> para a lista.</li>
+<li>Cenas desmarcadas na caixa de seleção não são compiladas.</li>
+</ul>
+<h3>2.2 Seleção de Plataforma</h3>
+<p>Na lista <em>Platform</em>, seleciona-se o sistema de destino. O alvo principal é <strong>PC, Mac &amp; Linux Standalone</strong>.</p>
+<p>O botão <em>Switch Platform</em> altera o formato de exportação. A mudança força a reimportação dos assets para os padrões da nova plataforma.</p>
+<h3>2.3 Arquitetura</h3>
+<p>Para PC Standalone, o <em>Target Platform</em> define o sistema operacional e a <em>Architecture</em> o processador. O padrão de mercado para PC é <strong>x86_64</strong> (64-bits). Versões em 32-bits (x86) limitam o uso de memória a cerca de 3 GB, o que pode causar travamentos em projetos 3D.</p>
+<div class="highlight-box">
+<h3>Mão na massa: Preparação do Ambiente</h3>
+<ol>
+<li>Acesse <code>File &gt; Build Settings</code> em um projeto existente.</li>
+<li>Confirme a ativação da plataforma <em>PC, Mac &amp; Linux Standalone</em>.</li>
+<li>Adicione as cenas de Menu Principal e de Fase.</li>
+<li>Posicione o Menu Principal no índice 0.</li>
+</ol>
+</div>
+</section>
+<section id="player-settings">
+<h2>3. Player Settings: A Identidade do Jogo</h2>
+<p>O painel <em>Player Settings...</em>, acessível no canto inferior de Build Settings, define como o sistema operacional lida com a aplicação.</p>
+<div class="image-placeholder">
+<img alt="Espaço para imagem: Janela de Player Settings na Unity" src="janela_player_settings_unity.png"/>
+</div>
+<h3>3.1 Product Information</h3>
+<ul>
+<li><strong>Company Name:</strong> Nome do estúdio ou do desenvolvedor. Utilizado na estrutura de pastas de arquivos de salvamento no sistema.</li>
+<li><strong>Product Name:</strong> Nome da aplicação, determinando o nome do executável e do diretório de dados gerado.</li>
+<li><strong>Version:</strong> Versão atual (ex: 1.0.0), essencial para o controle de atualizações.</li>
+</ul>
+<h3>3.2 Resolution and Presentation</h3>
+<p>Define o comportamento de vídeo e de janela.</p>
+<ul>
+<li><strong>Fullscreen Mode:</strong> Opções entre <em>Exclusive Fullscreen</em> (desempenho máximo), <em>Fullscreen Window</em> (janela sem bordas) ou <em>Windowed</em> (modo janela).</li>
+<li><strong>Default Is Native Resolution:</strong> Força a execução na resolução padrão do monitor, caso habilitado.</li>
+<li><strong>Run In Background:</strong> Mantém o processamento de áudio e rede ativos quando o jogo perde o foco da janela. O desativamento pausa a aplicação, o que pode desconectar jogadores em sessões multijogador.</li>
+</ul>
+<h3>3.3 Splash Image</h3>
+<p>Gerencia a tela de carregamento inicial. A customização permite adicionar logos do estúdio além da marca da engine.</p>
+<div class="image-placeholder">
+<img alt="Espaço para imagem: Configuração de Splash Image na Unity" src="configuracao_splash_image_unity.png"/>
+</div>
+<h3>3.4 Other Settings</h3>
+<h4>Scripting Backend</h4>
+<p>O motor de processamento dos scripts afeta o desempenho e a segurança:</p>
+<ol>
+<li><strong>Mono:</strong> Compilação via JIT (Just-In-Time). Gera builds rapidamente, mas o código executável fica suscetível à engenharia reversa. Recomendado para testes durante o desenvolvimento.</li>
+<li><strong>IL2CPP:</strong> Converte o código IL gerado pelo C# em C++ otimizado, gerando binários nativos. O resultado oferece alta performance e proteção do código fonte, ao custo de tempos de compilação mais longos. Padrão para entregas finais.</li>
+</ol>
+<h4>Api Compatibility Level</h4>
+<p>Define as bibliotecas base do .NET disponíveis:</p>
+<ul>
+<li><strong>.NET Standard 2.1:</strong> Arquivos menores e alta compatibilidade com bibliotecas modernas.</li>
+<li><strong>.NET Framework:</strong> Utilizado quando pacotes antigos exigem funcionalidades legadas.</li>
+</ul>
+<div class="highlight-box">
+<h3>Mão na massa: Configuração de Executável Comercial</h3>
+<ol>
+<li>Acesse <em>Player Settings</em>.</li>
+<li>Altere o <em>Company Name</em> para um nome fictício e o <em>Product Name</em> para "Projeto 12".</li>
+<li>Em <em>Resolution and Presentation</em>, defina o <em>Fullscreen Mode</em> como <em>Windowed</em> e a resolução para 1280x720.</li>
+<li>Em <em>Other Settings</em>, mude o <em>Scripting Backend</em> para <em>IL2CPP</em>. Caso o build falhe por falta de compiladores C++, reverta para <em>Mono</em>.</li>
+</ol>
+</div>
+</section>
+<section id="compilando">
+<h2>4. Compilando o Projeto</h2>
+<p>Na interface de <em>Build Settings</em>, as opções de exportação são <strong>Build</strong> e <strong>Build And Run</strong>.</p>
+<ul>
+<li><strong>Build:</strong> Compila o projeto em um diretório especificado.</li>
+<li><strong>Build And Run:</strong> Compila e executa automaticamente em seguida.</li>
+</ul>
+<h3>Boas Práticas de Estruturação de Pastas</h3>
+<p>O salvamento do build final na pasta principal do projeto ou na pasta <em>Assets</em> gera conflitos de importação, ciclos infinitos e incha o controle de versão.</p>
+<p>Crie uma pasta <code>Builds</code> na raiz (ao lado das pastas <em>Assets</em> e <em>ProjectSettings</em>) e adicione-a ao <code>.gitignore</code>.</p>
+<p>No Windows, a compilação gera um arquivo <code>.exe</code>, um <code>UnityPlayer.dll</code>, e a pasta <code>[NomeDoJogo]_Data</code>. Todos esses elementos devem permanecer na mesma raiz para o funcionamento da aplicação. A distribuição do jogo requer a compactação integral desses arquivos.</p>
+</section>
+<section id="debugging">
+<h2>5. Testes e Debugging (Depuração de Build)</h2>
+<p>A etapa posterior à compilação foca na estabilidade do executável autônomo.</p>
+<h3>5.1 Development Build</h3>
+<p>A opção <strong>Development Build</strong> ativa configurações adicionais para depuração profunda:</p>
+<ul>
+<li>Inclusão de símbolos de depuração no binário final.</li>
+<li>Exibição de logs de erro (<code>Debug.LogError</code> e exceções) diretamente na tela da aplicação.</li>
+<li>Suporte ao <em>Autoconnect Profiler</em>, habilitando a monitoria remota de consumo de CPU e RAM no executável.</li>
+</ul>
+<div class="image-placeholder">
+<img alt="Espaço para imagem: Console de erro em um Development Build" src="console_erro_development_build.png"/>
+</div>
+<h3>5.2 Lendo os Logs do Jogo</h3>
+<p>Falhas críticas geram relatórios de erro estruturados pelo sistema. Todo comando <code>Debug.Log</code> e os registros de quebra da engine são gravados nos arquivos <code>Player.log</code> e <code>Player-prev.log</code>, salvos localmente na máquina.</p>
+<p>Caminho no Windows:</p>
+<code>%USERPROFILE%\AppData\LocalLow\[CompanyName]\[ProductName]</code>
+<p>Caminho no Linux:</p>
+<code>~/.config/unity3d/[CompanyName]/[ProductName]/Player.log</code>
+<p>Caminho no macOS:</p>
+<code>~/Library/Logs/[CompanyName]/[ProductName]/Player.log</code>
+<p>Esses registros indicam o rastreamento completo de exceções que ocorrem fora do Unity Editor.</p>
+<div class="highlight-box">
+<h3>Mão na massa: Geração de Falha e Análise</h3>
+<ol>
+<li>Crie um script <code>SimuladorDeFalha.cs</code>.</li>
+<li>Adicione <code>Debug.Log("Iniciando Jogo.");</code> no método <code>Start</code>.</li>
+<li>Declare uma variável pública: <code>public Transform alvo;</code></li>
+<li>No método <code>Update</code>, insira <code>Debug.Log(alvo.position);</code>.</li>
+<li>Atribua o script a um objeto e deixe o campo <code>alvo</code> vazio.</li>
+<li>Compile o executável com <strong>Development Build</strong> ativado.</li>
+<li>Inicie o jogo e visualize o <em>NullReferenceException</em> renderizado na tela.</li>
+<li>Encerre, abra o arquivo <code>Player.log</code> no diretório do sistema e localize a linha que disparou o erro.</li>
+</ol>
+</div>
+</section>
+<section id="otimizacao">
+<h2>6. Otimização de Build</h2>
+<p>A análise do log de build identifica excesso de processamento e arquivos pesados. Pelo console da Unity, a aba <code>Open Editor Log</code> concentra as métricas de compilação.</p>
+<div class="image-placeholder">
+<img alt="Espaço para imagem: Acesso ao Editor Log na Unity" src="acesso_ao_editor_log.png"/>
+</div>
+<p>A seção <strong>Build Report</strong> detalha o volume consumido por cada tipo de arquivo:</p>
+<ul>
+<li>Textures: 75.2%</li>
+<li>Meshes: 10.1%</li>
+<li>Sounds: 12.3%</li>
+<li>Scripts: 0.4%</li>
+</ul>
+<p>O direcionamento foca nas configurações individuais dos ativos. A alteração de <em>Max Size</em> nas texturas e o ajuste na compressão de arquivos Vorbis no áudio reduzem drasticamente o tamanho do binário final.</p>
+</section>
+<section id="desafio">
+<h2>7. Mão na massa</h2>
+<p>A automação de configurações do Unity Editor mitiga falhas humanas ao preparar compilações recorrentes. A API <code>BuildPipeline</code> possibilita criar scripts customizados para executar builds a partir de botões na interface.</p>
+<ol>
+<li>Crie as cenas <code>Menu</code> e <code>Fase_1</code>.</li>
+<li>Crie a pasta <code>Editor</code> na raiz dos ativos. Esta nomenclatura impede que o script seja empacotado no build.</li>
+<li>Desenvolva um script chamado <code>AutomacaoDeBuild.cs</code> dentro da pasta <code>Editor</code>.</li>
+<li>O script deve utilizar o atributo <code>[MenuItem]</code> para adicionar as opções <code>Build/Construir Demo</code> e <code>Build/Construir Premium</code> no menu superior.</li>
+<li>A rotina da Demo deve compilar apenas a cena <code>Menu</code> e gerar o arquivo em <code>Builds/Demo/Demo.exe</code>.</li>
+<li>A rotina Premium deve compilar as cenas <code>Menu</code> e <code>Fase_1</code> e salvar o executável em <code>Builds/Premium/Premium.exe</code>.</li>
+<li>Verifique a compilação nos diretórios corretos executando as opções recém-criadas na Unity.</li>
+</ol>
+</section>
+<section id="gabarito">
+<h2>8. Gabarito e Resoluções</h2>
+<p>A extensão do editor exige a biblioteca <code>UnityEditor</code>. Diretórios com o nome <code>Editor</code> não são enviados ao build, prevenindo exceções de biblioteca inexistente.</p>
+<p>Código para <code>AutomacaoDeBuild.cs</code>:</p>
+<div class="code-container">
+<div class="code-header">
+<span class="code-lang">csharp</span>
+<button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+</div>
+<pre><code>using UnityEngine;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
 using System.IO;
 
 public class AutomacaoDeBuild
 {
-    // O atributo MenuItem cria opções clicáveis no menu de navegação da janela do Unity
     [MenuItem("Build/Construir Demo")]
     public static void BuildDemo()
     {
-        // Define as cenas da Demo
         string[] cenas = { "Assets/Scenes/Menu.unity" };
-        
-        // Define o caminho de saída
         string caminhoDestino = "Builds/Demo/Demo.exe";
         
-        // Garante que o diretório exista
         Directory.CreateDirectory("Builds/Demo");
 
-        // Configura as opções do build
         BuildPlayerOptions options = new BuildPlayerOptions();
         options.scenes = cenas;
         options.locationPathName = caminhoDestino;
         options.target = BuildTarget.StandaloneWindows64;
-        options.options = BuildOptions.None; // Nenhuma flag especial ativa.
+        options.options = BuildOptions.None;
 
-        // Executa o build
         BuildReport relatorio = BuildPipeline.BuildPlayer(options);
         BuildSummary resumo = relatorio.summary;
 
@@ -587,19 +532,15 @@ public class AutomacaoDeBuild
     [MenuItem("Build/Construir Premium")]
     public static void BuildPremium()
     {
-        // Define as cenas Premium
         string[] cenas = { "Assets/Scenes/Menu.unity", "Assets/Scenes/Fase_1.unity" };
-        
         string caminhoDestino = "Builds/Premium/Premium.exe";
+        
         Directory.CreateDirectory("Builds/Premium");
 
         BuildPlayerOptions options = new BuildPlayerOptions();
         options.scenes = cenas;
         options.locationPathName = caminhoDestino;
         options.target = BuildTarget.StandaloneWindows64;
-        
-        // Usando o Development Flag apenas para mostrar como é feito no script
-        // options.options = BuildOptions.Development; 
         options.options = BuildOptions.None;
 
         BuildReport relatorio = BuildPipeline.BuildPlayer(options);
@@ -615,20 +556,16 @@ public class AutomacaoDeBuild
         }
     }
 }</code></pre>
-            </div>
-
-            <h3>Análise do Código:</h3>
-            <ul>
-                <li>Utilizamos a struct <code>BuildPlayerOptions</code> para definir parâmetros finos antes da execução do método de construção.</li>
-                <li>Passamos manualmente as strings contendo o caminho interno das cenas do projeto. O programador deve garantir que estas strings reflitam precisamente a hierarquia dos arquivos e seus nomes.</li>
-                <li><code>BuildPipeline.BuildPlayer</code> realiza todo o esforço de forma assíncrona, travando o editor durante o processo e devolvendo um objeto <code>BuildReport</code>.</li>
-                <li>Verificamos a variável de <em>enum</em> <code>BuildResult</code> no <code>summary</code> do relatório para saber se o processo terminou bem ou de forma defeituosa, logando uma mensagem correspondente.</li>
-            </ul>
-            <p>Essa base permite que estúdios criem sistemas em lote gigantes, configurando builds para diferentes plataformas durante as noites, tudo a partir de apenas um clique.</p>
-        </section>
-    </main>
-
-    <script>
+</div>
+<ul>
+<li>A struct <code>BuildPlayerOptions</code> carrega os dados antes da compilação.</li>
+<li>As referências das cenas utilizam os caminhos internos integrais em string.</li>
+<li>O método <code>BuildPipeline.BuildPlayer</code> bloqueia a thread principal e retorna o <code>BuildReport</code>.</li>
+<li>O enumerador <code>BuildResult</code> valida se o build terminou sem erros.</li>
+</ul>
+</section>
+</main>
+<script>
         // Smooth reveal for sections
         const sections = document.querySelectorAll('section');
         const navLinks = document.querySelectorAll('#nav-menu a');

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aula 07: Física Aplicada aos Elementos In-Game</title>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Aula 07: Física Aplicada aos Elementos In-Game</title>
+<style>
         :root {
             --bg-dark: #0d0e15;
             --accent-purple: #b026ff;
@@ -256,238 +257,191 @@
     </style>
 </head>
 <body>
-
-    <nav>
-        <div class="nav-links">
-            <a href="#intro">Introdução</a>
-            <a href="#physics-engine">Motor de Física</a>
-            <a href="#colliders">Colliders</a>
-            <a href="#triggers">Triggers</a>
-            <a href="#boundaries">Limites de Tela</a>
-            <a href="#torque">Rotação</a>
-            <a href="#challenge">Desafio Final</a>
-            <a href="#solutions">Gabaritos</a>
-        </div>
-        <a href="../index.html" class="back-btn">Voltar ao Menu</a>
-    </nav>
-
-    <!-- Introdução -->
-    <section id="intro" class="reveal">
-        <h1>Aula 07: Física Aplicada aos Elementos In-Game (Colisões e Rotação)</h1>
-        
-        <div class="glass-card">
-            <h2>1. Introdução e Objetivos da Aula</h2>
-            <p>Nesta sétima aula do nosso curso livre de Unity, mergulharemos profundamente no motor de física da engine. A física em jogos não serve apenas para simular a realidade, mas para criar mecânicas de gameplay consistentes, previsíveis e, acima de tudo, divertidas.</p>
-            <p>Nosso objetivo central será baseado na metodologia de <strong>Resolução de Problema</strong>. O problema proposto é: <em>Como criar um sistema funcional onde o personagem interage com obstáculos e limites da tela de maneiras diferentes, utilizando física rígida e triggers, e respondendo a esses impactos com rotações dinâmicas?</em></p>
-            <p>Para resolver este problema, passaremos por uma jornada de quatro horas que cobrirá desde os fundamentos dos componentes <span class="inline-code">Rigidbody</span> e <span class="inline-code">Collider</span> até o cálculo de respostas rotacionais após um impacto. Prepare-se para muito código e configuração de cena.</p>
-        </div>
-    </section>
-
-    <!-- Motor de Física -->
-    <section id="physics-engine" class="reveal">
-        <div class="glass-card">
-            <h2>2. O Motor de Física da Unity: Visão Geral</h2>
-            <p>A Unity utiliza motores de física robustos e otimizados: PhysX para 3D e Box2D para 2D. Embora os conceitos matemáticos por trás deles sejam complexos, a Unity abstrai a maior parte do cálculo pesado através de componentes nativos. No entanto, compreender como a engine processa essas informações é vital para evitar comportamentos bizarros, como objetos atravessando paredes (o famoso <em>tunneling</em>).</p>
-
-            <h3>2.1. O Ciclo de Física: FixedUpdate</h3>
-            <p>Diferente do método <span class="inline-code">Update</span>, que roda a cada frame desenhado na tela (e varia de acordo com a taxa de quadros por segundo), as simulações de física rodam em um ciclo fixo, gerenciado pelo método <span class="inline-code">FixedUpdate</span>.</p>
-            
-            <img src="placeholder.png" alt="Espaço para imagem demonstrando o ciclo FixedUpdate" class="img-placeholder">
-
-            <blockquote>
-                <strong>Conceito Chave:</strong> O <span class="inline-code">FixedUpdate</span> é chamado em intervalos de tempo constantes (por padrão, 0.02 segundos ou 50 vezes por segundo). Todas as aplicações de força, manipulações de velocidade e cálculos de colisão devem ocorrer dentro deste ciclo ou a partir das callbacks geradas por ele. Se você aplicar física no <span class="inline-code">Update</span>, seu jogo terá inconsistências severas dependendo do hardware do jogador.
+<nav>
+<div class="nav-links">
+<a href="#intro">Introdução</a>
+<a href="#physics-engine">Motor de Física</a>
+<a href="#colliders">Colliders</a>
+<a href="#triggers">Triggers</a>
+<a href="#boundaries">Limites de Tela</a>
+<a href="#torque">Rotação</a>
+<a href="#challenge">Projeto</a>
+<a href="#solutions">Gabaritos</a>
+</div>
+<a class="back-btn" href="../index.html">Voltar ao Menu</a>
+</nav>
+<!-- Introdução -->
+<section class="reveal" id="intro">
+<h1>Física Aplicada aos Elementos In-Game (Colisões e Rotação)</h1>
+<div class="glass-card">
+<h2>1. Física em Jogos</h2>
+<p>A física em jogos não serve apenas para simular a realidade, mas para criar mecânicas de gameplay consistentes e previsíveis.</p>
+<p>A criação de um sistema funcional exige a interação do personagem com obstáculos e limites de tela de maneiras diferentes, utilizando física rígida e triggers, com respostas a esses impactos por meio de rotações dinâmicas.</p>
+<p>O desenvolvimento envolve desde a configuração de componentes <span class="inline-code">Rigidbody</span> e <span class="inline-code">Collider</span> até o cálculo vetorial de torque para reações rotacionais.</p>
+</div>
+</section>
+<!-- Motor de Física -->
+<section class="reveal" id="physics-engine">
+<div class="glass-card">
+<h2>2. O Motor de Física da Unity: Visão Geral</h2>
+<p>A Unity utiliza motores de física robustos e otimizados: PhysX para 3D e Box2D para 2D. Embora os conceitos matemáticos por trás deles sejam complexos, a Unity abstrai a maior parte do cálculo pesado através de componentes nativos. No entanto, compreender como a engine processa essas informações é vital para evitar comportamentos bizarros, como objetos atravessando paredes (o famoso <em>tunneling</em>).</p>
+<h3>2.1. O Ciclo de Física: FixedUpdate</h3>
+<p>Diferente do método <span class="inline-code">Update</span>, que roda a cada frame desenhado na tela (e varia de acordo com a taxa de quadros por segundo), as simulações de física rodam em um ciclo fixo, gerenciado pelo método <span class="inline-code">FixedUpdate</span>.</p>
+<img alt="Espaço para imagem demonstrando o ciclo FixedUpdate" class="img-placeholder" src="demonstrando_ciclo_fixedupdate.png"/>
+<blockquote>
+<strong>Conceito Chave:</strong> O <span class="inline-code">FixedUpdate</span> é chamado em intervalos de tempo constantes (por padrão, 0.02 segundos ou 50 vezes por segundo). Todas as aplicações de força, manipulações de velocidade e cálculos de colisão devem ocorrer dentro deste ciclo ou a partir das callbacks geradas por ele. Se você aplicar física no <span class="inline-code">Update</span>, seu jogo terá inconsistências severas dependendo do hardware do jogador.
             </blockquote>
-
-            <h3>2.2. Rigidbody (Corpos Rígidos)</h3>
-            <p>O componente <span class="inline-code">Rigidbody</span> (ou <span class="inline-code">Rigidbody2D</span> em projetos bidimensionais) é o que entrega o controle do seu GameObject ao motor de física. Sem ele, um objeto não é afetado pela gravidade, não possui massa e não pode receber forças.</p>
-            
-            <img src="placeholder.png" alt="Espaço para imagem da interface do componente Rigidbody" class="img-placeholder">
-
-            <p>Existem três classificações principais para o comportamento de um corpo rígido na Unity:</p>
-            <ol>
-                <li><strong>Dynamic:</strong> O objeto é totalmente simulado pela física. Ele cai, bate, gira e responde a forças externas. Ideal para o personagem do jogador ou objetos que podem ser empurrados.</li>
-                <li><strong>Kinematic:</strong> O objeto não é afetado por forças ou gravidade, mas ainda pode colidir com objetos dinâmicos. Seu movimento é ditado via código (alterando a propriedade de posição). Ideal para plataformas móveis ou portas.</li>
-                <li><strong>Static:</strong> (Na verdade, é a ausência de um Rigidbody aliada à presença de um Collider). Objetos estáticos nunca devem se mover. Eles servem de chão, paredes e obstáculos fixos.</li>
-            </ol>
-        </div>
-
-        <div class="glass-card challenge">
-            <h3>Prática Contínua 1: Aquecimento Físico</h3>
-            <p><strong>Tarefa:</strong></p>
-            <ol>
-                <li>Crie uma cena nova.</li>
-                <li>Adicione um cubo (ou quadrado em 2D) para ser o "Chão". Escale-o horizontalmente.</li>
-                <li>Adicione uma esfera (ou círculo) para ser o "Personagem". Posicione-o acima do chão.</li>
-                <li>Adicione um Rigidbody à esfera.</li>
-                <li>Aperte Play. O que acontece? Por que o chão não cai, mas a esfera sim?</li>
-            </ol>
-            <p><strong>Reflexão:</strong> Note que a ausência do Rigidbody no chão o torna estático. A esfera, com Rigidbody Dinâmico, sofre a ação da gravidade padrão da Unity (-9.81 no eixo Y).</p>
-        </div>
-    </section>
-
-    <!-- Colliders -->
-    <section id="colliders" class="reveal">
-        <div class="glass-card">
-            <h2>3. O Mundo das Colisões: Colliders</h2>
-            <p>Se o Rigidbody dá massa e submissão à física, os <strong>Colliders</strong> dão forma. O motor de física precisa de representações matemáticas simplificadas para calcular se dois objetos se tocam. Usar a malha complexa de um personagem 3D de alta qualidade para calcular física destruiria o desempenho do jogo. Portanto, usamos formas primitivas: caixas, esferas e cápsulas.</p>
-            
-            <img src="placeholder.png" alt="Espaço para imagem demonstrando os componentes Collider" class="img-placeholder">
-
-            <p>Para que uma colisão (o ato físico de dois objetos se baterem e não se atravessarem) ocorra na Unity, é necessário que:</p>
-            <ol>
-                <li>Ambos os objetos tenham um componente <span class="inline-code">Collider</span> (ou <span class="inline-code">Collider2D</span>).</li>
-                <li>Pelo menos um dos objetos (geralmente o que está se movendo) tenha um componente <span class="inline-code">Rigidbody</span>.</li>
-            </ol>
-
-            <h3>Callbacks de Colisão (Física Rígida)</h3>
-            <p>Quando dois objetos colidem dessa forma, o motor de física chama automaticamente métodos específicos nos scripts anexados a esses objetos. Estes são os callbacks de <span class="inline-code">Collision</span>:</p>
-            <ul>
-                <li><span class="inline-code">OnCollisionEnter(Collision collision)</span>: Chamado no exato instante em que o contato começa.</li>
-                <li><span class="inline-code">OnCollisionStay(Collision collision)</span>: Chamado continuamente enquanto os objetos estiverem se tocando.</li>
-                <li><span class="inline-code">OnCollisionExit(Collision collision)</span>: Chamado no exato instante em que o contato termina.</li>
-            </ul>
-            <p>O parâmetro <span class="inline-code">Collision</span> contém informações ricas sobre o impacto, incluindo a força da batida, os pontos exatos de contato e as normais da superfície (a direção perpendicular à superfície do impacto).</p>
-        </div>
-    </section>
-
-    <!-- Triggers -->
-    <section id="triggers" class="reveal">
-        <div class="glass-card">
-            <h2>4. Física Rígida vs. Triggers</h2>
-            <p>Aqui entramos no cerne do nosso problema. Nem toda interação em um jogo deve resultar em objetos quicando ou bloqueando a passagem um do outro. Muitas vezes, queremos saber se um personagem entrou em uma zona específica (como um <em>checkpoint</em>, ou um campo de veneno, ou ao coletar uma moeda) sem que o movimento do personagem seja fisicamente impedido.</p>
-            <p>É aqui que entram os <strong>Triggers</strong> (Gatilhos).</p>
-            <p>Se você marcar a caixa <span class="inline-code">Is Trigger</span> no componente Collider, a física rígida é desligada. O objeto não impedirá a passagem de ninguém. Em vez disso, ele passa a atuar como um alarme invisível (ou visível, se tiver renderizador).</p>
-
-            <h3>Callbacks de Trigger</h3>
-            <p>As interações com triggers geram um conjunto diferente de callbacks:</p>
-            <ul>
-                <li><span class="inline-code">OnTriggerEnter(Collider other)</span></li>
-                <li><span class="inline-code">OnTriggerStay(Collider other)</span></li>
-                <li><span class="inline-code">OnTriggerExit(Collider other)</span></li>
-            </ul>
-            <p>Observe a diferença na assinatura do método: em vez de um objeto <span class="inline-code">Collision</span>, recebemos a referência direta ao <span class="inline-code">Collider</span> do objeto invasor. Como não houve colisão física real, não há cálculo de ponto de impacto, força ou normais de superfície. É um simples evento booleano de intersecção geométrica.</p>
-        </div>
-
-        <div class="glass-card challenge">
-            <h3>Prática Contínua 2: Bloqueadores e Coletáveis</h3>
-            <p><strong>Tarefa:</strong></p>
-            <ol>
-                <li>Crie um script chamado <span class="inline-code">InteracaoFisica</span> e anexe-o ao seu Personagem.</li>
-                <li>Na sua cena, crie um obstáculo (uma parede) sem ativar o modo Trigger.</li>
-                <li>Crie um segundo objeto que representará uma "Zona de Dano", e marque seu Collider como <span class="inline-code">Is Trigger</span>.</li>
-                <li>No script <span class="inline-code">InteracaoFisica</span>, escreva os métodos <span class="inline-code">OnCollisionEnter</span> e <span class="inline-code">OnTriggerEnter</span>.</li>
-                <li>Faça o console imprimir "Bati em uma parede opaca!" quando colidir com a parede, e "Entrei em uma área perigosa!" quando atravessar o trigger.</li>
-            </ol>
-            <p><em>(Lembre-se de usar as Tags para identificar quem é quem no código).</em></p>
-        </div>
-    </section>
-
-    <!-- Limites de Tela -->
-    <section id="boundaries" class="reveal">
-        <div class="glass-card">
-            <h2>5. Lidando com os Limites da Tela (Screen Boundaries)</h2>
-            <p>Em muitos jogos, especialmente bidimensionais ou com câmera estática (como <em>Asteroids</em> ou <em>Pong</em>), precisamos garantir que o personagem não saia da tela.</p>
-            
-            <p>Existem duas abordagens arquiteturais para resolver isso:</p>
-            <p><strong>Abordagem 1: Paredes Físicas.</strong><br>
+<h3>2.2. Rigidbody (Corpos Rígidos)</h3>
+<p>O componente <span class="inline-code">Rigidbody</span> (ou <span class="inline-code">Rigidbody2D</span> em projetos bidimensionais) é o que entrega o controle do seu GameObject ao motor de física. Sem ele, um objeto não é afetado pela gravidade, não possui massa e não pode receber forças.</p>
+<img alt="Espaço para imagem da interface do componente Rigidbody" class="img-placeholder" src="componente_rigidbody.png"/>
+<p>Existem três classificações principais para o comportamento de um corpo rígido na Unity:</p>
+<ol>
+<li><strong>Dynamic:</strong> O objeto é totalmente simulado pela física. Ele cai, bate, gira e responde a forças externas. Ideal para o personagem do jogador ou objetos que podem ser empurrados.</li>
+<li><strong>Kinematic:</strong> O objeto não é afetado por forças ou gravidade, mas ainda pode colidir com objetos dinâmicos. Seu movimento é ditado via código (alterando a propriedade de posição). Ideal para plataformas móveis ou portas.</li>
+<li><strong>Static:</strong> (Na verdade, é a ausência de um Rigidbody aliada à presença de um Collider). Objetos estáticos nunca devem se mover. Eles servem de chão, paredes e obstáculos fixos.</li>
+</ol>
+</div>
+<div class="glass-card challenge">
+<h3>Mão na massa: Configuração de Corpos Rígidos</h3>
+<ol>
+<li>Crie uma cena nova.</li>
+<li>Adicione um cubo (ou quadrado em 2D) para ser o "Chão". Escale-o horizontalmente.</li>
+<li>Adicione uma esfera (ou círculo) para ser o "Personagem". Posicione-o acima do chão.</li>
+<li>Adicione um Rigidbody à esfera e execute a cena.</li>
+</ol>
+<p>A ausência do Rigidbody no chão o torna estático. A esfera, com Rigidbody Dinâmico, sofre a ação da gravidade padrão da Unity (-9.81 no eixo Y).</p>
+</div>
+</section>
+<!-- Colliders -->
+<section class="reveal" id="colliders">
+<div class="glass-card">
+<h2>3. O Mundo das Colisões: Colliders</h2>
+<p>Se o Rigidbody dá massa e submissão à física, os <strong>Colliders</strong> dão forma. O motor de física precisa de representações matemáticas simplificadas para calcular se dois objetos se tocam. Usar a malha complexa de um personagem 3D de alta qualidade para calcular física destruiria o desempenho do jogo. Portanto, usamos formas primitivas: caixas, esferas e cápsulas.</p>
+<img alt="Espaço para imagem demonstrando os componentes Collider" class="img-placeholder" src="demonstrando_componentes_collider.png"/>
+<p>Para que uma colisão (o ato físico de dois objetos se baterem e não se atravessarem) ocorra na Unity, é necessário que:</p>
+<ol>
+<li>Ambos os objetos tenham um componente <span class="inline-code">Collider</span> (ou <span class="inline-code">Collider2D</span>).</li>
+<li>Pelo menos um dos objetos (geralmente o que está se movendo) tenha um componente <span class="inline-code">Rigidbody</span>.</li>
+</ol>
+<h3>Callbacks de Colisão (Física Rígida)</h3>
+<p>Quando dois objetos colidem dessa forma, o motor de física chama automaticamente métodos específicos nos scripts anexados a esses objetos. Estes são os callbacks de <span class="inline-code">Collision</span>:</p>
+<ul>
+<li><span class="inline-code">OnCollisionEnter(Collision collision)</span>: Chamado no exato instante em que o contato começa.</li>
+<li><span class="inline-code">OnCollisionStay(Collision collision)</span>: Chamado continuamente enquanto os objetos estiverem se tocando.</li>
+<li><span class="inline-code">OnCollisionExit(Collision collision)</span>: Chamado no exato instante em que o contato termina.</li>
+</ul>
+<p>O parâmetro <span class="inline-code">Collision</span> contém informações ricas sobre o impacto, incluindo a força da batida, os pontos exatos de contato e as normais da superfície (a direção perpendicular à superfície do impacto).</p>
+</div>
+</section>
+<!-- Triggers -->
+<section class="reveal" id="triggers">
+<div class="glass-card">
+<h2>4. Física Rígida vs. Triggers</h2>
+<p>Nem toda interação em um jogo deve resultar em objetos quicando ou bloqueando a passagem um do outro. Muitas vezes, queremos saber se um personagem entrou em uma zona específica (como um <em>checkpoint</em>, ou um campo de veneno, ou ao coletar uma moeda) sem que o movimento do personagem seja fisicamente impedido.</p>
+<p>É aqui que entram os <strong>Triggers</strong> (Gatilhos).</p>
+<p>Se você marcar a caixa <span class="inline-code">Is Trigger</span> no componente Collider, a física rígida é desligada. O objeto não impedirá a passagem de ninguém. Em vez disso, ele passa a atuar como um alarme invisível (ou visível, se tiver renderizador).</p>
+<h3>Callbacks de Trigger</h3>
+<p>As interações com triggers geram um conjunto diferente de callbacks:</p>
+<ul>
+<li><span class="inline-code">OnTriggerEnter(Collider other)</span></li>
+<li><span class="inline-code">OnTriggerStay(Collider other)</span></li>
+<li><span class="inline-code">OnTriggerExit(Collider other)</span></li>
+</ul>
+<p>Observe a diferença na assinatura do método: em vez de um objeto <span class="inline-code">Collision</span>, recebemos a referência direta ao <span class="inline-code">Collider</span> do objeto invasor. Como não houve colisão física real, não há cálculo de ponto de impacto, força ou normais de superfície. É um simples evento booleano de intersecção geométrica.</p>
+</div>
+<div class="glass-card challenge">
+<h3>Mão na massa: Bloqueadores e Coletáveis</h3>
+<ol>
+<li>Crie um script chamado <span class="inline-code">InteracaoFisica</span> e anexe-o ao seu Personagem.</li>
+<li>Na sua cena, crie um obstáculo (uma parede) sem ativar o modo Trigger.</li>
+<li>Crie um segundo objeto que representará uma "Zona de Dano", e marque seu Collider como <span class="inline-code">Is Trigger</span>.</li>
+<li>No script <span class="inline-code">InteracaoFisica</span>, escreva os métodos <span class="inline-code">OnCollisionEnter</span> e <span class="inline-code">OnTriggerEnter</span>.</li>
+<li>Faça o console imprimir "Bati em uma parede opaca!" quando colidir com a parede, e "Entrei em uma área perigosa!" quando atravessar o trigger.</li>
+</ol>
+<p>A identificação dos objetos no código é feita através de Tags.</p>
+</div>
+</section>
+<!-- Limites de Tela -->
+<section class="reveal" id="boundaries">
+<div class="glass-card">
+<h2>5. Lidando com os Limites da Tela (Screen Boundaries)</h2>
+<p>Em muitos jogos, especialmente bidimensionais ou com câmera estática (como <em>Asteroids</em> ou <em>Pong</em>), precisamos garantir que o personagem não saia da tela.</p>
+<p>Existem duas abordagens arquiteturais para resolver isso:</p>
+<p><strong>Abordagem 1: Paredes Físicas.</strong><br/>
             Criar objetos estáticos com Colliders posicionados exatamente nas bordas da câmera. É fácil, rápido, mas restringe o nível se a câmera precisar se mover dinamicamente em cenários maiores.</p>
-            
-            <p><strong>Abordagem 2: Cálculos de Viewport/World Space via Código.</strong><br>
+<p><strong>Abordagem 2: Cálculos de Viewport/World Space via Código.</strong><br/>
             Nesta abordagem, o script verifica a posição do personagem a cada frame e impede que os valores X ou Y excedam os limites gerados pela câmera. Esta técnica fornece mais controle e é menos propensa a bugs de <em>tunneling</em> em altas velocidades.</p>
-            
-            <p>Vamos focar no conceito da Abordagem 2, transformando a posição matemática em uma força oposta simulando uma batida elástica em limites invisíveis.</p>
-
-            <h3>Conversão de Coordenadas</h3>
-            <p>A câmera na Unity visualiza o mundo, mas a tela possui seu próprio sistema de coordenadas (Viewport: 0,0 inferior esquerdo até 1,1 superior direito). Podemos transformar coordenadas do Mundo (World Space) para o Viewport para saber se o personagem saiu da tela, e imediatamente aplicar uma força restritiva.</p>
-        </div>
-    </section>
-
-    <!-- Rotação Dinâmica -->
-    <section id="torque" class="reveal">
-        <div class="glass-card">
-            <h2>6. Rotação Dinâmica e Torque</h2>
-            <p>Até agora, falamos sobre translações (movimentos no espaço X, Y, Z). Porém, o problema da aula exige uma resposta rotacional. Quando o personagem bater em um obstáculo, ele deve girar responsivamente em relação ao impacto.</p>
-            
-            <p>Para rotacionar fisicamente um corpo usando o <span class="inline-code">Rigidbody</span>, não devemos manipular a propriedade <span class="inline-code">transform.rotation</span> diretamente (isso quebra a simulação física). Em vez disso, aplicamos <strong>Torque</strong>.</p>
-            
-            <p>Torque é uma força rotacional. A aplicação contínua de torque faz o objeto acelerar sua rotação.</p>
-            <ul>
-                <li><span class="inline-code">Rigidbody.AddTorque(Vector3 torque, ForceMode mode)</span></li>
-                <li><span class="inline-code">Rigidbody2D.AddTorque(float torque, ForceMode2D mode)</span> <em>(Note que em 2D a rotação só ocorre em torno do eixo Z).</em></li>
-            </ul>
-
-            <h3>Calculando a Rotação de Impacto</h3>
-            <p>Para tornar a rotação "responsiva" (ou seja, fazer sentido visualmente dependendo de onde e como ocorreu a colisão), precisamos analisar o objeto <span class="inline-code">Collision</span> que recebemos no <span class="inline-code">OnCollisionEnter</span>.</p>
-            
-            <p>O dado mais importante é o ponto de contato e a normal do contato (a direção apontando para fora da superfície colidida).</p>
-            
-            <p>Ao calcularmos a distância entre o Centro de Massa do nosso personagem e o Ponto de Contato, podemos determinar a alavanca do impacto. Se a batida for exatamente no centro, o torque é zero. Se for na beirada, o torque será máximo. O motor de física já faz isso por baixo dos panos se o objeto estiver com as restrições rotacionais (Freeze Rotation) desmarcadas.</p>
-            
-            <p>Porém, para fins de controle de <em>game feel</em> (a sensação do jogo), muitas vezes nós marcamos "Freeze Rotation" no Rigidbody e controlamos a rotação de forma procedimental via script no momento do impacto.</p>
-        </div>
-
-        <div class="glass-card challenge">
-            <h3>Prática Contínua 3 e 4: Integrando Rotação no Código</h3>
-            <p>Vamos estruturar a lógica.</p>
-            <p><strong>Cenário:</strong> O jogador controla um "Navegador" que flutua. Ao bater em paredes laterais de forma brusca, a nave perde o controle por um segundo e gira velozmente.</p>
-            <p><strong>Lógica sugerida (Pseudo-análise):</strong></p>
-            <ol>
-                <li>O personagem move-se aplicando forças.</li>
-                <li>Ocorre a colisão (<span class="inline-code">OnCollisionEnter</span>).</li>
-                <li>O script checa se o objeto com o qual colidimos possui a tag "Obstaculo".</li>
-                <li>Se sim, removemos temporariamente o controle do jogador.</li>
-                <li>Lemos o primeiro ponto de contato (<span class="inline-code">collision.GetContact(0)</span>).</li>
-                <li>Calculamos um produto vetorial (Cross Product) entre o vetor de velocidade de impacto e a normal da superfície para determinar a direção ideal de rotação.</li>
-                <li>Aplicamos um torque repentino usando <span class="inline-code">AddTorque</span>.</li>
-            </ol>
-        </div>
-    </section>
-
-    <!-- Desafio Final -->
-    <section id="challenge" class="reveal">
-        <div class="glass-card challenge">
-            <h2>7. Desafio Final: A Arena de Testes Físicos</h2>
-            <p>Chegou o momento de integrar todo o conhecimento da aula em um único projeto funcional, resolvendo definitivamente o problema proposto na metodologia.</p>
-            
-            <p><strong>A Missão:</strong> Construir a "Arena do Disco".</p>
-            
-            <p><strong>Requisitos e Passos:</strong></p>
-            <ol>
-                <li><strong>A Arena:</strong> Crie um piso quadrado fechado por quatro paredes invisíveis usando restrições lógicas de limite de tela (Viewport checking) OU utilizando triggers físicos posicionados nas bordas que ativam lógicas de repulsão.</li>
-                <li><strong>O Disco (Player):</strong> Crie um cilindro (ou círculo 2D) com um Rigidbody. Faça um script de movimentação simples baseada em aplicação de força contínua (<span class="inline-code">AddForce</span>) em resposta às setas do teclado. A rotação do Rigidbody deve estar travada (Freeze Rotation nos eixos de movimento).</li>
-                <li><strong>Os Obstáculos (Física Rígida):</strong> Espalhe caixas pela arena. O disco deve colidir com elas.</li>
-                <li><strong>A Resposta Rotacional:</strong> Quando o Disco colidir em alta velocidade com as caixas, ele deve:
+<p>Vamos focar no conceito da Abordagem 2, transformando a posição matemática em uma força oposta simulando uma batida elástica em limites invisíveis.</p>
+<h3>Conversão de Coordenadas</h3>
+<p>A câmera na Unity visualiza o mundo, mas a tela possui seu próprio sistema de coordenadas (Viewport: 0,0 inferior esquerdo até 1,1 superior direito). Podemos transformar coordenadas do Mundo (World Space) para o Viewport para saber se o personagem saiu da tela, e imediatamente aplicar uma força restritiva.</p>
+</div>
+</section>
+<!-- Rotação Dinâmica -->
+<section class="reveal" id="torque">
+<div class="glass-card">
+<h2>6. Rotação Dinâmica e Torque</h2>
+<p>Em complemento às translações (movimentos no espaço X, Y, Z), a rotação responsiva é necessária quando ocorre impacto com obstáculos.</p>
+<p>Para rotacionar fisicamente um corpo usando o <span class="inline-code">Rigidbody</span>, não devemos manipular a propriedade <span class="inline-code">transform.rotation</span> diretamente (isso quebra a simulação física). Em vez disso, aplicamos <strong>Torque</strong>.</p>
+<p>Torque é uma força rotacional. A aplicação contínua de torque faz o objeto acelerar sua rotação.</p>
+<ul>
+<li><span class="inline-code">Rigidbody.AddTorque(Vector3 torque, ForceMode mode)</span></li>
+<li><span class="inline-code">Rigidbody2D.AddTorque(float torque, ForceMode2D mode)</span> <em>(Note que em 2D a rotação só ocorre em torno do eixo Z).</em></li>
+</ul>
+<h3>Calculando a Rotação de Impacto</h3>
+<p>Para tornar a rotação "responsiva" (ou seja, fazer sentido visualmente dependendo de onde e como ocorreu a colisão), precisamos analisar o objeto <span class="inline-code">Collision</span> que recebemos no <span class="inline-code">OnCollisionEnter</span>.</p>
+<p>O dado mais importante é o ponto de contato e a normal do contato (a direção apontando para fora da superfície colidida).</p>
+<p>Ao calcularmos a distância entre o Centro de Massa do nosso personagem e o Ponto de Contato, podemos determinar a alavanca do impacto. Se a batida for exatamente no centro, o torque é zero. Se for na beirada, o torque será máximo. O motor de física já faz isso por baixo dos panos se o objeto estiver com as restrições rotacionais (Freeze Rotation) desmarcadas.</p>
+<p>Porém, para fins de controle de <em>game feel</em> (a sensação do jogo), muitas vezes nós marcamos "Freeze Rotation" no Rigidbody e controlamos a rotação de forma procedimental via script no momento do impacto.</p>
+</div>
+<div class="glass-card challenge">
+<h3>Mão na massa: Integrando Rotação no Código</h3>
+<p>Vamos estruturar a lógica.</p>
+<p><strong>Comportamento esperado:</strong> O jogador controla um "Navegador" que flutua. Ao colidir com paredes laterais de forma brusca, a nave perde o controle por um segundo e gira velozmente.</p>
+<p><strong>Lógica estrutural:</strong></p>
+<ol>
+<li>O personagem move-se aplicando forças.</li>
+<li>Ocorre a colisão (<span class="inline-code">OnCollisionEnter</span>).</li>
+<li>O script checa se o objeto com o qual colidimos possui a tag "Obstaculo".</li>
+<li>Se sim, removemos temporariamente o controle do jogador.</li>
+<li>Lemos o primeiro ponto de contato (<span class="inline-code">collision.GetContact(0)</span>).</li>
+<li>Calculamos um produto vetorial (Cross Product) entre o vetor de velocidade de impacto e a normal da superfície para determinar a direção ideal de rotação.</li>
+<li>Aplicamos um torque repentino usando <span class="inline-code">AddTorque</span>.</li>
+</ol>
+</div>
+</section>
+<!-- Desafio Final -->
+<section class="reveal" id="challenge">
+<div class="glass-card challenge">
+<h2>7. Projeto: A Arena do Disco</h2>
+<p>A integração dos conceitos de física rígida, triggers e rotações dinâmicas resultará na construção da "Arena do Disco".</p>
+<p><strong>Requisitos estruturais:</strong></p>
+<ol>
+<li><strong>A Arena:</strong> Crie um piso quadrado fechado por quatro paredes invisíveis usando restrições lógicas de limite de tela (Viewport checking) OU utilizando triggers físicos posicionados nas bordas que ativam lógicas de repulsão.</li>
+<li><strong>O Disco (Player):</strong> Crie um cilindro (ou círculo 2D) com um Rigidbody. Faça um script de movimentação simples baseada em aplicação de força contínua (<span class="inline-code">AddForce</span>) em resposta às setas do teclado. A rotação do Rigidbody deve estar travada (Freeze Rotation nos eixos de movimento).</li>
+<li><strong>Os Obstáculos (Física Rígida):</strong> Espalhe caixas pela arena. O disco deve colidir com elas.</li>
+<li><strong>A Resposta Rotacional:</strong> Quando o Disco colidir em alta velocidade com as caixas, ele deve:
                     <ul>
-                        <li>Destravar momentaneamente sua rotação via script.</li>
-                        <li>Sofrer uma aplicação de Torque violenta, fazendo-o girar intensamente (simulando perda de controle).</li>
-                        <li>O Torque aplicado deve ser proporcional à velocidade relativa (Relative Velocity) do impacto recebida no objeto <span class="inline-code">Collision</span>.</li>
-                    </ul>
-                </li>
-                <li><strong>O Campo Minado (Triggers):</strong> Coloque esferas menores na arena, mas em formato de Triggers. Elas não possuem restrição física. Quando o Disco entrar nelas, sua velocidade máxima permitida no motor deve ser reduzida pela metade enquanto estiver lá dentro (<span class="inline-code">OnTriggerStay</span> ou controle de estado com <span class="inline-code">Enter</span> e <span class="inline-code">Exit</span>).</li>
-            </ol>
-
-            <p><strong>Etapa de Pesquisa e Investigação:</strong></p>
-            <p>Antes de escrever a solução final, pesquise na documentação oficial da Unity sobre o conceito de <strong>Physics Material</strong> (ou Physics Material 2D). Você precisará criar e aplicar um material físico ao seu Disco e às Paredes para garantir que ele "quique" nas paredes mantendo energia, sem perder toda a velocidade em uma colisão. Investigue os conceitos de <em>Bounciness</em> e <em>Friction</em>. Integre o material na sua resolução.</p>
-            
-            <img src="placeholder.png" alt="Espaço para imagem mostrando Physics Material na Unity" class="img-placeholder">
-        </div>
-
-        <blockquote class="alert-caution">
-            <strong>AVISO:</strong> A seguir estão os gabaritos sugeridos para as práticas e o desafio final. Não role a página e não avance antes de tentar resolver os problemas por conta própria, sujar as mãos no código e cometer erros. A depuração e o teste fazem parte do aprendizado do motor físico.
-        </blockquote>
-    </section>
-
-    <!-- Gabaritos -->
-    <section id="solutions" class="reveal">
-        <div class="glass-card">
-            <h2>8. Gabaritos e Resoluções</h2>
-
-            <h3>Gabarito da Prática Contínua 2</h3>
-            <p>Neste código simples, assumimos que as tags "Obstaculo" e "ZonaDePerigo" foram devidamente configuradas na Unity e atribuídas aos respectivos objetos.</p>
-            
-            <div class="code-container">
-                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
-                <pre><code>using UnityEngine;
+<li>Destravar momentaneamente sua rotação via script.</li>
+<li>Sofrer uma aplicação de Torque violenta, fazendo-o girar intensamente (simulando perda de controle).</li>
+<li>O Torque aplicado deve ser proporcional à velocidade relativa (Relative Velocity) do impacto recebida no objeto <span class="inline-code">Collision</span>.</li>
+</ul>
+</li>
+<li><strong>O Campo Minado (Triggers):</strong> Coloque esferas menores na arena, mas em formato de Triggers. Elas não possuem restrição física. Quando o Disco entrar nelas, sua velocidade máxima permitida no motor deve ser reduzida pela metade enquanto estiver lá dentro (<span class="inline-code">OnTriggerStay</span> ou controle de estado com <span class="inline-code">Enter</span> e <span class="inline-code">Exit</span>).</li>
+</ol>
+<p><strong>Configuração de Physics Material:</strong></p>
+<p>O conceito de <strong>Physics Material</strong> (ou Physics Material 2D) permite configurar propriedades de atrito e restituição elástica da superfície. A criação e aplicação desse material ao Disco e às Paredes garantem o efeito de "quicar" sem perder toda a energia cinética na colisão. As propriedades principais manipuladas são <em>Bounciness</em> e <em>Friction</em>.</p>
+<img alt="Espaço para imagem mostrando Physics Material na Unity" class="img-placeholder" src="mostrando_physics_material_unity.png"/>
+</div>
+</section>
+<!-- Gabaritos -->
+<section class="reveal" id="solutions">
+<div class="glass-card">
+<h2>8. Gabaritos</h2>
+<h3>Gabarito: Bloqueadores e Coletáveis</h3>
+<p>Neste código simples, assumimos que as tags "Obstaculo" e "ZonaDePerigo" foram devidamente configuradas na Unity e atribuídas aos respectivos objetos.</p>
+<div class="code-container">
+<button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>using UnityEngine;
 
 public class InteracaoFisica : MonoBehaviour
 {
@@ -507,17 +461,14 @@ public class InteracaoFisica : MonoBehaviour
         }
     }
 }</code></pre>
-            </div>
-
-            <h3>Gabarito da Pesquisa sobre Physics Material</h3>
-            <p><strong>O que você deve ter descoberto:</strong> O <span class="inline-code">Physic Material</span> é um asset independente que você cria clicando com o botão direito na janela Project > Create > Physic Material. Ele contém propriedades como <em>Friction</em> (Atrito estático e dinâmico) e <em>Bounciness</em> (Restituição elástica). Para fazer um objeto quicar sem perder velocidade, você configura o Bounciness para 1 e Friction para 0. Em seguida, arrasta esse asset para a propriedade Material dentro do componente Collider.</p>
-
-            <h3>Gabarito do Desafio Final: A Arena do Disco</h3>
-            <p>Este é o script principal do Disco, demonstrando a integração de movimentação por força, limites lógicos de tela, colisão rígida que destrava rotação responsiva e interações de trigger. Este exemplo é projetado para um ambiente 3D, utilizando o plano XZ para movimento.</p>
-
-            <div class="code-container">
-                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
-                <pre><code>using UnityEngine;
+</div>
+<h3>Configuração Prática: Physics Material</h3>
+<p>O <span class="inline-code">Physic Material</span> é um asset independente gerado pelo caminho Project &gt; Create &gt; Physic Material. Ele contém propriedades como <em>Friction</em> (Atrito estático e dinâmico) e <em>Bounciness</em> (Restituição elástica). Para gerar o efeito de restituição elástica sem perda de velocidade, o valor de Bounciness é ajustado para 1 e o de Friction para 0. O asset é então referenciado na propriedade Material dentro do componente Collider.</p>
+<h3>Gabarito do Projeto: A Arena do Disco</h3>
+<p>Este é o script principal do Disco, demonstrando a integração de movimentação por força, limites lógicos de tela, colisão rígida que destrava rotação responsiva e interações de trigger. Este exemplo é projetado para um ambiente 3D, utilizando o plano XZ para movimento.</p>
+<div class="code-container">
+<button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+<pre><code>using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
 public class DiscoController : MonoBehaviour
@@ -541,7 +492,7 @@ public class DiscoController : MonoBehaviour
 
     void Start()
     {
-        rb = GetComponent<Rigidbody>();
+        rb = GetComponent<rigidbody>();
         currentMaxSpeed = maxSpeed;
         
         // Garante que a rotação esteja inicialmente travada
@@ -571,7 +522,7 @@ public class DiscoController : MonoBehaviour
         rb.AddForce(direcao * forceMultiplier, ForceMode.Force);
 
         // Limita a velocidade máxima
-        if (rb.linearVelocity.magnitude > currentMaxSpeed)
+        if (rb.linearVelocity.magnitude &gt; currentMaxSpeed)
         {
             rb.linearVelocity = rb.linearVelocity.normalized * currentMaxSpeed;
         }
@@ -583,19 +534,19 @@ public class DiscoController : MonoBehaviour
         bool corrigido = false;
 
         // Repulsão suave nos limites
-        if (pos.x > boundX) { pos.x = boundX; corrigido = true; }
-        else if (pos.x < -boundX) { pos.x = -boundX; corrigido = true; }
+        if (pos.x &gt; boundX) { pos.x = boundX; corrigido = true; }
+        else if (pos.x &lt; -boundX) { pos.x = -boundX; corrigido = true; }
 
-        if (pos.z > boundZ) { pos.z = boundZ; corrigido = true; }
-        else if (pos.z < -boundZ) { pos.z = -boundZ; corrigido = true; }
+        if (pos.z &gt; boundZ) { pos.z = boundZ; corrigido = true; }
+        else if (pos.z &lt; -boundZ) { pos.z = -boundZ; corrigido = true; }
 
         if (corrigido)
         {
             transform.position = pos;
             // Inverte a velocidade no eixo atingido (efeito quique simples no limite da lógica)
             Vector3 vel = rb.linearVelocity;
-            if (Mathf.Abs(pos.x) >= boundX) vel.x = -vel.x;
-            if (Mathf.Abs(pos.z) >= boundZ) vel.z = -vel.z;
+            if (Mathf.Abs(pos.x) &gt;= boundX) vel.x = -vel.x;
+            if (Mathf.Abs(pos.z) &gt;= boundZ) vel.z = -vel.z;
             rb.linearVelocity = vel;
         }
     }
@@ -605,7 +556,7 @@ public class DiscoController : MonoBehaviour
         if (controlePerdido)
         {
             timerControle -= Time.deltaTime;
-            if (timerControle <= 0f)
+            if (timerControle &lt;= 0f)
             {
                 controlePerdido = false;
                 
@@ -626,7 +577,7 @@ public class DiscoController : MonoBehaviour
             float velImpacto = collision.relativeVelocity.magnitude;
             
             // Só aplica perda de controle se o impacto for forte
-            if (velImpacto > 3f)
+            if (velImpacto &gt; 3f)
             {
                 PerderControleRotacional(collision);
             }
@@ -667,17 +618,15 @@ public class DiscoController : MonoBehaviour
             currentMaxSpeed = maxSpeed;
         }
     }
-}</code></pre>
-            </div>
-
-            <blockquote class="alert-note">
-                <strong>NOTA:</strong> No Unity 6 ou superior, o uso de <span class="inline-code">rb.velocity</span> está obsoleto, dando lugar a <span class="inline-code">rb.linearVelocity</span>. O script acima adota esta sintaxe contemporânea. O script consolida todos os tópicos discutidos na aula, tratando física rígida, restrições matemáticas e estados acionados por triggers.
+}</rigidbody></code></pre>
+</div>
+<blockquote class="alert-note">
+<strong>NOTA:</strong> No Unity 6 ou superior, o uso de <span class="inline-code">rb.velocity</span> está obsoleto, dando lugar a <span class="inline-code">rb.linearVelocity</span>. O script consolida o uso de física rígida, restrições matemáticas e estados acionados por triggers em um único controlador.
             </blockquote>
-        </div>
-    </section>
-
-    <!-- Scripts -->
-    <script>
+</div>
+</section>
+<!-- Scripts -->
+<script>
         // Intersection Observer para revelar elementos ao scrollar
         const revealElements = document.querySelectorAll('.reveal');
 

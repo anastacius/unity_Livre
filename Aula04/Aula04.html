@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aula 4: Lógica de Programação - Estruturas Condicionais</title>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lógica de Programação - Estruturas Condicionais</title>
+<style>
         :root {
             --bg-color: #0d0e15;
             --text-color: #e2e8f0;
@@ -264,93 +265,78 @@
     </style>
 </head>
 <body>
-
-    <nav>
-        <a href="../index.html" class="back-btn">Voltar ao Início</a>
-        <ul class="nav-links">
-            <li><a href="#intro">1. Lógica Condicional</a></li>
-            <li><a href="#decisao-if">2. if, else if e else</a></li>
-            <li><a href="#propriedades-unity">3. Propriedades na Unity</a></li>
-            <li><a href="#decisao-switch">4. switch</a></li>
-            <li><a href="#resolucao-problema">5. Resolução de Problema</a></li>
-            <li><a href="#desafio-final">6. Desafio Final</a></li>
-            <li><a href="#gabaritos">Resoluções</a></li>
-        </ul>
-    </nav>
-
-    <main>
-        <!-- Section 1 -->
-        <section id="intro">
-            <h1>Aula 4: Lógica de Programação Aplicada a Jogos - Estruturas Condicionais</h1>
-            
-            <h2>1. O Cérebro do Jogo: Introdução à Lógica Condicional</h2>
-            <p>A interatividade é o que difere um jogo de um filme. Em um filme, os eventos ocorrem de forma linear, independentemente do que o espectador faça. Em um jogo, o ambiente reage às ações do jogador. Essa reatividade é construída fundamentalmente sobre <strong>estruturas condicionais</strong>.</p>
-            <p>Na programação, uma condição é uma pergunta que o computador faz. Baseado na resposta (verdadeiro ou falso), ele executa um bloco de código específico. Em C#, a base matemática para isso é a Lógica Booleana.</p>
-            
-            <h3>Operadores Relacionais</h3>
-            <p>Para formularmos as perguntas, precisamos de operadores que comparam valores. Em C#, utilizamos os seguintes operadores relacionais:</p>
-            <ul>
-                <li><span class="inline-code">==</span> (Igualdade): Verifica se o valor da esquerda é exatamente igual ao da direita.</li>
-                <li><span class="inline-code">!=</span> (Diferença): Verifica se os valores são diferentes.</li>
-                <li><span class="inline-code">&gt;</span> (Maior que): Verifica se o valor da esquerda é estritamente maior.</li>
-                <li><span class="inline-code">&lt;</span> (Menor que): Verifica se o valor da esquerda é estritamente menor.</li>
-                <li><span class="inline-code">&gt;=</span> (Maior ou igual a): Verifica se é maior ou igual.</li>
-                <li><span class="inline-code">&lt;=</span> (Menor ou igual a): Verifica se é menor ou igual.</li>
-            </ul>
-
-            <div class="alert-box">
-                <p><strong>Atenção:</strong> É um erro comum para iniciantes confundir o operador de atribuição <span class="inline-code">=</span> (usado para definir o valor de uma variável) com o operador de igualdade <span class="inline-code">==</span> (usado para comparar dois valores).</p>
-            </div>
-
-            <h3>Operadores Lógicos</h3>
-            <p>Muitas vezes, uma única comparação não é suficiente. Precisamos combinar múltiplas condições. Para isso, utilizamos os operadores lógicos:</p>
-            <ul>
-                <li><span class="inline-code">&amp;&amp;</span> (E lógico / AND): Retorna verdadeiro apenas se <strong>todas</strong> as condições combinadas forem verdadeiras.</li>
-                <li><span class="inline-code">||</span> (OU lógico / OR): Retorna verdadeiro se <strong>pelo menos uma</strong> das condições combinadas for verdadeira.</li>
-                <li><span class="inline-code">!</span> (NÃO lógico / NOT): Inverte o valor booleano. Se era verdadeiro, torna-se falso, e vice-versa.</li>
-            </ul>
-
-            <h3>Prática 1: Avaliando Expressões</h3>
-            <p>Analise as variáveis abaixo e determine mentalmente (ou anote em um papel) se o resultado das expressões a seguir será <span class="inline-code">true</span> (verdadeiro) ou <span class="inline-code">false</span> (falso).</p>
-            
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+<nav>
+<a class="back-btn" href="../index.html">Voltar ao Início</a>
+<ul class="nav-links">
+<li><a href="#intro">1. Lógica Condicional</a></li>
+<li><a href="#decisao-if">2. if, else if e else</a></li>
+<li><a href="#propriedades-unity">3. Propriedades na Unity</a></li>
+<li><a href="#decisao-switch">4. switch</a></li>
+<li><a href="#resolucao-problema">5. Construindo o Comportamento</a></li>
+<li><a href="#desafio-final">6. Mão na massa: Plataforma Inteligente</a></li>
+<li><a href="#gabaritos">Resoluções</a></li>
+</ul>
+</nav>
+<main>
+<!-- Section 1 -->
+<section id="intro">
+<h1>Lógica de Programação Aplicada a Jogos: Estruturas Condicionais</h1>
+<h2>1. Introdução à Lógica Condicional</h2>
+<p>A interatividade difere um jogo de uma mídia linear. O ambiente reage às ações do jogador através de <strong>estruturas condicionais</strong>.</p>
+<p>Na programação, uma condição verifica uma expressão e, baseada no resultado (verdadeiro ou falso), executa um bloco de código específico. Em C#, a base matemática para isso é a Lógica Booleana.</p>
+<h3>Operadores Relacionais</h3>
+<p>Para formularmos as perguntas, precisamos de operadores que comparam valores. Em C#, utilizamos os seguintes operadores relacionais:</p>
+<ul>
+<li><span class="inline-code">==</span> (Igualdade): Verifica se o valor da esquerda é exatamente igual ao da direita.</li>
+<li><span class="inline-code">!=</span> (Diferença): Verifica se os valores são diferentes.</li>
+<li><span class="inline-code">&gt;</span> (Maior que): Verifica se o valor da esquerda é estritamente maior.</li>
+<li><span class="inline-code">&lt;</span> (Menor que): Verifica se o valor da esquerda é estritamente menor.</li>
+<li><span class="inline-code">&gt;=</span> (Maior ou igual a): Verifica se é maior ou igual.</li>
+<li><span class="inline-code">&lt;=</span> (Menor ou igual a): Verifica se é menor ou igual.</li>
+</ul>
+<div class="alert-box">
+<p><strong>Atenção:</strong> É um erro comum para iniciantes confundir o operador de atribuição <span class="inline-code">=</span> (usado para definir o valor de uma variável) com o operador de igualdade <span class="inline-code">==</span> (usado para comparar dois valores).</p>
+</div>
+<h3>Operadores Lógicos</h3>
+<p>Muitas vezes, uma única comparação não é suficiente. Precisamos combinar múltiplas condições. Para isso, utilizamos os operadores lógicos:</p>
+<ul>
+<li><span class="inline-code">&amp;&amp;</span> (E lógico / AND): Retorna verdadeiro apenas se <strong>todas</strong> as condições combinadas forem verdadeiras.</li>
+<li><span class="inline-code">||</span> (OU lógico / OR): Retorna verdadeiro se <strong>pelo menos uma</strong> das condições combinadas for verdadeira.</li>
+<li><span class="inline-code">!</span> (NÃO lógico / NOT): Inverte o valor booleano. Se era verdadeiro, torna-se falso, e vice-versa.</li>
+</ul>
+<h3>Mão na massa: Avaliando Expressões</h3>
+<p>Analise as variáveis abaixo e determine se o resultado das expressões a seguir será <span class="inline-code">true</span> (verdadeiro) ou <span class="inline-code">false</span> (falso).</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>int nivelJogador = 5;
 float vidaAtual = 35.5f;
 bool possuiChaveMestra = true;</code></pre>
-            </div>
-
-            <ol>
-                <li><span class="inline-code">nivelJogador &gt; 3</span></li>
-                <li><span class="inline-code">vidaAtual == 100.0f</span></li>
-                <li><span class="inline-code">nivelJogador &lt;= 5 &amp;&amp; possuiChaveMestra</span></li>
-                <li><span class="inline-code">vidaAtual &gt; 50.0f || !possuiChaveMestra</span></li>
-                <li><span class="inline-code">!(nivelJogador == 1)</span></li>
-            </ol>
-            <p>(Tente resolver antes de olhar o gabarito no final do documento).</p>
-        </section>
-
-        <!-- Section 2 -->
-        <section id="decisao-if">
-            <h2>2. A Estrutura de Decisão: if, else if e else</h2>
-            <p>A principal ferramenta para controle de fluxo condicional em C# é a instrução <span class="inline-code">if</span>.</p>
-
-            <h3>O Comando if (Se)</h3>
-            <p>A sintaxe básica consiste na palavra-chave <span class="inline-code">if</span>, seguida por uma condição entre parênteses, e um bloco de código entre chaves <span class="inline-code">{ }</span>. O bloco de código só será executado se a condição for avaliada como <span class="inline-code">true</span>.</p>
-            
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<ol>
+<li><span class="inline-code">nivelJogador &gt; 3</span></li>
+<li><span class="inline-code">vidaAtual == 100.0f</span></li>
+<li><span class="inline-code">nivelJogador &lt;= 5 &amp;&amp; possuiChaveMestra</span></li>
+<li><span class="inline-code">vidaAtual &gt; 50.0f || !possuiChaveMestra</span></li>
+<li><span class="inline-code">!(nivelJogador == 1)</span></li>
+</ol>
+</section>
+<!-- Section 2 -->
+<section id="decisao-if">
+<h2>2. A Estrutura de Decisão: if, else if e else</h2>
+<p>A principal ferramenta para controle de fluxo condicional em C# é a instrução <span class="inline-code">if</span>.</p>
+<h3>O Comando if (Se)</h3>
+<p>A sintaxe básica consiste na palavra-chave <span class="inline-code">if</span>, seguida por uma condição entre parênteses, e um bloco de código entre chaves <span class="inline-code">{ }</span>. O bloco de código só será executado se a condição for avaliada como <span class="inline-code">true</span>.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>if (vidaAtual &lt;= 0)
 {
     Debug.Log("O jogador foi derrotado!");
 }</code></pre>
-            </div>
-
-            <h3>O Comando else (Senão)</h3>
-            <p>Podemos fornecer um caminho alternativo caso a condição do <span class="inline-code">if</span> seja falsa, utilizando a palavra-chave <span class="inline-code">else</span>.</p>
-            
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<h3>O Comando else (Senão)</h3>
+<p>Podemos fornecer um caminho alternativo caso a condição do <span class="inline-code">if</span> seja falsa, utilizando a palavra-chave <span class="inline-code">else</span>.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>if (possuiChaveMestra)
 {
     Debug.Log("A porta se abriu magicamente.");
@@ -359,13 +345,11 @@ else
 {
     Debug.Log("A porta está trancada. Você precisa da chave mestra.");
 }</code></pre>
-            </div>
-
-            <h3>O Comando else if (Senão se)</h3>
-            <p>Para testar múltiplas condições exclusivas em sequência, utilizamos o <span class="inline-code">else if</span>. O motor avaliará cada condição de cima para baixo. Assim que uma for verdadeira, ele executará o bloco correspondente e ignorará todo o resto da cadeia.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<h3>O Comando else if (Senão se)</h3>
+<p>Para testar múltiplas condições exclusivas em sequência, utilizamos o <span class="inline-code">else if</span>. O motor avaliará cada condição de cima para baixo. Assim que uma for verdadeira, ele executará o bloco correspondente e ignorará todo o resto da cadeia.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>if (nivelJogador &gt;= 50)
 {
     Debug.Log("Rank: Lenda");
@@ -382,73 +366,59 @@ else
 {
     Debug.Log("Rank: Novato");
 }</code></pre>
-            </div>
-
-            <div class="alert-box">
-                <p><strong>Nota de Arquitetura:</strong> A ordem das condições no <span class="inline-code">else if</span> importa muito. Se verificássemos <span class="inline-code">nivelJogador &gt;= 10</span> primeiro, um jogador de nível 60 cairia nessa primeira condição e receberia o rank "Aventureiro", pois o código não chegaria a testar o <span class="inline-code">&gt;= 50</span>.</p>
-            </div>
-
-            <h3>Prática 2: Sistema de Dano Condicional</h3>
-            <p>Escreva um pequeno trecho de código em C# simulando uma função que recebe um valor inteiro chamado <span class="inline-code">danoRecebido</span>.</p>
-            <p>Regras:</p>
-            <ol>
-                <li>Se o <span class="inline-code">danoRecebido</span> for maior que 100, imprima no console "Dano Crítico!".</li>
-                <li>Se estiver entre 50 e 100 (inclusive), imprima "Dano Alto!".</li>
-                <li>Se for menor que 50, imprima "Dano Leve!".</li>
-                <li>Se for menor ou igual a zero, imprima "Dano Inválido!".</li>
-            </ol>
-            <p>(Escreva o código em um editor de texto ou no Visual Studio antes de conferir o gabarito).</p>
-        </section>
-
-        <!-- Section 3 -->
-        <section id="propriedades-unity">
-            <h2>3. Manipulação de Propriedades na Unity com Condições</h2>
-            <p>Agora que compreendemos a lógica condicional, vamos aplicá-la ao motor da Unity para alterar gráficos e transformações na cena em tempo de execução.</p>
-
-            <img src="placeholder.png" alt="Espaço para imagem: Janela do Inspector mostrando Transform e MeshRenderer" class="image-placeholder" />
-
-            <h3>Acessando o Transform</h3>
-            <p>O componente <span class="inline-code">Transform</span> está presente em todos os GameObjects e controla posição, rotação e escala.</p>
-            <p>Para acessar a posição atual, utilizamos <span class="inline-code">transform.position</span>. A posição é representada por um <span class="inline-code">Vector3</span> (um objeto que contém coordenadas X, Y e Z).</p>
-            <p>É importante notar que, em C#, não podemos modificar as variáveis <span class="inline-code">x</span>, <span class="inline-code">y</span> ou <span class="inline-code">z</span> do <span class="inline-code">transform.position</span> diretamente dessa forma:<br>
-            <span class="inline-code">transform.position.x = 10f; // Isso gera erro de compilação.</span></p>
-            <p>Isso ocorre porque <span class="inline-code">position</span> é uma estrutura (struct), que é passada por valor. Para alterar a posição, precisamos criar um novo <span class="inline-code">Vector3</span> e atribuí-lo inteiramente à propriedade <span class="inline-code">position</span>.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<div class="alert-box">
+<p><strong>Nota de Arquitetura:</strong> A ordem das condições no <span class="inline-code">else if</span> importa muito. Se verificássemos <span class="inline-code">nivelJogador &gt;= 10</span> primeiro, um jogador de nível 60 cairia nessa primeira condição e receberia o rank "Aventureiro", pois o código não chegaria a testar o <span class="inline-code">&gt;= 50</span>.</p>
+</div>
+<h3>Mão na massa: Sistema de Dano Condicional</h3>
+<p>Desenvolva um código em C# de uma função que recebe um valor inteiro chamado <span class="inline-code">danoRecebido</span>.</p>
+<p>Regras:</p>
+<ol>
+<li>Se o <span class="inline-code">danoRecebido</span> for maior que 100, imprima no console "Dano Crítico!".</li>
+<li>Se estiver entre 50 e 100 (inclusive), imprima "Dano Alto!".</li>
+<li>Se for menor que 50, imprima "Dano Leve!".</li>
+<li>Se for menor ou igual a zero, imprima "Dano Inválido!".</li>
+</ol>
+</section>
+<!-- Section 3 -->
+<section id="propriedades-unity">
+<h2>3. Manipulação de Propriedades na Unity com Condições</h2>
+<p>A lógica condicional é aplicada na Unity para alterar gráficos e transformações na cena em tempo de execução.</p>
+<img alt="Espaço para imagem: Janela do Inspector mostrando Transform e MeshRenderer" class="image-placeholder" src="janela_inspector_mostrando_transform.png"/>
+<h3>Acessando o Transform</h3>
+<p>O componente <span class="inline-code">Transform</span> está presente em todos os GameObjects e controla posição, rotação e escala.</p>
+<p>Para acessar a posição atual, utilizamos <span class="inline-code">transform.position</span>. A posição é representada por um <span class="inline-code">Vector3</span> (um objeto que contém coordenadas X, Y e Z).</p>
+<p>É importante notar que, em C#, não podemos modificar as variáveis <span class="inline-code">x</span>, <span class="inline-code">y</span> ou <span class="inline-code">z</span> do <span class="inline-code">transform.position</span> diretamente dessa forma:<br/>
+<span class="inline-code">transform.position.x = 10f; // Isso gera erro de compilação.</span></p>
+<p>Isso ocorre porque <span class="inline-code">position</span> é uma estrutura (struct), que é passada por valor. Para alterar a posição, precisamos criar um novo <span class="inline-code">Vector3</span> e atribuí-lo inteiramente à propriedade <span class="inline-code">position</span>.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>// Forma correta de alterar a posição
 transform.position = new Vector3(10f, transform.position.y, transform.position.z);</code></pre>
-            </div>
-
-            <h3>Acessando Componentes Gráficos (Renderer)</h3>
-            <p>Para alterar a cor de um objeto 3D, precisamos acessar seu componente <span class="inline-code">Renderer</span> (especificamente <span class="inline-code">MeshRenderer</span>) e modificar o seu <span class="inline-code">Material</span>.</p>
-            <p>Em Unity, utilizamos o método <span class="inline-code">GetComponent&lt;TipoDoComponente&gt;()</span> para buscar um componente anexado ao mesmo GameObject onde o script está rodando.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<h3>Acessando Componentes Gráficos (Renderer)</h3>
+<p>Para alterar a cor de um objeto 3D, precisamos acessar seu componente <span class="inline-code">Renderer</span> (especificamente <span class="inline-code">MeshRenderer</span>) e modificar o seu <span class="inline-code">Material</span>.</p>
+<p>Em Unity, utilizamos o método <span class="inline-code">GetComponent&lt;TipoDoComponente&gt;()</span> para buscar um componente anexado ao mesmo GameObject onde o script está rodando.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>// Acessando o Renderer
 Renderer renderizador = GetComponent&lt;Renderer&gt;();
 
 // Modificando a cor do material para vermelho
 renderizador.material.color = Color.red;</code></pre>
-            </div>
-
-            <p>A Unity fornece várias cores predefinidas na classe <span class="inline-code">Color</span> (ex: <span class="inline-code">Color.blue</span>, <span class="inline-code">Color.green</span>, <span class="inline-code">Color.black</span>). Você também pode criar cores customizadas usando <span class="inline-code">new Color(r, g, b, a)</span>, onde cada valor vai de 0.0f a 1.0f.</p>
-
-            <h3>Prática 3: Condição Espacial</h3>
-            <p>Imagine que você tem um script anexado a uma esfera que se move pelo cenário. Escreva um trecho de código para ser colocado dentro do método <span class="inline-code">Update()</span> que faça o seguinte: Se a posição <span class="inline-code">x</span> da esfera for maior que 5.0f, mude a cor dela para azul (<span class="inline-code">Color.blue</span>). Caso contrário, se a posição <span class="inline-code">x</span> for menor que -5.0f, mude para vermelho (<span class="inline-code">Color.red</span>). Se estiver entre -5.0f e 5.0f, mude para branco (<span class="inline-code">Color.white</span>).</p>
-        </section>
-
-        <!-- Section 4 -->
-        <section id="decisao-switch">
-            <h2>4. A Estrutura de Decisão: switch</h2>
-            <p>Quando temos uma única variável sendo testada contra muitos valores exatos diferentes, cadeias longas de <span class="inline-code">else if</span> podem se tornar difíceis de ler. A estrutura <span class="inline-code">switch</span> é projetada especificamente para este cenário.</p>
-
-            <h3>Sintaxe do switch</h3>
-            <p>O <span class="inline-code">switch</span> avalia uma expressão e a compara com casos (<span class="inline-code">case</span>). Cada caso precisa terminar com a instrução <span class="inline-code">break</span> para sair do bloco de decisão. Também temos o caso <span class="inline-code">default</span>, que funciona como o <span class="inline-code">else</span> final.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<p>A Unity fornece várias cores predefinidas na classe <span class="inline-code">Color</span> (ex: <span class="inline-code">Color.blue</span>, <span class="inline-code">Color.green</span>, <span class="inline-code">Color.black</span>). Você também pode criar cores customizadas usando <span class="inline-code">new Color(r, g, b, a)</span>, onde cada valor vai de 0.0f a 1.0f.</p>
+<h3>Mão na massa: Condição Espacial</h3>
+<p>Para um script anexado a uma esfera que se move pelo cenário, desenvolva um código para o método <span class="inline-code">Update()</span> com as seguintes regras: Se a posição <span class="inline-code">x</span> da esfera for maior que 5.0f, aplique a cor azul (<span class="inline-code">Color.blue</span>). Se a posição <span class="inline-code">x</span> for menor que -5.0f, aplique vermelho (<span class="inline-code">Color.red</span>). Se estiver entre -5.0f e 5.0f, aplique branco (<span class="inline-code">Color.white</span>).</p>
+</section>
+<!-- Section 4 -->
+<section id="decisao-switch">
+<h2>4. A Estrutura de Decisão: switch</h2>
+<p>Quando temos uma única variável sendo testada contra muitos valores exatos diferentes, cadeias longas de <span class="inline-code">else if</span> podem se tornar difíceis de ler. A estrutura <span class="inline-code">switch</span> é projetada especificamente para este cenário.</p>
+<h3>Sintaxe do switch</h3>
+<p>O <span class="inline-code">switch</span> avalia uma expressão e a compara com casos (<span class="inline-code">case</span>). Cada caso precisa terminar com a instrução <span class="inline-code">break</span> para sair do bloco de decisão. Também temos o caso <span class="inline-code">default</span>, que funciona como o <span class="inline-code">else</span> final.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>int estadoDaPorta = 2; // 0 = Trancada, 1 = Aberta, 2 = Quebrada
 
 switch (estadoDaPorta)
@@ -466,13 +436,11 @@ switch (estadoDaPorta)
         Debug.Log("Estado de porta desconhecido.");
         break;
 }</code></pre>
-            </div>
-
-            <h3>Trabalhando com Enums</h3>
-            <p>A estrutura <span class="inline-code">switch</span> brilha de verdade quando combinada com Enumerações (<span class="inline-code">enum</span>). Enums são tipos personalizados que definem um conjunto de constantes nomeadas, tornando o código extremamente legível.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<h3>Trabalhando com Enums</h3>
+<p>A estrutura <span class="inline-code">switch</span> brilha de verdade quando combinada com Enumerações (<span class="inline-code">enum</span>). Enums são tipos personalizados que definem um conjunto de constantes nomeadas, tornando o código extremamente legível.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>public enum EstadoInimigo { Patrulhando, Perseguindo, Atacando, Fugindo }
 
 public EstadoInimigo estadoAtual = EstadoInimigo.Patrulhando;
@@ -495,37 +463,27 @@ void Update()
             break;
     }
 }</code></pre>
-            </div>
-
-            <p>Isso é a base do que chamamos de Máquina de Estados Finitos (Finite State Machine - FSM), um padrão de projeto fundamental em Inteligência Artificial para jogos.</p>
-
-            <h3>Prática 4: Menu Principal</h3>
-            <p>Crie um <span class="inline-code">enum</span> chamado <span class="inline-code">OpcaoMenu</span> com os valores: <span class="inline-code">Jogar</span>, <span class="inline-code">Configuracoes</span>, <span class="inline-code">Creditos</span>, <span class="inline-code">Sair</span>. Declare uma variável desse tipo. Crie um bloco <span class="inline-code">switch</span> que receba essa variável e, para cada caso, imprima no console a ação que seria executada (ex: "Carregando fase 1...").</p>
-        </section>
-
-        <!-- Section 5 -->
-        <section id="resolucao-problema">
-            <h2>5. Resolução de Problema (A Prática em Foco)</h2>
-            <p>O núcleo metodológico desta aula é a resolução de problemas através da programação. Vamos construir um script prático.</p>
-
-            <p><strong>O Problema Proposto:</strong><br>
-            Precisamos criar um objeto (como um Cubo) que se move constantemente para a direita. Quando o objeto ultrapassar uma certa distância na tela, ele deve ser teleportado de volta para o ponto inicial. Além disso, a cada vez que ele for teleportado, sua cor deve alternar entre duas opções específicas baseadas em uma variável de estado.</p>
-
-            <h3>Passo a passo da Implementação:</h3>
-            
-            <p><strong>1. Criação no Editor:</strong></p>
-            <ul>
-                <li>Crie um Cubo 3D na cena.</li>
-                <li>Crie um script C# chamado <span class="inline-code">ControladorDeComportamento</span> e anexe ao Cubo.</li>
-            </ul>
-
-            <img src="placeholder.png" alt="Espaço para imagem: Editor da Unity mostrando a criação de um cubo e anexação de script" class="image-placeholder" />
-
-            <p><strong>2. Variáveis Globais do Script:</strong></p>
-            <p>Precisamos de variáveis para controlar a velocidade, o limite de distância e rastrear o estado da cor.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<p>Isso é a base do que chamamos de Máquina de Estados Finitos (Finite State Machine - FSM), um padrão de projeto fundamental em Inteligência Artificial para jogos.</p>
+<h3>Mão na massa: Menu Principal</h3>
+<p>Crie um <span class="inline-code">enum</span> chamado <span class="inline-code">OpcaoMenu</span> com os valores: <span class="inline-code">Jogar</span>, <span class="inline-code">Configuracoes</span>, <span class="inline-code">Creditos</span>, <span class="inline-code">Sair</span>. Declare uma variável desse tipo. Crie um bloco <span class="inline-code">switch</span> que receba essa variável e, para cada caso, imprima no console a ação que seria executada (ex: "Carregando fase 1...").</p>
+</section>
+<!-- Section 5 -->
+<section id="resolucao-problema">
+<h2>5. Construindo o Comportamento</h2>
+<p><strong>Cenário:</strong><br/>
+            Um objeto (como um Cubo) se move constantemente para a direita. Quando o objeto ultrapassar uma certa distância na tela, ele é teleportado de volta para o ponto inicial. A cada vez que for teleportado, sua cor alterna entre duas opções específicas baseadas em uma variável de estado.</p>
+<h3>Passo a passo da Implementação:</h3>
+<p><strong>1. Criação no Editor:</strong></p>
+<ul>
+<li>Crie um Cubo 3D na cena.</li>
+<li>Crie um script C# chamado <span class="inline-code">ControladorDeComportamento</span> e anexe ao Cubo.</li>
+</ul>
+<img alt="Espaço para imagem: Editor da Unity mostrando a criação de um cubo e anexação de script" class="image-placeholder" src="editor_unity_mostrando_criacao.png"/>
+<p><strong>2. Variáveis Globais do Script:</strong></p>
+<p>Precisamos de variáveis para controlar a velocidade, o limite de distância e rastrear o estado da cor.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>using UnityEngine;
 
 public class ControladorDeComportamento : MonoBehaviour
@@ -549,13 +507,11 @@ public class ControladorDeComportamento : MonoBehaviour
     
     // O método Update será implementado a seguir
 }</code></pre>
-            </div>
-
-            <p><strong>3. Lógica no Update:</strong></p>
-            <p>Toda a lógica condicional e de movimentação precisa ocorrer quadro a quadro.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<p><strong>3. Lógica no Update:</strong></p>
+<p>Toda a lógica condicional e de movimentação precisa ocorrer quadro a quadro.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>    void Update()
     {
         // 1. Movimentação contínua para a direita no eixo X
@@ -581,61 +537,50 @@ public class ControladorDeComportamento : MonoBehaviour
             }
         }
     }</code></pre>
-            </div>
-
-            <p>Analise cuidadosamente este código. Ele condensa movimento vetorial, verificação espacial com <span class="inline-code">if</span>, manipulação do <span class="inline-code">Transform</span>, acesso ao <span class="inline-code">Renderer</span>, manipulação de variáveis e uso do operador lógico de negação <span class="inline-code">!</span> para criar uma chave liga/desliga (toggle).</p>
-        </section>
-
-        <!-- Section 6 -->
-        <section id="desafio-final">
-            <h2>6. Desafio Final</h2>
-            <p>Este é o momento de consolidar o seu aprendizado. Você deverá criar um script inteiramente do zero com regras específicas.</p>
-
-            <p><strong>Cenário do Desafio:</strong><br>
-            Você está desenvolvendo um protótipo para um jogo onde o jogador controla uma plataforma vertical. A plataforma não pode sair dos limites da tela, e dependendo da sua posição, ela emite sinais visuais (mudança de cor).</p>
-
-            <p><strong>Requisitos do Script (<span class="inline-code">PlataformaInteligente.cs</span>):</strong></p>
-            <ol>
-                <li>O script deve ter variáveis públicas para <span class="inline-code">velocidade</span> e para <span class="inline-code">limiteY</span> (um valor que define até onde a plataforma pode ir para cima ou para baixo a partir do ponto zero).</li>
-                <li>No <span class="inline-code">Update()</span>, permita que a plataforma se mova no eixo Y usando as teclas 'W' (para cima) e 'S' (para baixo). Dica de input simplificado para este desafio:
+</div>
+<p>Analise cuidadosamente este código. Ele condensa movimento vetorial, verificação espacial com <span class="inline-code">if</span>, manipulação do <span class="inline-code">Transform</span>, acesso ao <span class="inline-code">Renderer</span>, manipulação de variáveis e uso do operador lógico de negação <span class="inline-code">!</span> para criar uma chave liga/desliga (toggle).</p>
+</section>
+<!-- Section 6 -->
+<section id="desafio-final">
+<h2>6. Mão na massa: Plataforma Inteligente</h2>
+<p>Crie um script com regras específicas para a plataforma.</p>
+<p><strong>Cenário:</strong><br/>
+            Protótipo de jogo com controle de uma plataforma vertical. A plataforma não pode sair dos limites da tela, e dependendo da sua posição, ela emite sinais visuais (mudança de cor).</p>
+<p><strong>O que deve ser feito (<span class="inline-code">PlataformaInteligente.cs</span>):</strong></p>
+<ol>
+<li>O script deve ter variáveis públicas para <span class="inline-code">velocidade</span> e para <span class="inline-code">limiteY</span> (um valor que define até onde a plataforma pode ir para cima ou para baixo a partir do ponto zero).</li>
+<li>No <span class="inline-code">Update()</span>, permita que a plataforma se mova no eixo Y usando as teclas 'W' (para cima) e 'S' (para baixo). Dica de input simplificado para este desafio:
                     <ul>
-                        <li><span class="inline-code">if (Input.GetKey(KeyCode.W))</span> -> move para cima.</li>
-                        <li><span class="inline-code">if (Input.GetKey(KeyCode.S))</span> -> move para baixo.</li>
-                    </ul>
-                </li>
-                <li><strong>Pesquisa e Investigação [OBRIGATÓRIO]:</strong> Pesquise na documentação da Unity sobre a função matemática <span class="inline-code">Mathf.Clamp</span>. Aplique o <span class="inline-code">Mathf.Clamp</span> na posição Y do objeto no final do método <span class="inline-code">Update()</span> para garantir que a plataforma nunca ultrapasse o intervalo entre <span class="inline-code">-limiteY</span> e <span class="inline-code">limiteY</span>. Isso substituirá a necessidade de fazer vários <span class="inline-code">if</span>s para bloquear o movimento.</li>
-                <li>Implemente a seguinte lógica condicional para a cor do objeto:
+<li><span class="inline-code">if (Input.GetKey(KeyCode.W))</span> -&gt; move para cima.</li>
+<li><span class="inline-code">if (Input.GetKey(KeyCode.S))</span> -&gt; move para baixo.</li>
+</ul>
+</li>
+<li><strong>Pesquisa:</strong> Pesquise na documentação da Unity sobre a função matemática <span class="inline-code">Mathf.Clamp</span>. Aplique o <span class="inline-code">Mathf.Clamp</span> na posição Y do objeto no final do método <span class="inline-code">Update()</span> para garantir que a plataforma nunca ultrapasse o intervalo entre <span class="inline-code">-limiteY</span> e <span class="inline-code">limiteY</span>. Isso substituirá a necessidade de fazer vários <span class="inline-code">if</span>s para bloquear o movimento.</li>
+<li>Implemente a seguinte lógica condicional para a cor do objeto:
                     <ul>
-                        <li>Se a posição Y estiver na zona de perigo superior (maior que <span class="inline-code">limiteY - 2f</span>), a cor deve mudar para uma cor vermelha escura.</li>
-                        <li>Se a posição Y estiver na zona de perigo inferior (menor que <span class="inline-code">-limiteY + 2f</span>), a cor deve mudar para uma cor azul escura.</li>
-                        <li>Se estiver no meio (zona segura), a cor deve ser verde.</li>
-                    </ul>
-                </li>
-                <li><strong>Pesquisa e Investigação Extra:</strong> Quando o jogador apertar a tecla Espaço (<span class="inline-code">Input.GetKeyDown(KeyCode.Space)</span>), mude a cor do objeto para uma cor aleatória. Pesquise como utilizar <span class="inline-code">Random.ColorHSV()</span> para gerar e aplicar esta cor. Essa cor aleatória deve durar apenas até que o jogador mova a plataforma de volta para uma das zonas que forçam uma cor específica.</li>
-            </ol>
-
-            <p>Escreva o script, configure na Unity em um objeto Cubo redimensionado para parecer uma plataforma, e teste exaustivamente.</p>
-        </section>
-
-        <!-- Section 7 -->
-        <section id="gabaritos">
-            <h2>[GABARITOS E RESOLUÇÕES]</h2>
-            <div class="alert-box">
-                <p><strong>AVISO: Não avance antes de tentar resolver os problemas por conta própria! A programação só é aprendida através do erro e da tentativa persistente.</strong></p>
-            </div>
-
-            <h3>Resolução da Prática 1</h3>
-            <ol>
-                <li><span class="inline-code">nivelJogador &gt; 3</span> (5 &gt; 3) -&gt; <strong>true</strong></li>
-                <li><span class="inline-code">vidaAtual == 100.0f</span> (35.5 == 100.0) -&gt; <strong>false</strong></li>
-                <li><span class="inline-code">nivelJogador &lt;= 5 &amp;&amp; possuiChaveMestra</span> (true &amp;&amp; true) -&gt; <strong>true</strong></li>
-                <li><span class="inline-code">vidaAtual &gt; 50.0f || !possuiChaveMestra</span> (false || false) -&gt; <strong>false</strong></li>
-                <li><span class="inline-code">!(nivelJogador == 1)</span> !(false) -&gt; <strong>true</strong></li>
-            </ol>
-
-            <h3>Resolução da Prática 2</h3>
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+<li>Se a posição Y estiver na zona de perigo superior (maior que <span class="inline-code">limiteY - 2f</span>), a cor deve mudar para uma cor vermelha escura.</li>
+<li>Se a posição Y estiver na zona de perigo inferior (menor que <span class="inline-code">-limiteY + 2f</span>), a cor deve mudar para uma cor azul escura.</li>
+<li>Se estiver no meio (zona segura), a cor deve ser verde.</li>
+</ul>
+</li>
+<li><strong>Desafio extra:</strong> Quando o jogador apertar a tecla Espaço (<span class="inline-code">Input.GetKeyDown(KeyCode.Space)</span>), mude a cor do objeto para uma cor aleatória. Utilize <span class="inline-code">Random.ColorHSV()</span> para gerar e aplicar esta cor. Essa cor aleatória deve durar apenas até que a plataforma seja movida de volta para uma das zonas que forçam uma cor específica.</li>
+</ol>
+<p>Escreva o script, configure na Unity em um objeto Cubo e teste.</p>
+</section>
+<!-- Section 7 -->
+<section id="gabaritos">
+<h2>Resoluções</h2>
+<h3>Resolução: Avaliando Expressões</h3>
+<ol>
+<li><span class="inline-code">nivelJogador &gt; 3</span> (5 &gt; 3) -&gt; <strong>true</strong></li>
+<li><span class="inline-code">vidaAtual == 100.0f</span> (35.5 == 100.0) -&gt; <strong>false</strong></li>
+<li><span class="inline-code">nivelJogador &lt;= 5 &amp;&amp; possuiChaveMestra</span> (true &amp;&amp; true) -&gt; <strong>true</strong></li>
+<li><span class="inline-code">vidaAtual &gt; 50.0f || !possuiChaveMestra</span> (false || false) -&gt; <strong>false</strong></li>
+<li><span class="inline-code">!(nivelJogador == 1)</span> !(false) -&gt; <strong>true</strong></li>
+</ol>
+<h3>Resolução: Sistema de Dano Condicional</h3>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>int danoRecebido = 75; // Exemplo de valor
 
 if (danoRecebido &lt;= 0)
@@ -654,11 +599,10 @@ else
 {
     Debug.Log("Dano Crítico!");
 }</code></pre>
-            </div>
-
-            <h3>Resolução da Prática 3</h3>
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<h3>Resolução: Condição Espacial</h3>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>void Update()
 {
     Renderer r = GetComponent&lt;Renderer&gt;();
@@ -677,11 +621,10 @@ else
         r.material.color = Color.white;
     }
 }</code></pre>
-            </div>
-
-            <h3>Resolução da Prática 4</h3>
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<h3>Resolução: Menu Principal</h3>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>public enum OpcaoMenu { Jogar, Configuracoes, Creditos, Sair }
 
 // Simulação
@@ -705,13 +648,11 @@ void ExecutarMenu()
             break;
     }
 }</code></pre>
-            </div>
-
-            <h3>Resolução do Desafio Final</h3>
-            <p>Código completo para o script <span class="inline-code">PlataformaInteligente.cs</span>:</p>
-            
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
+</div>
+<h3>Resolução: Plataforma Inteligente</h3>
+<p>Código completo para o script <span class="inline-code">PlataformaInteligente.cs</span>:</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
 <pre><code>using UnityEngine;
 
 public class PlataformaInteligente : MonoBehaviour
@@ -780,14 +721,11 @@ public class PlataformaInteligente : MonoBehaviour
         }
     }
 }</code></pre>
-            </div>
-            
-            <p><strong>Nota sobre a Resolução do Desafio:</strong> Ao apertar espaço, a cor será alterada para aleatória por um breve instante, mas a estrutura condicional de zonas vai imediatamente sobrescrevê-la no frame seguinte. Se você quisesse que a cor ficasse permanentemente alterada até o objeto se mover, seria necessário adicionar variáveis de estado extras para controlar essa trava. Este é um excelente ponto de reflexão para o estudante tentar modificar sozinho!</p>
-        </section>
-
-    </main>
-
-    <script>
+</div>
+<p><strong>Nota:</strong> Ao apertar espaço, a cor será alterada para aleatória por um breve instante, mas a estrutura condicional de zonas vai imediatamente sobrescrevê-la no frame seguinte. Para que a cor fique permanentemente alterada até o objeto se mover, é necessário adicionar variáveis de estado extras para controlar essa trava.</p>
+</section>
+</main>
+<script>
         // Reveal on scroll (Intersection Observer)
         const sections = document.querySelectorAll('section');
         const navLinks = document.querySelectorAll('.nav-links a');

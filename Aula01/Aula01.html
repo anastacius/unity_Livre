@@ -1,10 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Aula 1 - Unity Curso Livre</title>
-    <style>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Aula 1 - Unity Curso Livre</title>
+<style>
       :root {
         --bg-color: #0d0e15;
         --purple-neon: #b026ff;
@@ -253,71 +254,56 @@
         }
       }
     </style>
-  </head>
-  <body>
-    <nav class="sidebar">
-      <a href="../index.html" class="back-btn">Voltar ao Menu</a>
-      <ul class="nav-links">
-        <li><a href="#intro">Introdução</a></li>
-        <li><a href="#parte1">Conceituação</a></li>
-        <li><a href="#parte2">Desenvolvimento</a></li>
-        <li><a href="#parte3">Unity e Hub</a></li>
-        <li><a href="#parte4">Interface Unity</a></li>
-        <li><a href="#parte5">Transform e GameObject</a></li>
-        <li><a href="#desafio">Desafio Final</a></li>
-        <li><a href="#gabaritos">Gabaritos</a></li>
-      </ul>
-    </nav>
-
-    <main class="main-content">
-      <section id="intro">
-        <h1>
-          Aula 1: Do Conceito à Interface - Primeiros Passos no Desenvolvimento
+</head>
+<body>
+<nav class="sidebar">
+<a class="back-btn" href="../index.html">Voltar ao Menu</a>
+<ul class="nav-links">
+<li><a href="#intro">Introdução</a></li>
+<li><a href="#parte1">Conceituação</a></li>
+<li><a href="#parte2">Desenvolvimento</a></li>
+<li><a href="#parte3">Unity e Hub</a></li>
+<li><a href="#parte4">Interface Unity</a></li>
+<li><a href="#parte5">Transform e GameObject</a></li>
+<li><a href="#desafio">Desafio Final</a></li>
+<li><a href="#gabaritos">Gabaritos</a></li>
+</ul>
+</nav>
+<main class="main-content">
+<section id="intro">
+<h1>
+          Do Conceito à Interface - Primeiros Passos no Desenvolvimento
           de Jogos
         </h1>
-        <p>
-          Bem-vindo(a) ao curso de Desenvolvimento de Jogos Digitais com Unity!
-          Durante as próximas aulas, você passará de um simples consumidor de
-          jogos para um <strong>criador</strong>. Mas antes de abrirmos a engine
-          e começarmos a programar freneticamente, precisamos entender como as
-          ideias saem do papel e se transformam em experiências jogáveis.
+<p>
+          O desenvolvimento de jogos digitais exige estruturação. O processo de desenvolvimento passa pela etapa de planejar ideias e documentá-las para que se transformem em experiências jogáveis.
         </p>
-        <p>
-          Nesta aula de 4 horas, vamos cobrir o
-          <strong>Fluxo de Conceituação e Desenvolvimento</strong> e daremos
-          nossos primeiros passos dentro da <strong>Interface do Unity</strong>.
-          Pegue seu café, abra sua mente e vamos lá!
+<p>
+          O <strong>Fluxo de Conceituação e Desenvolvimento</strong> organiza essas etapas e o uso da <strong>Interface do Unity</strong> permite materializar os conceitos no motor gráfico.
         </p>
-      </section>
-
-      <section id="parte1">
-        <h2>Parte 1: O Fluxo de Conceituação de Jogos</h2>
-        <p>
-          Todo jogo que você já amou começou como uma ideia simples. No entanto,
-          ideias sozinhas não constroem jogos; elas precisam ser estruturadas.
+</section>
+<section id="parte1">
+<h2>Fluxo de Conceituação de Jogos</h2>
+<p>
+          A conceituação é o ponto de partida do desenvolvimento e exige que as ideias sejam estruturadas.
         </p>
-
-        <h3>1.1 O High Concept</h3>
-        <p>
+<h3>1.1 O High Concept</h3>
+<p>
           O <em>High Concept</em> (Alto Conceito) é a essência do seu jogo
           explicada em uma ou duas frases. Ele deve responder rapidamente: "Quem
           é o jogador, qual é o objetivo dele e qual é o diferencial do jogo?".
         </p>
-
-        <p><strong>Exemplo de High Concept:</strong></p>
-        <blockquote>
-          <p>
-            <em
-              >"Um jogo de plataforma 2D desafiador onde você controla uma
+<p><strong>Exemplo de High Concept:</strong></p>
+<blockquote>
+<p>
+<em>"Um jogo de plataforma 2D desafiador onde você controla uma
               garota lidando com suas ansiedades enquanto tenta escalar uma
-              montanha mística."</em
-            >
+              montanha mística."</em>
             (Este é o High Concept de <strong>Celeste</strong>).
           </p>
-        </blockquote>
-
-        <h3>1.2 O Game Design Document (GDD)</h3>
-        <p>
+</blockquote>
+<h3>1.2 O Game Design Document (GDD)</h3>
+<p>
           Quando o High Concept é aprovado, a equipe cria o GDD. Ele é a
           "bíblia" do jogo. Lá estão descritos todos os detalhes: mecânicas,
           inimigos, artes, sons, progressão de fases e roteiro. No
@@ -325,437 +311,309 @@
           e flexível (um documento vivo), mas é vital para que todos da equipe
           saibam qual jogo estão construindo.
         </p>
-
-        <div class="img-container">
-          <img
-            src="gddexemplo.png"
-            alt="Espaço para imagem: Exemplo de um Game Design Document"
-          />
-        </div>
-
-        <blockquote>
-          <p>
-            <strong>Provocação 1: O Teste do Elevador (Elevator Pitch)</strong>
+<div class="img-container">
+<img alt="Espaço para imagem: Exemplo de um Game Design Document" src="gddexemplo.png"/>
+</div>
+<blockquote>
+<p>
+<strong>O Teste do Elevador (Elevator Pitch)</strong>
+</p>
+<p>
+            Descreva um jogo de forma concisa e impactante em até 30 segundos, utilizando uma estrutura de apresentação direta.
           </p>
-          <p>
-            Imagine que você entra no elevador com o investidor dos seus sonhos
-            e tem apenas 30 segundos (o tempo até ele descer no térreo) para
-            convencê-lo a investir na sua ideia. Como você descreveria o jogo da
-            sua vida de forma impactante?
-          </p>
-          <p>
-            <em
-              >Escreva seu High Concept de 2 frases antes de continuar a
-              leitura. Tente ser específico sobre a mecânica principal.</em
-            >
-          </p>
-        </blockquote>
-      </section>
-
-      <section id="parte2">
-        <h2>Parte 2: O Fluxo de Desenvolvimento</h2>
-        <p>
-          A criação de um jogo passa por fases muito bem definidas. Vamos
-          analisá-las através de um
-          <strong>Estudo de Caso: Hollow Knight</strong>.
+<p>
+<em>Escreva um High Concept de duas frases e defina de forma específica a mecânica principal.</em>
+</p>
+</blockquote>
+</section>
+<section id="parte2">
+<h2>Fluxo de Desenvolvimento</h2>
+<p>
+          A criação de um jogo avança por meio de um ciclo de desenvolvimento dividido em fases estruturadas. As fases podem ser exemplificadas através do processo de desenvolvimento do jogo <strong>Hollow Knight</strong>:
         </p>
-
-        <ol>
-          <li>
-            <strong>Pré-produção:</strong> A fase de planejamento. Para Hollow
-            Knight, foi aqui que a <em>Team Cherry</em> (composta por apenas 3
-            pessoas inicialmente) definiu que fariam um jogo
-            <em>Metroidvania</em> desenhado à mão. Eles criaram esboços do
-            personagem principal e definiram o tom sombrio de
-            <em>Hallownest</em>.
+<ol>
+<li>
+<strong>Pré-produção:</strong> A fase de planejamento. No projeto do Hollow
+            Knight, a equipe <em>Team Cherry</em> definiu o gênero do jogo (<em>Metroidvania</em>), o estilo visual e os esboços do personagem, além do tom sombrio de <em>Hallownest</em>.
           </li>
-          <li>
-            <strong>Protótipo:</strong> A versão "feia" do jogo. O foco é testar
-            se a mecânica principal é divertida. Se pular e atacar não for
-            gostoso de jogar no protótipo feito de blocos cinzas, não será com
-            gráficos bonitos.
+<li>
+<strong>Protótipo:</strong> Primeira versão funcional do projeto, montada normalmente com malhas primitivas. O foco é testar o fluxo mecânico central para garantir a viabilidade técnica e jogabilidade.
           </li>
-          <li>
-            <strong>Produção (Vertical Slice):</strong> Produção em massa dos
+<li>
+<strong>Produção (Vertical Slice):</strong> Produção em massa dos
             recursos (assets), programação de sistemas completos e construção
             dos níveis (Level Design). O <em>Vertical Slice</em> (Fatia
-            Vertical) é quando a equipe finaliza uma área do jogo com 100% de
-            qualidade (som, gráfico, jogabilidade) para usar como demonstração
-            para o público (no caso deles, no Kickstarter).
+            Vertical) é finalizado ao alcançar uma área de amostra de 100% de
+            qualidade, atuando como prova de conceito ou demonstração técnica.
           </li>
-          <li>
-            <strong>Alpha:</strong> O jogo é jogável do início ao fim, mas está
-            cheio de bugs, com arte faltando e mecânicas desbalanceadas.
+<li>
+<strong>Alpha:</strong> O ciclo completo de jogo (início ao fim) é funcional. No entanto, é o estágio com alta ocorrência de falhas, falta de recursos finais de arte e necessidades de balanceamento geral.
           </li>
-          <li>
-            <strong>Beta:</strong> Todo o conteúdo (fases, inimigos, itens) está
-            presente. O foco exclusivo agora é corrigir erros graves (<em
-              >bug fixing</em
-            >) e polir a experiência.
+<li>
+<strong>Beta:</strong> Todo o conteúdo estrutural (fases, inimigos, itens) está
+            presente. O foco exclusivo volta-se para corrigir as falhas (<em>bug fixing</em>) e garantir a estabilidade.
           </li>
-          <li>
-            <strong>Gold / Lançamento:</strong> A versão final (1.0) que vai
+<li>
+<strong>Gold / Lançamento:</strong> A versão final (1.0) que vai
             para as lojas digitais (Steam, eShop, PSN).
           </li>
-        </ol>
-
-        <blockquote>
-          <p><strong>Exercício Rápido 1</strong></p>
-          <p>
+</ol>
+<blockquote>
+<p><strong>Mão na massa: Fluxo de Desenvolvimento</strong></p>
+<p>
             Um desenvolvedor afirma:
-            <em
-              >"Já desenhei todos os 50 inimigos, compus a trilha sonora
+            <em>"Já desenhei todos os 50 inimigos, compus a trilha sonora
               inteira, mas ainda não comecei a programar como o jogador atira ou
-              pula, não sei se vai ficar bom."</em
-            >
+              pula, não sei se vai ficar bom."</em>
+</p>
+<p>
+            Qual foi o erro desse desenvolvedor em relação ao fluxo de desenvolvimento?
           </p>
-          <p>
-            Com base no que aprendemos, qual foi o erro crasso desse
-            desenvolvedor em relação ao fluxo de desenvolvimento?
-          </p>
-          <p>
-            <em
-              >(Responda mentalmente ou anote no papel. O gabarito está no final
-              desta aula).</em
-            >
-          </p>
-        </blockquote>
-      </section>
-
-      <section id="parte3">
-        <h2>Parte 3: Introdução ao Unity e o Unity Hub</h2>
-        <p>Agora que sabemos como a indústria opera, vamos para a prática.</p>
-        <p>
+</blockquote>
+</section>
+<section id="parte3">
+<h2>Introdução ao Unity e o Unity Hub</h2>
+<p>
           O <strong>Unity</strong> é uma <em>Game Engine</em> (Motor de Jogo).
-          Antigamente, desenvolvedores precisavam programar como renderizar
-          pixels, como calcular a gravidade e como reproduzir um som do absoluto
-          zero. Uma Engine já traz tudo isso pronto, permitindo que você foque
-          em criar <strong>o seu jogo</strong>.
+          O uso de uma engine otimiza o desenvolvimento, oferecendo sistemas integrados para renderização, física e áudio, o que permite direcionar o foco à lógica e estrutura do projeto.
         </p>
-        <p>
-          O <strong>Unity Hub</strong> é a central de gerenciamento. Como o
-          Unity recebe atualizações constantes, um projeto iniciado na versão
-          2021 pode "quebrar" se aberto na versão 2023. O Hub gerencia quais
-          versões do Unity você tem instaladas e qual projeto usa qual versão.
+<p>
+          O <strong>Unity Hub</strong> é a interface de gerenciamento de versões. Ele é encarregado de lidar com projetos criados em diversas edições e gerenciar os módulos da engine para evitar conflitos de compatibilidade em atualizações.
         </p>
-
-        <div class="img-container">
-          <img
-            src="unityHub.png"
-            alt="Espaço para imagem: Interface do Unity Hub listando projetos"
-          />
-        </div>
-
-        <blockquote>
-          <p><strong>Mão na Massa 1: Criando nosso terreno</strong></p>
-          <ol>
-            <li>Abra o Unity Hub.</li>
-            <li>
+<div class="img-container">
+<img alt="Espaço para imagem: Interface do Unity Hub listando projetos" src="unityHub.png"/>
+</div>
+<blockquote>
+<p><strong>Mão na massa: Criando nosso terreno</strong></p>
+<ol>
+<li>Abra o Unity Hub.</li>
+<li>
               Clique no botão <strong>New Project</strong> (Novo Projeto).
             </li>
-            <li>
+<li>
               Na aba <em>Templates</em>, selecione
               <strong>3D Core</strong> (vamos usar o ambiente 3D para entender
               navegação).
             </li>
-            <li>
+<li>
               No <em>Project Name</em>, digite <code>Aula01_Fundamentos</code>.
             </li>
-            <li>
+<li>
               Clique em <strong>Create Project</strong> e aguarde a interface
               carregar. (Pode levar alguns minutos na primeira vez, seja
               paciente!).
             </li>
-          </ol>
-        </blockquote>
-      </section>
-
-      <section id="parte4">
-        <h2>Parte 4: A Anatomia da Fera (A Interface do Unity)</h2>
-        <p>
-          A interface do Unity pode parecer assustadora no início (lembra o
-          painel de um avião), mas ela é dividida em painéis muito lógicos.
-          Vamos explorá-los:
+</ol>
+</blockquote>
+</section>
+<section id="parte4">
+<h2>A Interface do Unity</h2>
+<p>
+          A interface de desenvolvimento do Unity é estruturada em painéis integrados:
         </p>
-
-        <div class="img-container">
-          <img
-            src="unity_interface.png"
-            alt="Espaço para imagem: Visão geral da Interface do Unity destacando as janelas"
-          />
-        </div>
-
-        <h3>4.1 Hierarchy (A Hierarquia)</h3>
-        <p>
-          Lista <strong>tudo</strong> o que está presente na cena atual do seu
-          jogo no exato momento. Imagine que seu jogo é uma peça de teatro; a
-          <em>Hierarchy</em> é a lista de presença com todos os atores, luzes e
-          cenários que estão no palco agora.
+<div class="img-container">
+<img alt="Espaço para imagem: Visão geral da Interface do Unity destacando as janelas" src="unity_interface.png"/>
+</div>
+<h3>4.1 Hierarchy (A Hierarquia)</h3>
+<p>
+          Lista de forma hierárquica todos os elementos ativos na cena. Exibe desde modelos tridimensionais, fontes de iluminação, câmeras e quaisquer outros componentes posicionados no projeto em tempo real.
         </p>
-        <ul>
-          <li>
+<ul>
+<li>
             Por padrão, você verá uma <code>Main Camera</code> (os olhos do
             jogador) e uma <code>Directional Light</code> (a luz do sol).
           </li>
-        </ul>
-        <div class="img-container">
-          <img
-            src="hierarchy.png"
-            alt="Espaço para imagem: Painel Hierarchy no Unity"
-          />
-        </div>
-
-        <h3>4.2 Scene View (O Palco)</h3>
-        <p>
-          É a sua janela de edição 3D/2D. É aqui que você, como "diretor" do
-          jogo, arrasta objetos, os posiciona, rotaciona e ajusta o cenário.
+</ul>
+<div class="img-container">
+<img alt="Espaço para imagem: Painel Hierarchy no Unity" src="hierarchy.png"/>
+</div>
+<h3>4.2 Scene View (O Palco)</h3>
+<p>
+          Janela principal de edição espacial 3D/2D. É neste ambiente que se inserem, posicionam, rotacionam e estruturam todos os elementos do cenário.
         </p>
-        <ul>
-          <li>
-            <strong>Para navegar na Scene View:</strong>
-            <ul>
-              <li>
+<ul>
+<li>
+<strong>Para navegar na Scene View:</strong>
+<ul>
+<li>
                 Segure o <strong>Botão Direito do Mouse (RMB)</strong> e mova o
                 mouse para olhar ao redor (como em um jogo de tiro).
               </li>
-              <li>
+<li>
                 Enquanto segura o RMB, use as teclas
                 <strong>W, A, S, D</strong> para voar pelo cenário.
               </li>
-            </ul>
-          </li>
-        </ul>
-        <div class="img-container">
-          <img
-            src="scene.png"
-            alt="Espaço para imagem: Painel Scene View no Unity"
-          />
-        </div>
-
-        <h3>4.3 Game View (A Visão do Espectador)</h3>
-        <p>
-          Mostra exatamente o que a <code>Main Camera</code> está vendo. É a
-          tela final que o jogador terá quando rodar seu jogo. O botão
-          <strong>Play</strong> no topo da tela inicia o modo de jogo. O que
-          acontece na Scene View, fica na Scene View, mas o que acontece no Game
-          View é o jogo rodando de fato.
+</ul>
+</li>
+</ul>
+<div class="img-container">
+<img alt="Espaço para imagem: Painel Scene View no Unity" src="scene.png"/>
+</div>
+<h3>4.3 Game View (A Visão do Espectador)</h3>
+<p>
+          Apresenta exatamente o que a <code>Main Camera</code> captura. Representa a perspectiva final em tempo de execução. O botão
+          <strong>Play</strong> inicia o modo de jogo e executa o processamento do cenário visualizado.
         </p>
-        <div class="img-container">
-          <img
-            src="gameview.png"
-            alt="Espaço para imagem: Painel Game View no Unity rodando o jogo"
-          />
-        </div>
-
-        <h3>4.4 Inspector (O Detalhista)</h3>
-        <p>
+<div class="img-container">
+<img alt="Espaço para imagem: Painel Game View no Unity rodando o jogo" src="gameview.png"/>
+</div>
+<h3>4.4 Inspector (O Detalhista)</h3>
+<p>
           Ao clicar em <strong>qualquer objeto</strong> na <em>Hierarchy</em>, o
           painel do lado direito chamado <em>Inspector</em> ganha vida. Ele
           exibe todas as propriedades e componentes que compõem aquele objeto.
         </p>
-        <ul>
-          <li>
-            Um objeto é apenas uma "sacola vazia" chamada
-            <strong>GameObject</strong>. O que dá vida a ele são os
-            <strong>Components</strong> (Componentes) que você vê no Inspector.
+<ul>
+<li>
+            Um <strong>GameObject</strong> funciona como um contêiner básico de estrutura. Suas propriedades e funções são definidas através dos <strong>Components</strong> (Componentes) associados e visualizados no Inspector.
           </li>
-        </ul>
-        <div class="img-container">
-          <img
-            src="inspector.png"
-            alt="Espaço para imagem: Painel Inspector mostrando componentes"
-          />
-        </div>
-
-        <h3>4.5 Project View (O Acervo)</h3>
-        <p>
+</ul>
+<div class="img-container">
+<img alt="Espaço para imagem: Painel Inspector mostrando componentes" src="inspector.png"/>
+</div>
+<h3>4.5 Project View (O Acervo)</h3>
+<p>
           Fica geralmente na parte inferior. Representa os arquivos reais no seu
           computador. É o seu banco de <em>Assets</em> (Modelos 3D, músicas,
           scripts de código, imagens). Nem tudo que está no Project View está no
           seu jogo (Hierarchy), mas tudo que você quer no seu jogo precisa antes
           estar no Project View.
         </p>
-        <div class="img-container">
-          <img
-            src="project.png"
-            alt="Espaço para imagem: Painel Project View com assets e pastas"
-          />
-        </div>
-
-        <blockquote>
-          <p><strong>Exercício Rápido 2 (Navegação Espacial)</strong></p>
-          <ol>
-            <li>
+<div class="img-container">
+<img alt="Espaço para imagem: Painel Project View com assets e pastas" src="project.png"/>
+</div>
+<blockquote>
+<p><strong>Mão na massa: Navegação Espacial</strong></p>
+<ol>
+<li>
               Na janela <em>Hierarchy</em>, clique com o botão direito, vá em
-              <strong>3D Object -> Cube</strong>. (Isso criará um cubo na cena).
+              <strong>3D Object -&gt; Cube</strong>. (Isso criará um cubo na cena).
             </li>
-            <li>
+<li>
               Clique no Cubo criado. Repare no painel <em>Inspector</em>. Ele
               possui um componente chamado <strong>Transform</strong> com
               valores de Position, Rotation e Scale.
             </li>
-            <li>
+<li>
               Altere o valor de <strong>Scale X</strong> para <code>3</code>. O
               que acontece com o cubo?
             </li>
-            <li>
+<li>
               Na <em>Scene View</em>, selecione a ferramenta
               <em>Move Tool</em> apertando a tecla <strong>W</strong> (ou no
               canto superior esquerdo). Arraste as setas coloridas (X, Y, Z)
               para mover o objeto e observe os valores de <em>Position</em> no
               <em>Inspector</em> mudarem em tempo real.
             </li>
-          </ol>
-        </blockquote>
-      </section>
-
-      <section id="parte5">
-        <h2>Parte 5: Transform e a essência do GameObject</h2>
-        <p>
+</ol>
+</blockquote>
+</section>
+<section id="parte5">
+<h2>Transform e GameObjects</h2>
+<p>
           Como mencionado, no Unity, <strong>tudo é um GameObject</strong>. A
           Câmera, a Luz, o Cubo, o Jogador, os Inimigos... Todos são
           GameObjects.
         </p>
-        <p>
+<p>
           Mas, qual a diferença entre um Inimigo e uma Câmera se ambos são
           GameObjects? A diferença são os <strong>Components</strong>.
         </p>
-
-        <p>
+<p>
           O único componente que <em>TODO</em> GameObject possui
           obrigatoriamente é o <strong>Transform</strong>.
         </p>
-        <p>O Transform guarda três dados vitais num espaço tridimensional:</p>
-        <ul>
-          <li><strong>Position (X, Y, Z):</strong> Onde ele está no mundo.</li>
-          <li>
-            <strong>Rotation (X, Y, Z):</strong> Para onde ele está olhando.
+<p>O Transform guarda três dados vitais num espaço tridimensional:</p>
+<ul>
+<li><strong>Position (X, Y, Z):</strong> Onde ele está no mundo.</li>
+<li>
+<strong>Rotation (X, Y, Z):</strong> Para onde ele está olhando.
           </li>
-          <li><strong>Scale (X, Y, Z):</strong> Qual o tamanho dele.</li>
-        </ul>
-
-        <div class="img-container">
-          <img
-            src="transform.png"
-            alt="Espaço para imagem: Componente Transform no Inspector"
-          />
-        </div>
-
-        <h3>Adicionando Comportamentos</h3>
-        <p>
-          Se quisermos que nosso cubo seja afetado pela gravidade (como uma
-          caixa caindo de um caminhão), precisamos adicionar um componente que
-          avise ao Unity: "Ei, processe a física para este objeto". O nome desse
-          componente é <strong>Rigidbody</strong>.
+<li><strong>Scale (X, Y, Z):</strong> Qual o tamanho dele.</li>
+</ul>
+<div class="img-container">
+<img alt="Espaço para imagem: Componente Transform no Inspector" src="transform.png"/>
+</div>
+<h3>Adicionando Comportamentos</h3>
+<p>
+          Para que um objeto possua física gravitacional e processe colisões com o cenário, é necessário adicionar o componente <strong>Rigidbody</strong> ao respectivo GameObject.
         </p>
-
-        <div class="img-container">
-          <img
-            src="rigidbody.png"
-            alt="Espaço para imagem: Adicionando componente Rigidbody no Unity"
-          />
-        </div>
-
-        <blockquote>
-          <p><strong>Mão na Massa 2: E fez-se a Gravidade!</strong></p>
-          <ol>
-            <li>Selecione seu Cubo na <em>Hierarchy</em>.</li>
-            <li>
+<div class="img-container">
+<img alt="Espaço para imagem: Adicionando componente Rigidbody no Unity" src="rigidbody.png"/>
+</div>
+<blockquote>
+<p><strong>Mão na massa: E fez-se a Gravidade!</strong></p>
+<ol>
+<li>Selecione seu Cubo na <em>Hierarchy</em>.</li>
+<li>
               No <em>Inspector</em>, desça até o final e clique no botão
               <strong>Add Component</strong>.
             </li>
-            <li>
+<li>
               Digite "Rigidbody" na barra de busca e clique na opção
               <strong>Rigidbody</strong> (não o 2D, o normal).
             </li>
-            <li>
+<li>
               Use a ferramenta de movimento (tecla W) na <em>Scene View</em> e
               levante o cubo no eixo Y (Seta Verde) para que ele fique alto no
               ar.
             </li>
-            <li>
+<li>
               Aperte o botão <strong>Play</strong> no topo superior central do
               Unity.
             </li>
-            <li><em>Observe o Game View.</em> O que aconteceu?</li>
-          </ol>
-        </blockquote>
-      </section>
-
-      <section id="desafio">
-        <h2>Desafio Final</h2>
-        <p><em>(Duração Estimada: 30-40 min)</em></p>
-        <p>
-          Este é o momento de colocar à prova o que exploramos hoje e preparar o
-          terreno para a próxima aula.
+<li><em>Observe o Game View.</em> O que aconteceu?</li>
+</ol>
+</blockquote>
+</section>
+<section id="desafio">
+<h2>Mão na massa: Ambiente de Plataforma</h2>
+<p>
+<strong>Objetivo:</strong> Construir um ambiente inicial de
+          plataforma usando elementos primitivos em 3D, aplicando a física integrada e executando os passos na interface.
         </p>
-
-        <p>
-          <strong>O Objetivo:</strong> Construir um ambiente inicial de
-          plataforma usando elementos primitivos, aplicando física e realizando
-          uma breve investigação de interface.
-        </p>
-
-        <p><strong>Passo a Passo do Desafio:</strong></p>
-        <ol>
-          <li>
+<p><strong>Passo a passo:</strong></p>
+<ol>
+<li>
             Crie um novo <strong>Plano (Plane)</strong> em
-            <code>3D Object -> Plane</code> para servir de chão. Certifique-se
+            <code>3D Object -&gt; Plane</code> para servir de chão. Certifique-se
             de que a posição (Position) dele no <em>Transform</em> seja X: 0, Y:
             0, Z: 0.
           </li>
-          <li>
+<li>
             Crie 3 <strong>Cubos</strong>. Posicione-os e escalone-os (tecla
             <strong>R</strong> para ativar a ferramenta Scale ou altere via
             Inspector) para formar uma escadaria de 3 degraus ascendentes.
           </li>
-          <li>
+<li>
             Crie uma <strong>Esfera (Sphere)</strong> no topo dessa escada.
           </li>
-          <li>
+<li>
             Adicione o componente <strong>Rigidbody</strong> APENAS na Esfera.
           </li>
-          <li>
+<li>
             Dê Play. A esfera deve rolar escada abaixo. Ajuste a posição/escala
             dos degraus se necessário até que funcione perfeitamente.
           </li>
-          <li>
-            <strong>Etapa de Investigação (Gancho para Aula 2):</strong> Tudo
+<li>
+<strong>Explorando Materiais:</strong> Tudo
             está branco e sem graça. O Unity usa <em>Materials</em> (Materiais)
             para dar cores aos objetos.
             <ul>
-              <li>
-                Sua missão de pesquisa: Descubra como criar um novo Material no
+<li>
+                Descubra como criar um novo Material no
                 painel <em>Project</em>, como alterar a cor dele para Vermelho,
-                e como aplicá-lo à sua Esfera! Use sua intuição dentro da
-                interface.
+                e como aplicá-lo à sua Esfera.
               </li>
-            </ul>
-          </li>
-        </ol>
-
-        <p>
-          <em
-            >Tente concluir o desafio sem olhar o gabarito abaixo. Errar faz
-            parte do fluxo de desenvolvimento!</em
-          >
-        </p>
-      </section>
-
-      <section id="gabaritos">
-        <h2>Gabaritos e Resoluções</h2>
-        <p>
-          <strong
-            >ATENÇÃO: Não leia adiante a menos que você tenha concluído os
-            exercícios e o Desafio Final!</strong
-          >
-          O aprendizado em programação e desenvolvimento depende do seu cérebro
-          suar um pouco tentando resolver problemas.
-        </p>
-        <hr />
-
-        <h3>Gabarito - Exercício Rápido 1 (Fluxo de Desenvolvimento):</h3>
-        <p>
+</ul>
+</li>
+</ol>
+</section>
+<section id="gabaritos">
+<h2>Resoluções</h2>
+<hr/>
+<h3>Resolução - Fluxo de Desenvolvimento:</h3>
+<p>
           O desenvolvedor pulou a fase de <strong>Protótipo</strong>. Ele gastou
           tempo e recursos na produção de arte final (Produção) antes de testar
           se a mecânica central do jogo (pular e atirar) era funcional e
@@ -765,57 +623,47 @@
           é: "Encontre a diversão (Find the fun) primeiro com blocos cinzas,
           depois coloque a arte final".
         </p>
-
-        <h3>Gabarito - Exercício Rápido 2 (Navegação Espacial):</h3>
-        <p>
+<h3>Resolução - Navegação Espacial:</h3>
+<p>
           Ao alterar o valor de Scale X para 3, o Cubo esticou-se em seu eixo X
           (largura/horizontal, dependendo da perspectiva), tornando-se um
           paralelepípedo retangular. A movimentação pelas setas confirma que a
           representação visual (Scene View) e os dados numéricos (Inspector)
           estão sempre interligados.
         </p>
-
-        <h3>Gabarito - Mão na Massa 2 (E fez-se a Gravidade!):</h3>
-        <p>
+<h3>Resolução - E fez-se a Gravidade!:</h3>
+<p>
           Ao apertar o Play, o cubo cai infinitamente para baixo. Ao
           adicionarmos o componente <em>Rigidbody</em>, o Unity passou a
           calcular a física realista para aquele objeto, e como não havia nenhum
           "chão" abaixo dele para gerar uma colisão que o parasse, ele foi
           afetado pela gravidade (Y = -9.81) e caiu continuamente.
         </p>
-
-        <h3>Gabarito - Desafio Final (Etapa Investigativa dos Materiais):</h3>
-        <p>Para criar e aplicar a cor na esfera:</p>
-        <ol>
-          <li>
+<h3>Resolução - Desafio Final:</h3>
+<p>Para criar e aplicar a cor na esfera:</p>
+<ol>
+<li>
             No painel <strong>Project</strong> (na parte inferior), clique com o
-            botão direito em uma área vazia -> <code>Create</code> ->
+            botão direito em uma área vazia -&gt; <code>Create</code> -&gt;
             <code>Material</code>.
           </li>
-          <li>Dê um nome ao material (ex: "CorVermelha").</li>
-          <li>
+<li>Dê um nome ao material (ex: "CorVermelha").</li>
+<li>
             Com o material selecionado, olhe para o <strong>Inspector</strong>.
             Procure pela propriedade chamada <strong>Albedo</strong> (que tem
             uma caixinha branca ao lado). Clique nela e escolha a cor vermelha
             na paleta.
           </li>
-          <li>
+<li>
             Clique, segure e arraste o material recém-criado do painel
             <em>Project</em> e solte-o em cima da sua Esfera, seja diretamente
             na <em>Scene View</em> ou na lista da <em>Hierarchy</em>. A esfera
             agora ficará vermelha!
           </li>
-        </ol>
-        <p>
-          <em
-            >(Veremos os sistemas avançados de texturas e a Asset Store com
-            muito mais detalhes na Aula 2!)</em
-          >
-        </p>
-      </section>
-    </main>
-
-    <script>
+</ol>
+</section>
+</main>
+<script>
       // Reveal sections on scroll
       const sections = document.querySelectorAll("section");
 
@@ -844,5 +692,5 @@
         observer.observe(section);
       });
     </script>
-  </body>
+</body>
 </html>

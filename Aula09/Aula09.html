@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aula 09: Inserção de Elementos In-Game - Áudio (Sons e Música)</title>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Aula 09: Inserção de Elementos In-Game - Áudio (Sons e Música)</title>
+<style>
         :root {
             --bg-color: #0d0e15;
             --text-color: #e0e0e0;
@@ -216,174 +217,148 @@
     </style>
 </head>
 <body>
-
-    <nav>
-        <a href="../index.html" class="btn-voltar">Voltar</a>
-        <div class="nav-links">
-            <a href="#intro">Introdução</a>
-            <a href="#fundamentos">1. Fundamentos</a>
-            <a href="#fisica-som">2. Áudio 2D vs 3D</a>
-            <a href="#scripting">3. Scripting (C#)</a>
-            <a href="#audio-mixer">4. Audio Mixer</a>
-            <a href="#audio-manager">5. Audio Manager</a>
-            <a href="#desafio">Desafio Final</a>
-        </div>
-    </nav>
-
-    <main>
-        <!-- Section 1: Intro -->
-        <section id="intro">
-            <h1>Aula 09: Inserção de Elementos In-Game - Áudio (Sons e Música)</h1>
-            <p>Bem-vindo à Aula 09. Até o momento, focamos intensamente na lógica, movimentação, interações físicas e aspectos visuais do seu projeto. No entanto, um jogo sem áudio é uma experiência fundamentalmente incompleta. O design de som (Sound Design) é responsável por mais da metade da percepção de imersão de um jogador. Um pulo sem som não tem peso; um golpe sem impacto sonoro não traz satisfação; uma cena sem música carece de tom emocional.</p>
-            <p>Nesta aula, mergulharemos profundamente no sistema de áudio da Unity. Vamos entender como a engine processa sons, como otimizar a memória, como criar áudios espaciais (3D) que respondem à posição do jogador e, principalmente, como disparar efeitos sonoros (SFX) e música de fundo (BGM) via programação, respondendo a eventos cruciais de um Estudo de Caso de gameplay.</p>
-            <p>Reserve as próximas horas para ler, testar, falhar e corrigir. O aprendizado técnico profundo exige experimentação.</p>
-        </section>
-
-        <!-- Section 2: Fundamentos -->
-        <section id="fundamentos">
-            <h2>1. Fundamentos do Sistema de Áudio na Unity</h2>
-            <p>A arquitetura de áudio da Unity é construída sobre a biblioteca FMOD, um dos motores de som mais robustos da indústria. Para que qualquer som seja ouvido pelo jogador, três componentes principais devem trabalhar juntos em perfeita harmonia: <strong>Audio Clip</strong>, <strong>Audio Source</strong> e <strong>Audio Listener</strong>.</p>
-            
-            <h3>1.1 Audio Clip</h3>
-            <p>O <code>Audio Clip</code> é o arquivo de som bruto. É o dado puro. A Unity suporta diversos formatos, como <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code> e <code>.aiff</code>. Como conteudista técnico, recomendo uma regra fundamental de otimização:</p>
-            <ul>
-                <li><strong>.WAV / .AIFF</strong>: Utilize para efeitos sonoros curtos (SFX), como pulos, tiros e passos. São arquivos sem compressão pesada, o que significa que o processador não gastará ciclos decodificando-os repetidamente no exato momento da ação, evitando atrasos (latência) durante o gameplay.</li>
-                <li><strong>.MP3 / .OGG</strong>: Utilize para músicas de fundo (BGM) e sons longos de ambientação. Eles possuem forte compressão, poupando megabytes valiosos do tamanho final do jogo, e, como são arquivos longos, o leve tempo de decodificação não afeta a percepção do jogador.</li>
-            </ul>
-
-            <h4>Configurações de Importação (Import Settings)</h4>
-            <p>Ao selecionar um arquivo de áudio no painel <code>Project</code>, o <code>Inspector</code> revela as configurações de importação. Ignorar isso é o erro mais comum de desenvolvedores iniciantes, causando gargalos de memória.</p>
-            
-            <div class="image-container">
-                <img src="placeholder.png" alt="Espaço para imagem">
-                <div class="image-caption">Visualização do Inspector nas configurações de Importação do Audio Clip</div>
-            </div>
-
-            <ul>
-                <li><strong>Force To Mono</strong>: Mistura canais estéreo em um único canal mono. Excelente para otimizar SFX, especialmente se forem sons 3D (áudio espacial na Unity funciona infinitamente melhor com sons mono).</li>
-                <li><strong>Load Type</strong>:
+<nav>
+<a class="btn-voltar" href="../index.html">Voltar</a>
+<div class="nav-links">
+<a href="#intro">Introdução</a>
+<a href="#fundamentos">1. Fundamentos</a>
+<a href="#fisica-som">2. Áudio 2D vs 3D</a>
+<a href="#scripting">3. Scripting (C#)</a>
+<a href="#audio-mixer">4. Audio Mixer</a>
+<a href="#audio-manager">5. Audio Manager</a>
+<a href="#desafio">Mão na massa</a>
+</div>
+</nav>
+<main>
+<!-- Section 1: Intro -->
+<section id="intro">
+<h1>Aula 09: Inserção de Elementos In-Game - Áudio (Sons e Música)</h1>
+<p>Um jogo sem áudio é uma experiência incompleta. O design de som (Sound Design) é responsável por grande parte da imersão. Um pulo sem som não tem peso; um golpe sem impacto sonoro não traz satisfação; uma cena sem música carece de tom emocional.</p>
+<p>O sistema de áudio da Unity processa sons, otimiza memória, cria áudios espaciais (3D) que respondem à posição do jogador e dispara efeitos sonoros (SFX) e música de fundo (BGM) via programação para responder a eventos de gameplay.</p>
+</section>
+<!-- Section 2: Fundamentos -->
+<section id="fundamentos">
+<h2>1. Fundamentos do Sistema de Áudio na Unity</h2>
+<p>A arquitetura de áudio da Unity é construída sobre a biblioteca FMOD, um dos motores de som mais robustos da indústria. Para que qualquer som seja ouvido pelo jogador, três componentes principais devem trabalhar juntos em perfeita harmonia: <strong>Audio Clip</strong>, <strong>Audio Source</strong> e <strong>Audio Listener</strong>.</p>
+<h3>1.1 Audio Clip</h3>
+<p>O <code>Audio Clip</code> é o arquivo de som bruto. É o dado puro. A Unity suporta diversos formatos, como <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code> e <code>.aiff</code>. Aplique a seguinte regra fundamental de otimização:</p>
+<ul>
+<li><strong>.WAV / .AIFF</strong>: Utilize para efeitos sonoros curtos (SFX), como pulos, tiros e passos. São arquivos sem compressão pesada, o que significa que o processador não gastará ciclos decodificando-os repetidamente no exato momento da ação, evitando atrasos (latência) durante o gameplay.</li>
+<li><strong>.MP3 / .OGG</strong>: Utilize para músicas de fundo (BGM) e sons longos de ambientação. Eles possuem forte compressão, poupando megabytes valiosos do tamanho final do jogo, e, como são arquivos longos, o leve tempo de decodificação não afeta a percepção do jogador.</li>
+</ul>
+<h4>Configurações de Importação (Import Settings)</h4>
+<p>Ao selecionar um arquivo de áudio no painel <code>Project</code>, o <code>Inspector</code> revela as configurações de importação. Ignorar isso é o erro mais comum de desenvolvedores iniciantes, causando gargalos de memória.</p>
+<div class="image-container">
+<img alt="Espaço para imagem" src="espaco_para_imagem.png"/>
+<div class="image-caption">Visualização do Inspector nas configurações de Importação do Audio Clip</div>
+</div>
+<ul>
+<li><strong>Force To Mono</strong>: Mistura canais estéreo em um único canal mono. Excelente para otimizar SFX, especialmente se forem sons 3D (áudio espacial na Unity funciona infinitamente melhor com sons mono).</li>
+<li><strong>Load Type</strong>:
                     <ul>
-                        <li><em>Decompress On Load</em>: O arquivo é descompactado na memória RAM assim que a cena carrega. Consome mais RAM, mas a CPU quase não trabalha ao tocá-lo. Ideal para SFX curtos e muito frequentes (ex: som de tiro, passos).</li>
-                        <li><em>Compressed In Memory</em>: Mantém o som comprimido na RAM e o descompacta em tempo real durante a reprodução. Economiza RAM em troca de um ligeiro custo de CPU. Ideal para SFX médios ou que tocam ocasionalmente.</li>
-                        <li><em>Streaming</em>: O arquivo não é carregado na RAM; ele é lido diretamente do armazenamento (disco/SSD) à medida que toca. Consome o mínimo absoluto de RAM, mas usa CPU e banda de leitura de disco. Exclusivo para músicas de fundo.</li>
-                    </ul>
-                </li>
-            </ul>
-
-            <h3>1.2 Audio Source</h3>
-            <p>O <code>Audio Source</code> é o "alto-falante". É o componente que você anexa a um GameObject na cena para reproduzir um <code>Audio Clip</code>. Ele determina como o som será tocado (volume, tom, se irá repetir infinitamente, etc.).</p>
-
-            <h3>1.3 Audio Listener</h3>
-            <p>O <code>Audio Listener</code> é o "ouvido" ou "microfone". Ele capta todos os sons emitidos pelos <code>Audio Sources</code> na cena e os envia aos alto-falantes reais do jogador.</p>
-            <p>Regra de Ouro: <strong>Só pode haver um único Audio Listener ativo na cena.</strong> Por padrão, a Unity anexa automaticamente este componente à <code>Main Camera</code>.</p>
-
-            <div class="callout">
-                <h3>PRÁTICA 1: Conhecendo as Peças no Tabuleiro</h3>
-                <p>Vamos preparar o ambiente.</p>
-                <ol>
-                    <li>Abra seu projeto Unity atual.</li>
-                    <li>Localize a <code>Main Camera</code> na hierarquia (<code>Hierarchy</code>) e olhe o painel <code>Inspector</code>. Verifique a presença do componente <code>Audio Listener</code>.</li>
-                    <li>Crie uma pasta chamada <code>Audio</code> na aba <code>Project</code> e, dentro dela, duas subpastas: <code>BGM</code> e <code>SFX</code>.</li>
-                    <li>Importe uma música qualquer para a pasta <code>BGM</code> e um som curto qualquer para <code>SFX</code> (você pode baixar arquivos gratuitos em sites como freesound).</li>
-                    <li>Selecione a música no <code>Project</code>. No <code>Inspector</code>, altere o <code>Load Type</code> para <code>Streaming</code> e clique em <code>Apply</code>.</li>
-                    <li>Selecione o som curto. Garanta que o <code>Load Type</code> seja <code>Decompress On Load</code>. Marque <code>Force To Mono</code> se o som for originalmente estéreo e clique em <code>Apply</code>.</li>
-                </ol>
-                <p><strong>Provocação:</strong> Por que o <code>Audio Listener</code> fica na câmera e não no personagem do jogador? Pense sobre jogos de terceira pessoa versus jogos de primeira pessoa. (Anote sua hipótese antes de seguir).</p>
-            </div>
-        </section>
-
-        <!-- Section 3: Áudio 2D vs 3D -->
-        <section id="fisica-som">
-            <h2>2. A Física do Som Virtual: Áudio 2D vs 3D</h2>
-            <p>O componente <code>Audio Source</code> possui um controle deslizante crucial chamado <strong>Spatial Blend</strong>. Ele vai de 0.0 (totalmente 2D) a 1.0 (totalmente 3D).</p>
-            
-            <div class="image-container">
-                <img src="placeholder.png" alt="Espaço para imagem">
-                <div class="image-caption">Controle deslizante de Spatial Blend no componente Audio Source</div>
-            </div>
-
-            <h3>Áudio 2D</h3>
-            <p>Um som 2D ignora completamente a distância e a posição entre o emissor (<code>Audio Source</code>) e o ouvinte (<code>Audio Listener</code>). Se o volume estiver no máximo, ele tocará no máximo independentemente de onde o jogador esteja na fase. É mandatório para:</p>
-            <ul>
-                <li>Músicas de Fundo (BGM).</li>
-                <li>Sons de Interface de Usuário (UI), como cliques de botão ou sons de menu.</li>
-                <li>Avisos globais do sistema.</li>
-            </ul>
-
-            <h3>Áudio 3D</h3>
-            <p>O som 3D simula a física do mundo real. O volume diminui à medida que o ouvinte se afasta do emissor, e ocorre a separação de canais (panning) - se a fonte de som estiver à direita do jogador, o som sairá mais forte no fone direito.</p>
-            
-            <p>Para dominar o áudio 3D, precisamos entender a aba <code>3D Sound Settings</code> dentro do componente <code>Audio Source</code>:</p>
-            <ul>
-                <li><strong>Volume Rolloff</strong>: Define a curva de decaimento do volume em relação à distância.
+<li><em>Decompress On Load</em>: O arquivo é descompactado na memória RAM assim que a cena carrega. Consome mais RAM, mas a CPU quase não trabalha ao tocá-lo. Ideal para SFX curtos e muito frequentes (ex: som de tiro, passos).</li>
+<li><em>Compressed In Memory</em>: Mantém o som comprimido na RAM e o descompacta em tempo real durante a reprodução. Economiza RAM em troca de um ligeiro custo de CPU. Ideal para SFX médios ou que tocam ocasionalmente.</li>
+<li><em>Streaming</em>: O arquivo não é carregado na RAM; ele é lido diretamente do armazenamento (disco/SSD) à medida que toca. Consome o mínimo absoluto de RAM, mas usa CPU e banda de leitura de disco. Exclusivo para músicas de fundo.</li>
+</ul>
+</li>
+</ul>
+<h3>1.2 Audio Source</h3>
+<p>O <code>Audio Source</code> é o "alto-falante". É o componente que você anexa a um GameObject na cena para reproduzir um <code>Audio Clip</code>. Ele determina como o som será tocado (volume, tom, se irá repetir infinitamente, etc.).</p>
+<h3>1.3 Audio Listener</h3>
+<p>O <code>Audio Listener</code> é o "ouvido" ou "microfone". Ele capta todos os sons emitidos pelos <code>Audio Sources</code> na cena e os envia aos alto-falantes reais do jogador.</p>
+<p>Regra de Ouro: <strong>Só pode haver um único Audio Listener ativo na cena.</strong> Por padrão, a Unity anexa automaticamente este componente à <code>Main Camera</code>.</p>
+<div class="callout">
+<h3>Mão na massa: Conhecendo as Peças no Tabuleiro</h3>
+<p>Preparação do ambiente:</p>
+<ol>
+<li>Abra seu projeto Unity atual.</li>
+<li>Localize a <code>Main Camera</code> na hierarquia (<code>Hierarchy</code>) e olhe o painel <code>Inspector</code>. Verifique a presença do componente <code>Audio Listener</code>.</li>
+<li>Crie uma pasta chamada <code>Audio</code> na aba <code>Project</code> e, dentro dela, duas subpastas: <code>BGM</code> e <code>SFX</code>.</li>
+<li>Importe uma música qualquer para a pasta <code>BGM</code> e um som curto qualquer para <code>SFX</code> (você pode baixar arquivos gratuitos em sites como freesound).</li>
+<li>Selecione a música no <code>Project</code>. No <code>Inspector</code>, altere o <code>Load Type</code> para <code>Streaming</code> e clique em <code>Apply</code>.</li>
+<li>Selecione o som curto. Garanta que o <code>Load Type</code> seja <code>Decompress On Load</code>. Marque <code>Force To Mono</code> se o som for originalmente estéreo e clique em <code>Apply</code>.</li>
+</ol>
+<p>Por que o <code>Audio Listener</code> fica na câmera e não no personagem do jogador? Considere as diferenças entre jogos de terceira pessoa e jogos de primeira pessoa.</p>
+</div>
+</section>
+<!-- Section 3: Áudio 2D vs 3D -->
+<section id="fisica-som">
+<h2>2. A Física do Som Virtual: Áudio 2D vs 3D</h2>
+<p>O componente <code>Audio Source</code> possui um controle deslizante crucial chamado <strong>Spatial Blend</strong>. Ele vai de 0.0 (totalmente 2D) a 1.0 (totalmente 3D).</p>
+<div class="image-container">
+<img alt="Espaço para imagem" src="espaco_para_imagem.png"/>
+<div class="image-caption">Controle deslizante de Spatial Blend no componente Audio Source</div>
+</div>
+<h3>Áudio 2D</h3>
+<p>Um som 2D ignora completamente a distância e a posição entre o emissor (<code>Audio Source</code>) e o ouvinte (<code>Audio Listener</code>). Se o volume estiver no máximo, ele tocará no máximo independentemente de onde o jogador esteja na fase. É mandatório para:</p>
+<ul>
+<li>Músicas de Fundo (BGM).</li>
+<li>Sons de Interface de Usuário (UI), como cliques de botão ou sons de menu.</li>
+<li>Avisos globais do sistema.</li>
+</ul>
+<h3>Áudio 3D</h3>
+<p>O som 3D simula a física do mundo real. O volume diminui à medida que o ouvinte se afasta do emissor, e ocorre a separação de canais (panning) - se a fonte de som estiver à direita do jogador, o som sairá mais forte no fone direito.</p>
+<p>Para dominar o áudio 3D, precisamos entender a aba <code>3D Sound Settings</code> dentro do componente <code>Audio Source</code>:</p>
+<ul>
+<li><strong>Volume Rolloff</strong>: Define a curva de decaimento do volume em relação à distância.
                     <ul>
-                        <li><em>Logarithmic Rolloff</em>: O som cai bruscamente logo que você se afasta da fonte, e depois decai lentamente. É o modelo matemático mais próximo da física real e o padrão da Unity.</li>
-                        <li><em>Linear Rolloff</em>: O som diminui gradualmente de forma constante do início ao fim do raio. Mais fácil de prever e controlar para level design.</li>
-                        <li><em>Custom Rolloff</em>: Você desenha a própria curva gráfica.</li>
-                    </ul>
-                </li>
-                <li><strong>Min Distance</strong>: Até esta distância, o som tocará no volume máximo. Só começará a decair após ultrapassá-la.</li>
-                <li><strong>Max Distance</strong>: A distância após a qual o som para completamente de ser atenuado (se o final da curva for volume zero, ele não será mais ouvido).</li>
-            </ul>
-
-            <div class="callout">
-                <h3>PRÁTICA 2: Configurando um Emissor Ambiental 3D</h3>
-                <ol>
-                    <li>Na sua cena, crie um cubo estático (<code>GameObject &gt; 3D Object &gt; Cube</code>). Chame-o de <code>FonteDeEnergia_Gerador</code>.</li>
-                    <li>Adicione um componente <code>Audio Source</code> a ele.</li>
-                    <li>Atribua o seu arquivo de áudio SFX ao campo <code>AudioClip</code> do componente.</li>
-                    <li>Marque a caixa <code>Loop</code> e <code>Play On Awake</code> (para tocar continuamente assim que o jogo iniciar).</li>
-                    <li>Deslize o <strong>Spatial Blend</strong> completamente para 1 (3D).</li>
-                    <li>Nas opções <strong>3D Sound Settings</strong>, mude o <strong>Volume Rolloff</strong> para <code>Linear Rolloff</code>.</li>
-                    <li>Configure <code>Min Distance</code> para 2 e <code>Max Distance</code> para 10.</li>
-                    <li>Rode o jogo (Play Mode). Aproxime o personagem da câmera do cubo e afaste-se. Note a alteração do volume baseada na distância. Observe também o pan no fone de ouvido.</li>
-                </ol>
-            </div>
-        </section>
-
-        <!-- Section 4: Scripting -->
-        <section id="scripting">
-            <h2>3. Disparando Áudio via Scripting (C#)</h2>
-            <p>O verdadeiro poder do áudio em games não é colocar sons para tocar sozinhos no início da cena, mas sim reagir dinamicamente às ações do jogador e aos eventos do sistema. Para isso, precisamos acessar a classe <code>AudioSource</code> em nossos scripts.</p>
-
-            <h3>3.1 Os Três Grandes Métodos de Reprodução</h3>
-            <p>Ao escrever um script para tocar sons, você possui três abordagens fundamentais. Escolher a incorreta gera bugs clássicos como sons sendo cortados no meio, sobreposição indesejada ou objetos destruídos levando o som embora junto com eles.</p>
-
-            <h4>Abordagem A: <code>AudioSource.Play()</code></h4>
-            <p>Este é o método básico. Ele toca o clipe que está atualmente atribuído ao campo <code>clip</code> do componente. Se o componente já estiver tocando um som, chamar <code>Play()</code> novamente fará com que o som pare abruptamente e reinicie do zero.</p>
-            <ul>
-                <li><strong>Uso ideal:</strong> Sons contínuos, motores de carro, música de fundo, ou sons que efetivamente devem interromper a si mesmos.</li>
-            </ul>
-
-            <h4>Abordagem B: <code>AudioSource.PlayOneShot(AudioClip clip)</code></h4>
-            <p>Nesta abordagem, o AudioSource atua como um reprodutor de camadas. Se você chamar este método 5 vezes seguidas, ele tocará 5 instâncias simultâneas do som, sobrepostas, sem interromper as anteriores. Ele exige que você passe o clipe como argumento, ignorando o campo <code>clip</code> primário do Inspector.</p>
-            <ul>
-                <li><strong>Uso ideal:</strong> Metralhadoras, passos, pulos, moedas sendo coletadas rapidamente, espadadas.</li>
-            </ul>
-
-            <h4>Abordagem C: <code>AudioSource.PlayClipAtPoint(AudioClip clip, Vector3 position)</code></h4>
-            <p>Esta é uma função estática. Ela cria automaticamente e silenciosamente um novo GameObject vazio na posição especificada (<code>position</code>), anexa um AudioSource nele, toca o som passado como argumento com Spatial Blend 3D padrão, e destrói o objeto assim que o som termina.</p>
-            <ul>
-                <li><strong>Uso ideal:</strong> Coletáveis que são destruídos via <code>Destroy(gameObject)</code> imediatamente após a interação, ou inimigos explodindo. Se você usar <code>Play()</code> num inimigo e chamar <code>Destroy()</code>, o AudioSource morre antes do som sair. <code>PlayClipAtPoint</code> previne isso.</li>
-            </ul>
-
-            <h3>ESTUDO DE CASO: Implementando Eventos Sonoros</h3>
-            <p>Vamos criar um cenário clássico de plataforma/ação: O jogador precisa de:</p>
-            <ol>
-                <li>Um som de Pulo (PlayOneShot).</li>
-                <li>Um som de Sofrer Dano (PlayOneShot).</li>
-                <li>Um som de Coleta de Item (PlayClipAtPoint).</li>
-                <li>Música de fundo contínua.</li>
-            </ol>
-
-            <h4>Passo 1: Preparando o Jogador e a Música</h4>
-            <p>Primeiro, vamos colocar a música de fundo. Como a BGM é 2D e não importa de onde vem, crie um GameObject vazio chamado <code>GameManager</code> ou <code>AudioManager</code>, adicione um <code>Audio Source</code>, coloque o clip de música, marque <code>Play On Awake</code>, <code>Loop</code> e garanta que o Spatial Blend seja 0.</p>
-            <p>Em seguida, selecione o seu jogador. Adicione um componente <code>Audio Source</code> nele. Desmarque <code>Play On Awake</code>. Este será o reprodutor de efeitos do jogador.</p>
-
-            <h4>Passo 2: O Script do Jogador (AudioPlayerController)</h4>
-            <p>Crie um novo script C# chamado <code>AudioPlayerController</code> e anexe-o ao jogador. Estude o código abaixo atentamente.</p>
-            
-            <pre><code>using UnityEngine;
+<li><em>Logarithmic Rolloff</em>: O som cai bruscamente logo que você se afasta da fonte, e depois decai lentamente. É o modelo matemático mais próximo da física real e o padrão da Unity.</li>
+<li><em>Linear Rolloff</em>: O som diminui gradualmente de forma constante do início ao fim do raio. Mais fácil de prever e controlar para level design.</li>
+<li><em>Custom Rolloff</em>: Você desenha a própria curva gráfica.</li>
+</ul>
+</li>
+<li><strong>Min Distance</strong>: Até esta distância, o som tocará no volume máximo. Só começará a decair após ultrapassá-la.</li>
+<li><strong>Max Distance</strong>: A distância após a qual o som para completamente de ser atenuado (se o final da curva for volume zero, ele não será mais ouvido).</li>
+</ul>
+<div class="callout">
+<h3>Mão na massa: Configurando um Emissor Ambiental 3D</h3>
+<ol>
+<li>Na sua cena, crie um cubo estático (<code>GameObject &gt; 3D Object &gt; Cube</code>). Chame-o de <code>FonteDeEnergia_Gerador</code>.</li>
+<li>Adicione um componente <code>Audio Source</code> a ele.</li>
+<li>Atribua o seu arquivo de áudio SFX ao campo <code>AudioClip</code> do componente.</li>
+<li>Marque a caixa <code>Loop</code> e <code>Play On Awake</code> (para tocar continuamente assim que o jogo iniciar).</li>
+<li>Deslize o <strong>Spatial Blend</strong> completamente para 1 (3D).</li>
+<li>Nas opções <strong>3D Sound Settings</strong>, mude o <strong>Volume Rolloff</strong> para <code>Linear Rolloff</code>.</li>
+<li>Configure <code>Min Distance</code> para 2 e <code>Max Distance</code> para 10.</li>
+<li>Rode o jogo (Play Mode). Aproxime o personagem da câmera do cubo e afaste-se. Note a alteração do volume baseada na distância. Observe também o pan no fone de ouvido.</li>
+</ol>
+</div>
+</section>
+<!-- Section 4: Scripting -->
+<section id="scripting">
+<h2>3. Disparando Áudio via Scripting (C#)</h2>
+<p>O verdadeiro poder do áudio em games não é colocar sons para tocar sozinhos no início da cena, mas sim reagir dinamicamente às ações do jogador e aos eventos do sistema. Para isso, precisamos acessar a classe <code>AudioSource</code> em nossos scripts.</p>
+<h3>3.1 Os Três Grandes Métodos de Reprodução</h3>
+<p>Ao escrever um script para tocar sons, você possui três abordagens fundamentais. Escolher a incorreta gera bugs clássicos como sons sendo cortados no meio, sobreposição indesejada ou objetos destruídos levando o som embora junto com eles.</p>
+<h4>Abordagem A: <code>AudioSource.Play()</code></h4>
+<p>Este é o método básico. Ele toca o clipe que está atualmente atribuído ao campo <code>clip</code> do componente. Se o componente já estiver tocando um som, chamar <code>Play()</code> novamente fará com que o som pare abruptamente e reinicie do zero.</p>
+<ul>
+<li><strong>Uso ideal:</strong> Sons contínuos, motores de carro, música de fundo, ou sons que efetivamente devem interromper a si mesmos.</li>
+</ul>
+<h4>Abordagem B: <code>AudioSource.PlayOneShot(AudioClip clip)</code></h4>
+<p>Nesta abordagem, o AudioSource atua como um reprodutor de camadas. Se você chamar este método 5 vezes seguidas, ele tocará 5 instâncias simultâneas do som, sobrepostas, sem interromper as anteriores. Ele exige que você passe o clipe como argumento, ignorando o campo <code>clip</code> primário do Inspector.</p>
+<ul>
+<li><strong>Uso ideal:</strong> Metralhadoras, passos, pulos, moedas sendo coletadas rapidamente, espadadas.</li>
+</ul>
+<h4>Abordagem C: <code>AudioSource.PlayClipAtPoint(AudioClip clip, Vector3 position)</code></h4>
+<p>Esta é uma função estática. Ela cria automaticamente e silenciosamente um novo GameObject vazio na posição especificada (<code>position</code>), anexa um AudioSource nele, toca o som passado como argumento com Spatial Blend 3D padrão, e destrói o objeto assim que o som termina.</p>
+<ul>
+<li><strong>Uso ideal:</strong> Coletáveis que são destruídos via <code>Destroy(gameObject)</code> imediatamente após a interação, ou inimigos explodindo. Se você usar <code>Play()</code> num inimigo e chamar <code>Destroy()</code>, o AudioSource morre antes do som sair. <code>PlayClipAtPoint</code> previne isso.</li>
+</ul>
+<h3>Mão na massa: Implementando Eventos Sonoros</h3>
+<p>Criação de cenário clássico de plataforma/ação. O jogador precisa de:</p>
+<ol>
+<li>Um som de Pulo (PlayOneShot).</li>
+<li>Um som de Sofrer Dano (PlayOneShot).</li>
+<li>Um som de Coleta de Item (PlayClipAtPoint).</li>
+<li>Música de fundo contínua.</li>
+</ol>
+<h4>Passo 1: Preparando o Jogador e a Música</h4>
+<p>Insira a música de fundo. A BGM é 2D e não importa a origem. Crie um GameObject vazio chamado <code>GameManager</code> ou <code>AudioManager</code>, adicione um <code>Audio Source</code>, coloque o clip de música, marque <code>Play On Awake</code>, <code>Loop</code> e garanta que o Spatial Blend seja 0.</p>
+<p>Selecione o jogador, adicione um componente <code>Audio Source</code> nele e desmarque <code>Play On Awake</code>. Este será o reprodutor de efeitos do jogador.</p>
+<h4>Passo 2: O Script do Jogador (AudioPlayerController)</h4>
+<p>Crie um novo script C# chamado <code>AudioPlayerController</code> e anexe-o ao jogador. Estude o código abaixo atentamente.</p>
+<pre><code>using UnityEngine;
 
 [RequireComponent(typeof(AudioSource))]
 public class AudioPlayerController : MonoBehaviour
@@ -446,15 +421,12 @@ public class AudioPlayerController : MonoBehaviour
         audioSourceJogador.pitch = 1f;
     }
 }</code></pre>
-
-            <div class="callout">
-                <strong>NOTA - Modulação de Pitch (Tom):</strong> Notou a alteração de <code>pitch</code> na função <code>TomarDano</code>? Esta é uma técnica avançada de Sound Design em jogos. Tocar o exato mesmo arquivo de som repetidas vezes, como passos, causa um efeito chamado "Efeito Metralhadora", que soa robótico e artificial. Alterar o pitch entre 0.9 (um pouco mais grave/lento) e 1.1 (um pouco mais agudo/rápido) engana o cérebro do jogador, fazendo-o parecer que são múltiplos sons gravados.
+<div class="callout">
+<strong>NOTA - Modulação de Pitch (Tom):</strong> A alteração de <code>pitch</code> na função <code>TomarDano</code> é uma técnica avançada de Sound Design em jogos. Tocar o exato mesmo arquivo de som repetidas vezes, como passos, causa o "Efeito Metralhadora", que soa robótico e artificial. Alterar o pitch entre 0.9 (mais grave/lento) e 1.1 (mais agudo/rápido) cria a percepção de múltiplos sons distintos.
             </div>
-
-            <h4>Passo 3: O Script do Item Coletável</h4>
-            <p>Crie um objeto que represente uma moeda ou pacote de vida e adicione um script <code>Coletavel</code> a ele, junto com um <code>Collider</code> (isTrigger marcado).</p>
-
-            <pre><code>using UnityEngine;
+<h4>Passo 3: O Script do Item Coletável</h4>
+<p>Crie um objeto que represente uma moeda ou pacote de vida e adicione um script <code>Coletavel</code> a ele, junto com um <code>Collider</code> (isTrigger marcado).</p>
+<pre><code>using UnityEngine;
 
 public class Coletavel : MonoBehaviour
 {
@@ -480,84 +452,62 @@ public class Coletavel : MonoBehaviour
         }
     }
 }</code></pre>
-
-            <div class="callout">
-                <h3>PRÁTICA 4: Implementando e Ligando os Fios</h3>
-                <p>Esta prática valida se você compreendeu a relação entre scripts e o Inspector.</p>
-                <ol>
-                    <li>Adicione a tag <code>Player</code> ao seu jogador.</li>
-                    <li>Anexe o script <code>AudioPlayerController</code> ao jogador.</li>
-                    <li>No Inspector, localize os campos criados <code>Pulo Clip</code> e <code>Dano Clip</code>. Arraste arquivos de som curtos para eles a partir da sua pasta <code>Project &gt; Audio &gt; SFX</code>.</li>
-                    <li>Crie um cubo chamado <code>Moeda</code>, ative <code>Is Trigger</code> em seu BoxCollider.</li>
-                    <li>Anexe o script <code>Coletavel</code> e arraste um som para o campo <code>Som Coleta</code>.</li>
-                    <li>Jogue a cena. Pressione espaço para ouvir o pulo. Caminhe até a moeda para ouvi-la coletar e o cubo desaparecer.</li>
-                </ol>
-            </div>
-        </section>
-
-        <!-- Section 5: Audio Mixer -->
-        <section id="audio-mixer">
-            <h2>4. Gerenciamento Avançado: O Audio Mixer</h2>
-            <p>À medida que o projeto cresce, surge um problema grave. Como abaixar apenas a música de fundo sem alterar os efeitos sonoros? Como colocar um efeito de eco apenas na voz do personagem quando ele entra em uma caverna? A Unity resolve isso com o componente <strong>Audio Mixer</strong>.</p>
-
-            <p>O Audio Mixer atua como uma mesa de som de estúdio virtual. Ele agrupa os <code>Audio Sources</code> e permite manipular volumes coletivos e aplicar efeitos globais (DSP).</p>
-
-            <h3>Roteiro Teórico Básico do Mixer</h3>
-            <ol>
-                <li>Criamos um <code>Audio Mixer</code> na pasta Project (Botão direito &gt; Create &gt; Audio Mixer).</li>
-                <li>O Mixer possui Grupos (Groups). Por padrão ele vem com o <code>Master</code>.</li>
-                <li>Podemos criar filhos do Master: Exemplo: <code>BGM</code> (Música) e <code>SFX</code> (Efeitos).</li>
-                <li>Em qualquer <code>Audio Source</code> na cena, o campo <strong>Output</strong> diz para qual grupo da mesa de som aquele áudio deve ser enviado.</li>
-            </ol>
-            
-            <div class="image-container">
-                <img src="placeholder.png" alt="Espaço para imagem">
-                <div class="image-caption">Visualização da Interface do Audio Mixer na Unity</div>
-            </div>
-
-            <p>A imensa vantagem disso é que você pode expor o volume do grupo via script e criar menus de opções (Settings) onde o jogador controla separadamente o Volume da Música e o Volume dos Efeitos.</p>
-        </section>
-
-        <!-- Section 6: Audio Manager (Singleton) -->
-        <section id="audio-manager">
-            <h2>5. Arquitetura Padrão: O Audio Manager (Singleton)</h2>
-            <p>Colocar componentes <code>Audio Source</code> espalhados por cada inimigo, cada caixa e cada personagem funciona para jogos minúsculos. Em jogos reais, usamos um padrão de projeto chamado <strong>Singleton</strong> para criar um <code>AudioManager</code>.</p>
-            <p>Um Singleton garante que exista apenas UMA instância do AudioManager rodando na cena, e que qualquer outro script possa acessá-lo facilmente sem precisar de <code>GetComponent</code> ou referências via Inspector, geralmente usando uma sintaxe como <code>AudioManager.Instance.TocarEfeito(som)</code>.</p>
-            <p>Você explorará essa estruturação no Desafio Final.</p>
-        </section>
-
-        <!-- Section 7: Desafio Final e Gabaritos -->
-        <section id="desafio">
-            <h2>DESAFIO FINAL: A Batalha Sinfônica e Pesquisa Técnica</h2>
-            <p>Este desafio consolida a carga horária desta aula e vai exigir pesquisa autônoma, teste de código e formatação estruturada de Unity.</p>
-
-            <p><strong>O Cenário:</strong> Você tem uma cena com o seu Jogador, uma área perigosa (um volume de dano que chamará <code>TomarDano</code> no jogador ao pisar), e algumas moedas espalhadas.</p>
-
-            <p><strong>A Missão:</strong></p>
-            <ol>
-                <li><strong>Organização:</strong> Crie um <code>AudioMixer</code> chamado <code>MainMixer</code>. Crie três grupos: <code>Master</code>, <code>Musica</code> e <code>Efeitos</code>.</li>
-                <li><strong>Atribuição:</strong> Configure a Música de Fundo para o output <code>Musica</code>. Configure o jogador e os coletáveis para o output <code>Efeitos</code>.</li>
-                <li><strong>Refatoração (O Desafio Central):</strong> O <code>PlayClipAtPoint</code> não permite selecionar para qual AudioMixer Group ele envia o som (ele sempre vai pro default de fábrica). Isso quebra a nossa organização! Sua tarefa é abandonar o <code>PlayClipAtPoint</code>. Em vez dele, você deve criar um GameObject na cena chamado <code>AudioManager</code>. Escreva um script <code>AudioManager</code> utilizando o padrão Singleton (pesquise como criar um Singleton simples em Unity C#). Ele deve possuir um <code>AudioSource</code> dedicado para SFX e um método público <code>public void TocarSFX(AudioClip clip)</code>.</li>
-                <li>Atualize o script do <code>Coletavel</code> para que, ao invés de usar <code>AudioSource.PlayClipAtPoint</code>, ele chame <code>AudioManager.Instance.TocarSFX(somColeta)</code>. (Isso resolverá o problema do objeto sendo destruído, pois o som agora tocará no AudioManager central, que não é destruído).</li>
-                <li><strong>Pesquisa e Investigação:</strong> A Unity possui um componente nativo chamado <code>Audio Reverb Zone</code>. O que ele faz? Pesquise, adicione à sua cena cobrindo uma área específica e passe por dentro dela fazendo os sons de pulo. Registre o que aconteceu e entenda por que isso é fundamental para imersão (ex: entrar em túneis ou cavernas no jogo).</li>
-            </ol>
-
-            <br><br><br>
-
-            <h3>[GABARITOS E RESOLUÇÕES]</h3>
-            
-            <div class="callout warning">
-                <strong>AVISO: Não avance antes de tentar resolver os problemas por conta própria!</strong> A consolidação da memória muscular de programação e domínio da Engine só ocorre através da resolução de bugs e leitura de documentação.
-            </div>
-
-            <h4>Provocação Prática 1: O Audio Listener na Câmera</h4>
-            <p><strong>Resposta:</strong> Em jogos de 3ª pessoa, se o "ouvido" estivesse no jogador (que está longe da câmera), um inimigo que passasse perto da câmera faria um som muito baixo, e um que estivesse perto do jogador seria muito alto. Porém, visualmente, para o ser humano olhando a tela, a câmera é a "nossa cabeça". Portanto, fisicamente na Unity, o ouvinte deve sempre acompanhar o ponto de vista visual da tela (a câmera principal), mantendo a integridade espacial da experiência do usuário, não do avatar.</p>
-
-            <h4>Solução do Desafio Final: Padrão Singleton para AudioManager</h4>
-            <p>O maior benefício do Singleton é o acesso global. Eis a implementação clássica e robusta exigida na etapa 3:</p>
-
-            <strong>1. Script AudioManager.cs:</strong>
-            <pre><code>using UnityEngine;
+<div class="callout">
+<h3>Mão na massa: Implementando e Ligando os Fios</h3>
+<ol>
+<li>Adicione a tag <code>Player</code> ao seu jogador.</li>
+<li>Anexe o script <code>AudioPlayerController</code> ao jogador.</li>
+<li>No Inspector, localize os campos criados <code>Pulo Clip</code> e <code>Dano Clip</code>. Arraste arquivos de som curtos para eles a partir da sua pasta <code>Project &gt; Audio &gt; SFX</code>.</li>
+<li>Crie um cubo chamado <code>Moeda</code>, ative <code>Is Trigger</code> em seu BoxCollider.</li>
+<li>Anexe o script <code>Coletavel</code> e arraste um som para o campo <code>Som Coleta</code>.</li>
+<li>Jogue a cena. Pressione espaço para ouvir o pulo. Caminhe até a moeda para ouvi-la coletar e o cubo desaparecer.</li>
+</ol>
+</div>
+</section>
+<!-- Section 5: Audio Mixer -->
+<section id="audio-mixer">
+<h2>4. Gerenciamento Avançado: O Audio Mixer</h2>
+<p>À medida que o projeto cresce, surge um problema grave. Como abaixar apenas a música de fundo sem alterar os efeitos sonoros? Como colocar um efeito de eco apenas na voz do personagem quando ele entra em uma caverna? A Unity resolve isso com o componente <strong>Audio Mixer</strong>.</p>
+<p>O Audio Mixer atua como uma mesa de som de estúdio virtual. Ele agrupa os <code>Audio Sources</code> e permite manipular volumes coletivos e aplicar efeitos globais (DSP).</p>
+<h3>Roteiro Básico do Mixer</h3>
+<ol>
+<li>Criamos um <code>Audio Mixer</code> na pasta Project (Botão direito &gt; Create &gt; Audio Mixer).</li>
+<li>O Mixer possui Grupos (Groups). Por padrão ele vem com o <code>Master</code>.</li>
+<li>Podemos criar filhos do Master: Exemplo: <code>BGM</code> (Música) e <code>SFX</code> (Efeitos).</li>
+<li>Em qualquer <code>Audio Source</code> na cena, o campo <strong>Output</strong> diz para qual grupo da mesa de som aquele áudio deve ser enviado.</li>
+</ol>
+<div class="image-container">
+<img alt="Espaço para imagem" src="espaco_para_imagem.png"/>
+<div class="image-caption">Visualização da Interface do Audio Mixer na Unity</div>
+</div>
+<p>A vantagem desta estrutura é a possibilidade de expor o volume do grupo via script e criar menus de opções (Settings) onde o controle dos volumes de Música e Efeitos é feito separadamente.</p>
+</section>
+<!-- Section 6: Audio Manager (Singleton) -->
+<section id="audio-manager">
+<h2>5. Arquitetura Padrão: O Audio Manager (Singleton)</h2>
+<p>O uso de componentes <code>Audio Source</code> espalhados por cada inimigo, caixa e personagem é viável apenas para projetos de pequeno escopo. Em sistemas reais, adota-se o padrão de projeto <strong>Singleton</strong> para a criação de um <code>AudioManager</code>.</p>
+<p>Um Singleton garante a existência de apenas uma instância do AudioManager na cena. Com isso, qualquer script pode acessá-lo diretamente, sem a necessidade de <code>GetComponent</code> ou referências no Inspector, utilizando a sintaxe <code>AudioManager.Instance.TocarEfeito(som)</code>.</p>
+</section>
+<!-- Section 7: Desafio Final e Gabaritos -->
+<section id="desafio">
+<h2>Mão na massa: A Batalha Sinfônica e Pesquisa Técnica</h2>
+<p><strong>Cenário:</strong> Uma cena com o Jogador, uma área perigosa (um volume de dano que chama <code>TomarDano</code> no jogador ao pisar) e algumas moedas espalhadas.</p>
+<p><strong>Requisitos:</strong></p>
+<ol>
+<li><strong>Organização:</strong> Crie um <code>AudioMixer</code> chamado <code>MainMixer</code>. Crie três grupos: <code>Master</code>, <code>Musica</code> e <code>Efeitos</code>.</li>
+<li><strong>Atribuição:</strong> Configure a Música de Fundo para o output <code>Musica</code>. Configure o jogador e os coletáveis para o output <code>Efeitos</code>.</li>
+<li><strong>Refatoração (O Desafio Central):</strong> O <code>PlayClipAtPoint</code> não permite selecionar para qual AudioMixer Group ele envia o som (ele sempre vai pro default de fábrica). Isso quebra a nossa organização! Sua tarefa é abandonar o <code>PlayClipAtPoint</code>. Em vez dele, você deve criar um GameObject na cena chamado <code>AudioManager</code>. Escreva um script <code>AudioManager</code> utilizando o padrão Singleton (pesquise como criar um Singleton simples em Unity C#). Ele deve possuir um <code>AudioSource</code> dedicado para SFX e um método público <code>public void TocarSFX(AudioClip clip)</code>.</li>
+<li>Atualize o script do <code>Coletavel</code> para que, ao invés de usar <code>AudioSource.PlayClipAtPoint</code>, ele chame <code>AudioManager.Instance.TocarSFX(somColeta)</code>. (Isso resolverá o problema do objeto sendo destruído, pois o som agora tocará no AudioManager central, que não é destruído).</li>
+<li><strong>Pesquisa e Investigação:</strong> A Unity possui um componente nativo chamado <code>Audio Reverb Zone</code>. O que ele faz? Pesquise, adicione à sua cena cobrindo uma área específica e passe por dentro dela fazendo os sons de pulo. Registre o que aconteceu e entenda por que isso é fundamental para imersão (ex: entrar em túneis ou cavernas no jogo).</li>
+</ol>
+<br/><br/><br/>
+<h3>Gabaritos e Resoluções</h3>
+<h4>O Audio Listener na Câmera</h4>
+<p><strong>Resposta:</strong> Em jogos de 3ª pessoa, se o "ouvido" estivesse no jogador (que está longe da câmera), um inimigo que passasse perto da câmera faria um som muito baixo, e um que estivesse perto do jogador seria muito alto. Porém, visualmente, a câmera atua como a cabeça do observador. Portanto, na Unity, o ouvinte deve acompanhar o ponto de vista visual da tela (a câmera principal), mantendo a integridade espacial da experiência do usuário.</p>
+<h4>Solução: Padrão Singleton para AudioManager</h4>
+<p>O maior benefício do Singleton é o acesso global. Eis a implementação clássica e robusta exigida na etapa 3:</p>
+<strong>1. Script AudioManager.cs:</strong>
+<pre><code>using UnityEngine;
 using UnityEngine.Audio;
 
 public class AudioManager : MonoBehaviour
@@ -572,7 +522,7 @@ public class AudioManager : MonoBehaviour
     private void Awake()
     {
         // Padrão Singleton Clássico
-        if (Instance != null && Instance != this)
+        if (Instance != null &amp;&amp; Instance != this)
         {
             // Se já existir um AudioManager, destrua este objeto duplicado.
             Destroy(gameObject);
@@ -595,18 +545,16 @@ public class AudioManager : MonoBehaviour
         }
     }
 }</code></pre>
-
-            <strong>2. Passos de Configuração no Inspector:</strong>
-            <ul>
-                <li>Crie o objeto vazio <code>AudioManager</code>.</li>
-                <li>Anexe o script <code>AudioManager.cs</code>.</li>
-                <li>Anexe dois componentes <code>Audio Source</code> a ele.</li>
-                <li>Configure o <em>Output</em> de um <code>Audio Source</code> para o canal de <em>Musica</em> do seu Mixer, e o outro para o canal de <em>Efeitos</em>.</li>
-                <li>Arraste essas referências dos componentes de Audio Source para os campos <code>sfxSource</code> e <code>bgmSource</code> no script AudioManager.</li>
-            </ul>
-
-            <strong>3. Script Coletavel.cs (Refatorado):</strong>
-            <pre><code>using UnityEngine;
+<strong>2. Passos de Configuração no Inspector:</strong>
+<ul>
+<li>Crie o objeto vazio <code>AudioManager</code>.</li>
+<li>Anexe o script <code>AudioManager.cs</code>.</li>
+<li>Anexe dois componentes <code>Audio Source</code> a ele.</li>
+<li>Configure o <em>Output</em> de um <code>Audio Source</code> para o canal de <em>Musica</em> do seu Mixer, e o outro para o canal de <em>Efeitos</em>.</li>
+<li>Arraste essas referências dos componentes de Audio Source para os campos <code>sfxSource</code> e <code>bgmSource</code> no script AudioManager.</li>
+</ul>
+<strong>3. Script Coletavel.cs (Refatorado):</strong>
+<pre><code>using UnityEngine;
 
 public class Coletavel : MonoBehaviour
 {
@@ -617,7 +565,7 @@ public class Coletavel : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             // Acessando diretamente o Singleton, sem precisar de FindObjectOfType
-            if (AudioManager.Instance != null && somColeta != null)
+            if (AudioManager.Instance != null &amp;&amp; somColeta != null)
             {
                 AudioManager.Instance.TocarSFX(somColeta);
             }
@@ -626,15 +574,12 @@ public class Coletavel : MonoBehaviour
         }
     }
 }</code></pre>
-
-            <h4>Pesquisa e Investigação: Audio Reverb Zone</h4>
-            <p><strong>Conclusão:</strong> O componente <code>Audio Reverb Zone</code> aplica filtros de reverberação (eco complexo) em todos os <code>Audio Sources</code> que estiverem dentro de sua esfera de influência. Ao passar por ele e pular, o som do pulo sofrerá distorções imitando ambientes pré-definidos (Caverna, Esgoto, Auditório, Floresta). Ele detecta a presença do <code>Audio Listener</code> no seu raio para acionar o efeito. Isso salva designers de terem que programar sistemas complexos para alterar ecos, bastando espalhar esferas invisíveis de Reverb pelo mapa.</p>
-
-            <p style="text-align: center; margin-top: 50px; font-weight: bold; color: var(--neon-cyan);">Fim da Aula 09. Revise os conceitos de importação de arquivo; essa será a diferença entre um jogo travando aparelhos com pouca RAM ou rodando fluidamente a 60 frames por segundo.</p>
-        </section>
-    </main>
-
-    <script>
+<h4>Pesquisa e Investigação: Audio Reverb Zone</h4>
+<p><strong>Conclusão:</strong> O componente <code>Audio Reverb Zone</code> aplica filtros de reverberação (eco complexo) em todos os <code>Audio Sources</code> que estiverem dentro de sua esfera de influência. Ao passar por ele e pular, o som do pulo sofrerá distorções imitando ambientes pré-definidos (Caverna, Esgoto, Auditório, Floresta). Ele detecta a presença do <code>Audio Listener</code> no seu raio para acionar o efeito. Isso salva designers de terem que programar sistemas complexos para alterar ecos, bastando espalhar esferas invisíveis de Reverb pelo mapa.</p>
+<p style="text-align: center; margin-top: 50px; font-weight: bold; color: var(--neon-cyan);">Fim da Aula 09.</p>
+</section>
+</main>
+<script>
         // JS para Intersection Observer (Scroll Reveal)
         const sections = document.querySelectorAll('section');
         const observerOptions = {

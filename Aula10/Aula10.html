@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aula 10: Definição das Regras de Protótipo de Jogos</title>
-    <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Aula 10: Definição das Regras de Protótipo de Jogos</title>
+<style>
         :root {
             --bg-color: #0d0e15;
             --text-color: #e0e0e0;
@@ -233,54 +234,46 @@
     </style>
 </head>
 <body>
-
-    <nav>
-        <a href="../index.html" class="back-btn">Voltar para o Menu</a>
-        <a href="#intro">Introdução</a>
-        <a href="#game-manager">1. O Game Manager</a>
-        <a href="#eventos">2. Sistema de Eventos</a>
-        <a href="#ui">3. Interface Simples</a>
-        <a href="#condicoes">4. Condições de Vitória/Derrota</a>
-        <a href="#fluxo">5. Fluxo de Classes</a>
-        <a href="#desafio">Desafio Final</a>
-        <a href="#gabaritos">Gabaritos</a>
-    </nav>
-
-    <main>
-        <section id="intro">
-            <h1>Aula 10: Definição das Regras de Protótipo de Jogos</h1>
-            <h2>Introdução e Arquitetura de Sistemas de Jogo</h2>
-            <p>Bem-vindo à décima aula do nosso curso livre de Unity. Até este ponto do desenvolvimento, focamos primariamente nas mecânicas momentâneas: movimento de personagem, colisões, instanciar objetos e física. No entanto, um conjunto de mecânicas isoladas não constitui um jogo. Para que a experiência seja considerada um "jogo", ela precisa de regras, objetivos, condições de sucesso (vitória) e de falha (derrota).</p>
-            <p>Nesta aula, que possui conteúdo denso projetado para preencher 4 horas de estudo e prática, abordaremos a arquitetura de sistemas que gerenciam o fluxo geral do jogo. A metodologia que guia esta aula é a <strong>Resolução de Problema</strong>. O problema que temos em mãos é: nosso protótipo atual roda infinitamente sem consequências para as ações do jogador. Como estruturamos o código para que o jogo saiba quando o jogador ganhou, quando ele perdeu e como seu progresso (pontuação) é registrado e exibido na Interface de Usuário (UI)?</p>
-            <p>Para resolver este problema, precisaremos estudar Padrões de Projeto (Design Patterns), Arquitetura de Eventos em C# e os subsistemas de UI da Unity.</p>
-        </section>
-
-        <section id="game-manager">
-            <h2>1. O Gerente Central: O Game Manager</h2>
-            <p>Todo jogo precisa de uma entidade que saiba o panorama geral. O jogador não precisa saber a pontuação total do jogo, ele só precisa saber como pular. O inimigo não precisa saber se o jogo acabou, ele só precisa saber perseguir o jogador. A entidade responsável por coordenar o estado global do jogo é frequentemente chamada de <code>GameManager</code>.</p>
-            
-            <h3>1.1 O Padrão de Projeto Singleton</h3>
-            <p>Na ciência da computação, um padrão de projeto comum para objetos que coordenam o sistema é o <strong>Singleton</strong>. O Singleton garante que uma classe tenha apenas uma instância e fornece um ponto global de acesso a ela.</p>
-            <p>Na Unity, o Singleton é extremamente popular para <code>GameManagers</code>, <code>AudioManagers</code> ou <code>UIManager</code>. Como só deve existir um estado de jogo rodando por vez, faz sentido termos apenas um gerenciador.</p>
-            
-            <p><strong>Vantagens do Singleton em Protótipos:</strong></p>
-            <ul>
-                <li>Acesso rápido e fácil de qualquer script através de <code>GameManager.Instance</code>.</li>
-                <li>Facilita a manutenção de dados persistentes durante uma fase.</li>
-            </ul>
-
-            <p><strong>Desvantagens (Aviso Arquitetural):</strong></p>
-            <ul>
-                <li>Cria alto acoplamento (muitas classes dependem fortemente dele).</li>
-                <li>Dificulta testes unitários.</li>
-                <li>Pode se tornar uma "God Class" (uma classe que faz tudo e tem milhares de linhas de código) se não for bem policiado.</li>
-            </ul>
-
-            <p>Para o nosso escopo de protótipo, o Singleton é a ferramenta ideal. Veja a estrutura básica de um Singleton em Unity:</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">using UnityEngine;
+<nav>
+<a class="back-btn" href="../index.html">Voltar para o Menu</a>
+<a href="#intro">Introdução</a>
+<a href="#game-manager">1. O Game Manager</a>
+<a href="#eventos">2. Sistema de Eventos</a>
+<a href="#ui">3. Interface Simples</a>
+<a href="#condicoes">4. Condições de Vitória/Derrota</a>
+<a href="#fluxo">5. Fluxo de Classes</a>
+<a href="#desafio">6. Implementação Completa</a>
+<a href="#gabaritos">Resoluções</a>
+</nav>
+<main>
+<section id="intro">
+<h1>Aula 10: Definição das Regras de Protótipo de Jogos</h1>
+<h2>Introdução: Arquitetura de Sistemas</h2>
+<p>Mecânicas de movimento, colisões e instanciamento de objetos formam a base interativa, mas um projeto requer a definição de regras, objetivos, condições de vitória e derrota.</p>
+<p>A arquitetura de sistemas gerencia o fluxo global da aplicação. É necessário estruturar o código para registrar o progresso (pontuação), determinar os estados de vitória e derrota, e exibir essas informações na Interface de Usuário (UI).</p>
+<p>A estruturação ocorre por meio de Padrões de Projeto (Design Patterns), Arquitetura de Eventos em C# e subsistemas de UI da Unity.</p>
+</section>
+<section id="game-manager">
+<h2>1. O Gerente Central: O Game Manager</h2>
+<p>Todo jogo precisa de uma entidade que saiba o panorama geral. O jogador não precisa saber a pontuação total do jogo, ele só precisa saber como pular. O inimigo não precisa saber se o jogo acabou, ele só precisa saber perseguir o jogador. A entidade responsável por coordenar o estado global do jogo é frequentemente chamada de <code>GameManager</code>.</p>
+<h3>1.1 O Padrão de Projeto Singleton</h3>
+<p>Na ciência da computação, um padrão de projeto comum para objetos que coordenam o sistema é o <strong>Singleton</strong>. O Singleton garante que uma classe tenha apenas uma instância e fornece um ponto global de acesso a ela.</p>
+<p>Na Unity, o Singleton é extremamente popular para <code>GameManagers</code>, <code>AudioManagers</code> ou <code>UIManager</code>. Como só deve existir um estado de jogo rodando por vez, faz sentido termos apenas um gerenciador.</p>
+<p><strong>Vantagens do Singleton em Protótipos:</strong></p>
+<ul>
+<li>Acesso rápido e fácil de qualquer script através de <code>GameManager.Instance</code>.</li>
+<li>Facilita a manutenção de dados persistentes durante uma fase.</li>
+</ul>
+<p><strong>Desvantagens (Aviso Arquitetural):</strong></p>
+<ul>
+<li>Cria alto acoplamento (muitas classes dependem fortemente dele).</li>
+<li>Dificulta testes unitários.</li>
+<li>Pode se tornar uma "God Class" (uma classe que faz tudo e tem milhares de linhas de código) se não for bem policiado.</li>
+</ul>
+<p>Para o nosso escopo de protótipo, o Singleton é a ferramenta ideal. Veja a estrutura básica de um Singleton em Unity:</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
@@ -290,7 +283,7 @@ public class GameManager : MonoBehaviour
     private void Awake()
     {
         // Se já existe uma instância e não for esta, destrua este objeto
-        if (Instance != null && Instance != this)
+        if (Instance != null &amp;&amp; Instance != this)
         {
             Destroy(gameObject);
             return;
@@ -303,14 +296,12 @@ public class GameManager : MonoBehaviour
         // DontDestroyOnLoad(gameObject);
     }
 }</code></pre>
-            </div>
-
-            <h3>1.2 Máquina de Estados Finita (FSM) Simplificada</h3>
-            <p>O estado atual do jogo dita o que deve acontecer. O jogador pode se mover quando o jogo está na tela de "Game Over"? Provavelmente não. Para rastrear essas fases, utilizamos uma <code>enum</code>.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">public enum GameState
+</div>
+<h3>1.2 Máquina de Estados Finita (FSM) Simplificada</h3>
+<p>O estado atual do jogo dita o que deve acontecer. O jogador pode se mover quando o jogo está na tela de "Game Over"? Provavelmente não. Para rastrear essas fases, utilizamos uma <code>enum</code>.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">public enum GameState
 {
     Menu,
     Playing,
@@ -318,39 +309,33 @@ public class GameManager : MonoBehaviour
     Victory,
     GameOver
 }</code></pre>
-            </div>
-
-            <p>Ao armazenar esta enum no nosso GameManager, podemos condicionar a lógica do jogo.</p>
-
-            <div class="practice-box">
-                <h3>PRÁTICA 1: Estruturando o Gerenciador Central</h3>
-                <p><strong>Objetivo:</strong> Criar a base do controle do jogo.</p>
-                <ol>
-                    <li>Na Unity, crie um GameObject vazio na cena e chame-o de <code>GameManager_Obj</code>.</li>
-                    <li>Crie um script C# chamado <code>GameManager</code> e anexe-o ao <code>GameManager_Obj</code>.</li>
-                    <li>Implemente o padrão Singleton e a enum <code>GameState</code> vistos acima.</li>
-                    <li>Adicione uma propriedade pública para guardar o estado atual: <code>public GameState CurrentState { get; private set; }</code>.</li>
-                    <li>No método <code>Start()</code>, defina o estado inicial para <code>GameState.Playing</code>.</li>
-                    <li>Crie um método público <code>public void ChangeState(GameState newState)</code> que altera o <code>CurrentState</code> e imprime no console (<code>Debug.Log</code>) o novo estado do jogo.</li>
-                </ol>
-                <p><em>Não avance na teoria antes de garantir que este script base compile sem erros.</em></p>
-            </div>
-        </section>
-
-        <section id="eventos">
-            <h2>2. Comunicação Desacoplada: Sistema de Eventos (C# Actions)</h2>
-            <p>No desenvolvimento iniciante de jogos, é muito comum vermos códigos como este quando o inimigo morre:<br>
-            <code>GameObject.Find("ScoreText").GetComponent&lt;Text&gt;().text = "Score: " + score;</code></p>
-            <p>Isso é péssimo para a performance e cria um acoplamento direto: o inimigo agora precisa conhecer a Interface de Usuário. Se você deletar a UI, o código do inimigo quebra.</p>
-            <p>Para resolvermos isso de forma elegante, utilizamos a <strong>Arquitetura Baseada em Eventos</strong> (Event-Driven Architecture) usando <code>System.Action</code> nativo do C#.</p>
-            <p>Um evento permite que uma classe "grite" algo que aconteceu (ex: "Alguém ganhou pontos!"). Quem estiver interessado (a UI, o banco de dados, os efeitos sonoros) "escuta" esse grito e reage independentemente. O emissor não sabe quem está ouvindo.</p>
-
-            <h3>2.1 Implementando um Evento de Pontuação</h3>
-            <p>Podemos centralizar nossos eventos de jogo dentro do GameManager. Adicionamos a biblioteca <code>using System;</code> no topo do arquivo.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">using UnityEngine;
+</div>
+<p>Ao armazenar esta enum no nosso GameManager, podemos condicionar a lógica do jogo.</p>
+<div class="practice-box">
+<h3>Mão na massa: Estruturando o Gerenciador Central</h3>
+<p><strong>Objetivo:</strong> Criar a base do controle do jogo.</p>
+<ol>
+<li>Na Unity, crie um GameObject vazio na cena e chame-o de <code>GameManager_Obj</code>.</li>
+<li>Crie um script C# chamado <code>GameManager</code> e anexe-o ao <code>GameManager_Obj</code>.</li>
+<li>Implemente o padrão Singleton e a enum <code>GameState</code> vistos acima.</li>
+<li>Adicione uma propriedade pública para guardar o estado atual: <code>public GameState CurrentState { get; private set; }</code>.</li>
+<li>No método <code>Start()</code>, defina o estado inicial para <code>GameState.Playing</code>.</li>
+<li>Crie um método público <code>public void ChangeState(GameState newState)</code> que altera o <code>CurrentState</code> e imprime no console (<code>Debug.Log</code>) o novo estado do jogo.</li>
+</ol>
+</div>
+</section>
+<section id="eventos">
+<h2>2. Comunicação Desacoplada: Sistema de Eventos (C# Actions)</h2>
+<p>No desenvolvimento iniciante de jogos, é muito comum vermos códigos como este quando o inimigo morre:<br/>
+<code>GameObject.Find("ScoreText").GetComponent&lt;Text&gt;().text = "Score: " + score;</code></p>
+<p>Isso é péssimo para a performance e cria um acoplamento direto: o inimigo agora precisa conhecer a Interface de Usuário. Se você deletar a UI, o código do inimigo quebra.</p>
+<p>Para resolvermos isso de forma elegante, utilizamos a <strong>Arquitetura Baseada em Eventos</strong> (Event-Driven Architecture) usando <code>System.Action</code> nativo do C#.</p>
+<p>Um evento permite que uma classe "grite" algo que aconteceu (ex: "Alguém ganhou pontos!"). Quem estiver interessado (a UI, o banco de dados, os efeitos sonoros) "escuta" esse grito e reage independentemente. O emissor não sabe quem está ouvindo.</p>
+<h3>2.1 Implementando um Evento de Pontuação</h3>
+<p>Podemos centralizar nossos eventos de jogo dentro do GameManager. Adicionamos a biblioteca <code>using System;</code> no topo do arquivo.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">using UnityEngine;
 using System; // Necessário para usar Action
 
 public class GameManager : MonoBehaviour
@@ -381,54 +366,46 @@ public class GameManager : MonoBehaviour
         OnScoreChanged?.Invoke(Score);
     }
 }</code></pre>
+</div>
+<p>Com esta arquitetura, qualquer coletável do cenário precisa apenas fazer:<br/>
+<code>GameManager.Instance.AddScore(10);</code></p>
+<p>E ele sequer precisa saber se existe uma interface para o usuário.</p>
+<div class="practice-box">
+<h3>Mão na massa: Coletáveis e Gatilhos de Pontuação</h3>
+<p><strong>Objetivo:</strong> Fazer objetos do jogo enviarem sinais de pontuação.</p>
+<ol>
+<li>Atualize seu <code>GameManager</code> para incluir a variável de <code>Score</code>, o evento <code>OnScoreChanged</code> e o método <code>AddScore(int amount)</code>.</li>
+<li>Crie um objeto simples na cena (ex: um Cubo ou Esfera) para representar um item coletável (Moeda, Cristal).</li>
+<li>Certifique-se de que o Collider dele esteja marcado como "Is Trigger".</li>
+<li>Crie um script chamado <code>Collectible</code> e anexe a ele.</li>
+<li>No script <code>Collectible</code>, use a função <code>OnTriggerEnter(Collider other)</code> ou <code>OnTriggerEnter2D</code> (se estiver em 2D).</li>
+<li>Dentro da função, verifique se quem entrou foi o jogador (usando Tags ou comparando componentes).</li>
+<li>Chame <code>GameManager.Instance.AddScore(10)</code> e, em seguida, destrua o coletável com <code>Destroy(gameObject)</code>.</li>
+</ol>
+<p><em>A atualização da pontuação ocorre internamente no GameManager.</em></p>
+</div>
+</section>
+<section id="ui">
+<h2>3. Interface do Usuário (UI) Simples</h2>
+<p>A Unity possui um sistema poderoso chamado UGUI. Todo elemento de interface fica dentro de um componente chamado <code>Canvas</code>.</p>
+<p>Para trabalhar com textos atualmente, o padrão da indústria é o pacote <strong>TextMeshPro</strong> (TMP), que utiliza Signed Distance Fields (SDF) para renderizar textos nítidos em qualquer resolução.</p>
+<h3>3.1 Construindo a Hierarquia de UI</h3>
+<p>Para exibir a pontuação, precisamos:</p>
+<ol>
+<li>Clicar com o botão direito na Hierarchy -&gt; <code>UI</code> -&gt; <code>Text - TextMeshPro</code>.</li>
+<li>A Unity pode pedir para importar recursos essenciais do TMP. Clique em "Import TMP Essentials".</li>
+<li>A Unity criará um <code>Canvas</code>, um <code>EventSystem</code> e o elemento de Texto.</li>
+<li>Ajuste o Texto na janela do Canvas para ficar no canto superior da tela usando as "Anchors" (Âncoras) no RectTransform. As âncoras determinam como a UI se comporta em telas de proporções diferentes.</li>
+</ol>
+<img alt="Espaço para imagem: Janela do Canvas na Unity configurando TextMeshPro e âncoras" src="janela_canvas_unity_configurando.png"/>
+<h3>3.2 O Ouvinte de Eventos (Observer Pattern na UI)</h3>
+<p>Nossa UI precisa atualizar a tela quando a pontuação mudar. Para isso, criaremos um script para ouvir o evento do <code>GameManager</code>. Em C#, nos "inscrevemos" em um evento usando <code>+=</code> e nos "desinscrevemos" usando <code>-=</code>.</p>
+<div class="alert">
+<strong>Importante:</strong> Ao assinar um evento no <code>OnEnable</code>, é obrigatório desassiná-lo no <code>OnDisable</code> ou <code>OnDestroy</code> para evitar vazamentos de memória e erros de NullReference.
             </div>
-
-            <p>Com esta arquitetura, qualquer coletável do cenário precisa apenas fazer:<br>
-            <code>GameManager.Instance.AddScore(10);</code></p>
-            <p>E ele sequer precisa saber se existe uma interface para o usuário.</p>
-
-            <div class="practice-box">
-                <h3>PRÁTICA 2: Coletáveis e Gatilhos de Pontuação</h3>
-                <p><strong>Objetivo:</strong> Fazer objetos do jogo enviarem sinais de pontuação.</p>
-                <ol>
-                    <li>Atualize seu <code>GameManager</code> para incluir a variável de <code>Score</code>, o evento <code>OnScoreChanged</code> e o método <code>AddScore(int amount)</code>.</li>
-                    <li>Crie um objeto simples na cena (ex: um Cubo ou Esfera) para representar um item coletável (Moeda, Cristal).</li>
-                    <li>Certifique-se de que o Collider dele esteja marcado como "Is Trigger".</li>
-                    <li>Crie um script chamado <code>Collectible</code> e anexe a ele.</li>
-                    <li>No script <code>Collectible</code>, use a função <code>OnTriggerEnter(Collider other)</code> ou <code>OnTriggerEnter2D</code> (se estiver em 2D).</li>
-                    <li>Dentro da função, verifique se quem entrou foi o jogador (usando Tags ou comparando componentes).</li>
-                    <li>Chame <code>GameManager.Instance.AddScore(10)</code> e, em seguida, destrua o coletável com <code>Destroy(gameObject)</code>.</li>
-                </ol>
-                <p><em>Neste ponto, ao passar sobre o coletável, nada aparecerá na tela, mas internamente o GameManager está atualizando a pontuação.</em></p>
-            </div>
-        </section>
-
-        <section id="ui">
-            <h2>3. Interface do Usuário (UI) Simples</h2>
-            <p>A Unity possui um sistema poderoso chamado UGUI. Todo elemento de interface fica dentro de um componente chamado <code>Canvas</code>.</p>
-            <p>Para trabalhar com textos atualmente, o padrão da indústria é o pacote <strong>TextMeshPro</strong> (TMP), que utiliza Signed Distance Fields (SDF) para renderizar textos nítidos em qualquer resolução.</p>
-
-            <h3>3.1 Construindo a Hierarquia de UI</h3>
-            <p>Para exibir a pontuação, precisamos:</p>
-            <ol>
-                <li>Clicar com o botão direito na Hierarchy -> <code>UI</code> -> <code>Text - TextMeshPro</code>.</li>
-                <li>A Unity pode pedir para importar recursos essenciais do TMP. Clique em "Import TMP Essentials".</li>
-                <li>A Unity criará um <code>Canvas</code>, um <code>EventSystem</code> e o elemento de Texto.</li>
-                <li>Ajuste o Texto na janela do Canvas para ficar no canto superior da tela usando as "Anchors" (Âncoras) no RectTransform. As âncoras determinam como a UI se comporta em telas de proporções diferentes.</li>
-            </ol>
-            
-            <img src="placeholder.png" alt="Espaço para imagem: Janela do Canvas na Unity configurando TextMeshPro e âncoras">
-
-            <h3>3.2 O Ouvinte de Eventos (Observer Pattern na UI)</h3>
-            <p>Nossa UI precisa atualizar a tela quando a pontuação mudar. Para isso, criaremos um script para ouvir o evento do <code>GameManager</code>. Em C#, nos "inscrevemos" em um evento usando <code>+=</code> e nos "desinscrevemos" usando <code>-=</code>.</p>
-
-            <div class="alert">
-                <strong>Regra de Ouro:</strong> Se você assina um evento no <code>OnEnable</code>, DEVE desassiná-lo no <code>OnDisable</code> ou <code>OnDestroy</code>. Caso contrário, ocorrerão vazamentos de memória e erros de NullReference.
-            </div>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">using UnityEngine;
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">using UnityEngine;
 using TMPro; // Biblioteca do TextMeshPro
 
 public class UIManager : MonoBehaviour
@@ -460,32 +437,28 @@ public class UIManager : MonoBehaviour
         scoreText.text = "Score: " + newScore.ToString();
     }
 }</code></pre>
-            </div>
-
-            <div class="practice-box">
-                <h3>PRÁTICA 3: Exibindo a Pontuação</h3>
-                <p><strong>Objetivo:</strong> Ligar a Interface ao Sistema de Eventos.</p>
-                <ol>
-                    <li>Configure um Canvas e um TextMeshPro na cena como instruído acima.</li>
-                    <li>Crie o script <code>UIManager</code> com o código fornecido e anexe-o ao Canvas (ou a um GameManager de UI vazio no Canvas).</li>
-                    <li>Arraste o componente de TextMeshPro que você criou para o campo <code>scoreText</code> exposto no Inspector do <code>UIManager</code>.</li>
-                    <li>Teste o jogo: ao pegar o coletável criado na Prática 2, o texto na tela deve atualizar de forma instantânea, sem que o <code>Update()</code> esteja verificando a pontuação todo quadro. Essa é a eficiência da arquitetura por eventos!</li>
-                </ol>
-            </div>
-        </section>
-
-        <section id="condicoes">
-            <h2>4. Condições de Vitória e Derrota</h2>
-            <p>A essência de finalizar o ciclo (Game Loop) é verificar condições lógicas constantemente para alterar o estado do jogo e comunicar isso ao usuário.</p>
-
-            <h3>4.1 Lógica Condicional Centralizada</h3>
-            <p>Quais são as condições de derrota do seu protótipo? Caiu num buraco? A vida chegou a zero? O tempo acabou?<br>
+</div>
+<div class="practice-box">
+<h3>Mão na massa: Exibindo a Pontuação</h3>
+<p><strong>Objetivo:</strong> Ligar a Interface ao Sistema de Eventos.</p>
+<ol>
+<li>Configure um Canvas e um TextMeshPro na cena como instruído acima.</li>
+<li>Crie o script <code>UIManager</code> com o código fornecido e anexe-o ao Canvas (ou a um GameManager de UI vazio no Canvas).</li>
+<li>Arraste o componente de TextMeshPro que você criou para o campo <code>scoreText</code> exposto no Inspector do <code>UIManager</code>.</li>
+<li>Teste o jogo: ao pegar o coletável criado na Prática 2, o texto na tela deve atualizar de forma instantânea, sem que o <code>Update()</code> esteja verificando a pontuação todo quadro. Essa é a eficiência da arquitetura por eventos!</li>
+</ol>
+</div>
+</section>
+<section id="condicoes">
+<h2>4. Condições de Vitória e Derrota</h2>
+<p>A essência de finalizar o ciclo (Game Loop) é verificar condições lógicas constantemente para alterar o estado do jogo e comunicar isso ao usuário.</p>
+<h3>4.1 Lógica Condicional Centralizada</h3>
+<p>Quais são as condições de derrota do seu protótipo? Caiu num buraco? A vida chegou a zero? O tempo acabou?<br/>
             Quais são as condições de vitória? Derrotou o chefe? Coletou 100 moedas? Cruzou o trigger final?</p>
-            <p>Dentro do <code>GameManager</code>, podemos estruturar métodos específicos que tratam essas transições.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">public event Action OnGameOver;
+<p>Dentro do <code>GameManager</code>, podemos estruturar métodos específicos que tratam essas transições.</p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">public event Action OnGameOver;
 public event Action OnVictory;
 
 public void TriggerGameOver()
@@ -511,90 +484,72 @@ public void TriggerVictory()
     Time.timeScale = 0f;
     OnVictory?.Invoke();
 }</code></pre>
-            </div>
-
-            <p>O uso de <code>Time.timeScale = 0f;</code> congela simulações de física e funções como <code>Update</code> que dependem de <code>Time.deltaTime</code>. Mas note: funções que usam <code>Time.unscaledDeltaTime</code> continuarão rodando, o que é útil para animar menus de pause!</p>
-
-            <h3>4.2 Verificação Contínua (Update vs Event Driven)</h3>
-            <p>Existem duas formas de checar a vitória/derrota.</p>
-            
-            <p><strong>Forma Reativa (Recomendada, Event-Driven):</strong><br>
+</div>
+<p>O uso de <code>Time.timeScale = 0f;</code> congela simulações de física e funções como <code>Update</code> que dependem de <code>Time.deltaTime</code>. Mas note: funções que usam <code>Time.unscaledDeltaTime</code> continuarão rodando, o que é útil para animar menus de pause!</p>
+<h3>4.2 Verificação Contínua (Update vs Event Driven)</h3>
+<p>Existem duas formas de checar a vitória/derrota.</p>
+<p><strong>Forma Reativa (Recomendada, Event-Driven):</strong><br/>
             Avalia-se a condição apenas quando os dados mudam. Exemplo: se a vitória for por alcançar 50 pontos, a checagem deve ocorrer apenas DENTRO do método <code>AddScore</code>. Se for zero vida do jogador, o script do jogador chama <code>GameManager.Instance.TriggerGameOver()</code> no momento exato em que ele toma dano letal.</p>
-
-            <p><strong>Forma Ativa (Polling via Update):</strong><br>
+<p><strong>Forma Ativa (Polling via Update):</strong><br/>
             Verifica em todos os quadros se a condição foi atingida.</p>
-
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">private void Update()
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">private void Update()
 {
-    if (CurrentState == GameState.Playing && Score >= 50)
+    if (CurrentState == GameState.Playing &amp;&amp; Score &gt;= 50)
     {
         TriggerVictory();
     }
 }</code></pre>
-            </div>
-            
-            <p>Isso é útil quando a condição está ligada a tempo contínuo (ex: sobreviver por 60 segundos), mas evite para variáveis discretas como pontuação para poupar processamento.</p>
-
-            <div class="practice-box">
-                <h3>PRÁTICA 4: Finalizando a Sessão</h3>
-                <p><strong>Objetivo:</strong> Disparar o Game Over e a Vitória.</p>
-                <ol>
-                    <li>No seu <code>GameManager</code>, adicione os métodos <code>TriggerGameOver</code> e <code>TriggerVictory</code>, junto com seus eventos correspondentes.</li>
-                    <li>Adicione uma checagem em <code>AddScore</code>: se o Score alcançar ou passar de 50 pontos, chame <code>TriggerVictory()</code>. (Para testar, coloque 5 coletáveis na cena).</li>
-                    <li>Crie um objeto cubo gigante na parte inferior da cena chamado "KillZone" com um Collider marcado como Trigger.</li>
-                    <li>Crie um script <code>KillZone</code> e anexe ao objeto. Quando o jogador (identificado por tag) colidir, o script deve chamar <code>GameManager.Instance.TriggerGameOver()</code>.</li>
-                    <li>No script <code>UIManager</code>, crie dois novos painéis de UI (objetos de painel contendo textos "Você Venceu!" e "Fim de Jogo") e referencie-os como <code>GameObject victoryPanel</code> e <code>GameObject gameOverPanel</code>.</li>
-                    <li>Crie funções no UIManager para assinar os eventos <code>OnVictory</code> e <code>OnGameOver</code>, ativando os respectivos painéis (<code>victoryPanel.SetActive(true)</code>).</li>
-                </ol>
-            </div>
-            <img src="placeholder.png" alt="Espaço para imagem: Painéis de Vitória e Derrota na UI">
-        </section>
-
-        <section id="fluxo">
-            <h2>5. Estruturação Completa e o Fluxo de Classes</h2>
-            <p>Para solidificar o entendimento, veja o fluxo de comunicação ideal desenhado nesta aula:</p>
-            <ol>
-                <li><strong>Player/Collectible/Killzone</strong>: Detectam colisões mecânicas e informam o GameManager sobre ações relevantes (dano, ponto).</li>
-                <li><strong>GameManager</strong>: Processa a informação, ajusta os valores lógicos abstratos (Score, State) e dispara eventos (<code>Action</code>) para notificar o restante do sistema.</li>
-                <li><strong>UIManager</strong>: Apenas aguarda instruções. Quando recebe o sinal, atualiza os visuais baseados nos novos dados.</li>
-            </ol>
-            <p>Esta separação clara garante que seu protótipo possa escalar. Se no futuro você quiser adicionar efeitos visuais quando o jogador ganha, você apenas cria um script <code>EffectsManager</code> que também escuta o evento <code>OnVictory</code>, sem precisar alterar NADA no código de quem gerou a vitória. O princípio SOLID conhecido como <strong>Open-Closed Principle</strong> começa a ser vislumbrado aqui.</p>
-        </section>
-
-        <section id="desafio">
-            <h2>Desafio Final</h2>
-            <p>Este desafio final unirá tudo o que foi visto nas últimas 4 horas e adicionará um elemento de Pesquisa Independente vital para qualquer programador e technical designer.</p>
-            
-            <p><strong>Requisitos do Desafio:</strong></p>
-            <ol>
-                <li>Crie uma cena limpa. Estruture um Player simples que se move (um Cubo já serve).</li>
-                <li>Espalhe "Moedas" pela fase. Defina que o objetivo para a vitória seja coletar 100 pontos.</li>
-                <li>Coloque inimigos (obstáculos estáticos com a Tag "Enemy") ou precipícios que acarretam Derrota caso o jogador colida com eles.</li>
-                <li>A UI deve ter o Score no canto e painéis de Vitória/Derrota inicialmente desativados que aparecem no momento correto. O tempo do jogo deve parar (<code>Time.timeScale = 0</code>).</li>
-                <li><strong>PESQUISA E INVESTIGAÇÃO (Novo Conceito):</strong> Nos painéis de Vitória e Derrota, deve haver um botão "Restart". 
+</div>
+<p>Isso é útil quando a condição está ligada a tempo contínuo (ex: sobreviver por 60 segundos), mas evite para variáveis discretas como pontuação para poupar processamento.</p>
+<div class="practice-box">
+<h3>Mão na massa: Finalizando a Sessão</h3>
+<p><strong>Objetivo:</strong> Disparar o Game Over e a Vitória.</p>
+<ol>
+<li>No seu <code>GameManager</code>, adicione os métodos <code>TriggerGameOver</code> e <code>TriggerVictory</code>, junto com seus eventos correspondentes.</li>
+<li>Adicione uma checagem em <code>AddScore</code>: se o Score alcançar ou passar de 50 pontos, chame <code>TriggerVictory()</code>. (Para testar, coloque 5 coletáveis na cena).</li>
+<li>Crie um objeto cubo gigante na parte inferior da cena chamado "KillZone" com um Collider marcado como Trigger.</li>
+<li>Crie um script <code>KillZone</code> e anexe ao objeto. Quando o jogador (identificado por tag) colidir, o script deve chamar <code>GameManager.Instance.TriggerGameOver()</code>.</li>
+<li>No script <code>UIManager</code>, crie dois novos painéis de UI (objetos de painel contendo textos "Você Venceu!" e "Fim de Jogo") e referencie-os como <code>GameObject victoryPanel</code> e <code>GameObject gameOverPanel</code>.</li>
+<li>Crie funções no UIManager para assinar os eventos <code>OnVictory</code> e <code>OnGameOver</code>, ativando os respectivos painéis (<code>victoryPanel.SetActive(true)</code>).</li>
+</ol>
+</div>
+<img alt="Espaço para imagem: Painéis de Vitória e Derrota na UI" src="paineis_vitoria_e_derrota.png"/>
+</section>
+<section id="fluxo">
+<h2>5. Estruturação Completa e o Fluxo de Classes</h2>
+<p>Para solidificar o entendimento, veja o fluxo de comunicação ideal implementado:</p>
+<ol>
+<li><strong>Player/Collectible/Killzone</strong>: Detectam colisões mecânicas e informam o GameManager sobre ações relevantes (dano, ponto).</li>
+<li><strong>GameManager</strong>: Processa a informação, ajusta os valores lógicos abstratos (Score, State) e dispara eventos (<code>Action</code>) para notificar o restante do sistema.</li>
+<li><strong>UIManager</strong>: Apenas aguarda instruções. Quando recebe o sinal, atualiza os visuais baseados nos novos dados.</li>
+</ol>
+<p>Esta separação clara garante que seu protótipo possa escalar. Se no futuro você quiser adicionar efeitos visuais quando o jogador ganha, você apenas cria um script <code>EffectsManager</code> que também escuta o evento <code>OnVictory</code>, sem precisar alterar NADA no código de quem gerou a vitória. O princípio SOLID conhecido como <strong>Open-Closed Principle</strong> começa a ser vislumbrado aqui.</p>
+</section>
+<section id="desafio">
+<h2>6. Mão na massa: Implementação Completa</h2>
+<p>Implementação integrada dos sistemas de pontuação e estados.</p>
+<p><strong>Requisitos:</strong></p>
+<ol>
+<li>Crie uma cena limpa. Estruture um Player que se move.</li>
+<li>Espalhe objetos coletáveis. Defina a vitória ao alcançar 100 pontos.</li>
+<li>Adicione obstáculos com a Tag "Enemy" ou zonas de queda que acionem o estado de derrota ao colidir.</li>
+<li>Configure a UI com o Score e painéis de Vitória/Derrota inicialmente ocultos, exibidos nos momentos correspondentes. O tempo de execução deve parar (<code>Time.timeScale = 0</code>).</li>
+<li><strong>Implementação de Reinício:</strong> Adicione um botão "Restart" nos painéis de Vitória e Derrota. 
                     <ul>
-                        <li>A sua missão de pesquisa é descobrir como utilizar a biblioteca <code>UnityEngine.SceneManagement</code> no seu UIManager.</li>
-                        <li>Programe uma função atrelada ao evento <code>OnClick</code> do botão da interface para <strong>recarregar a cena atual</strong>.</li>
-                        <li>Dica de pesquisa: Como ler a cena ativa no Unity e mandar carregar o índice dela mesma através do <code>SceneManager</code>.</li>
-                    </ul>
-                </li>
-            </ol>
-
-            <p>Tente desenvolver sozinho sem olhar a seção final. A depuração e a leitura da documentação oficial da Unity são as principais ferramentas de um desenvolvedor independente de sucesso.</p>
-        </section>
-
-        <section id="gabaritos">
-            <h2>[GABARITOS E RESOLUÇÕES]</h2>
-            <div class="alert">
-                <strong>AVISO: Não avance antes de tentar resolver os problemas por conta própria!</strong> A prática de bater a cabeça no código é parte fundamental da fixação neurológica da sintaxe e da lógica computacional.
-            </div>
-
-            <h3>Gabarito: Prática 1, 2 e 4 Integradas (O GameManager Completo)</h3>
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">using UnityEngine;
+<li>Utilize a biblioteca <code>UnityEngine.SceneManagement</code> no <code>UIManager</code>.</li>
+<li>Programe uma função no evento <code>OnClick</code> do botão para recarregar a cena atual através do <code>SceneManager</code>.</li>
+</ul>
+</li>
+</ol>
+</section>
+<section id="gabaritos">
+<h2>Resoluções</h2>
+<h3>Resolução: Estrutura do GameManager</h3>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">using UnityEngine;
 using System;
 
 public enum GameState { Menu, Playing, Paused, Victory, GameOver }
@@ -612,7 +567,7 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance != null && Instance != this)
+        if (Instance != null &amp;&amp; Instance != this)
         {
             Destroy(gameObject);
             return;
@@ -640,7 +595,7 @@ public class GameManager : MonoBehaviour
         Score += amount;
         OnScoreChanged?.Invoke(Score);
 
-        if (Score >= 50) // Condição da prática 4
+        if (Score &gt;= 50) // Condição da prática 4
         {
             TriggerVictory();
         }
@@ -664,12 +619,11 @@ public class GameManager : MonoBehaviour
         OnVictory?.Invoke();
     }
 }</code></pre>
-            </div>
-
-            <h3>Gabarito: Prática 3 e Pesquisa do Desafio Final (UIManager)</h3>
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">using UnityEngine;
+</div>
+<h3>Resolução: UIManager</h3>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement; // Importado para a pesquisa final
 
@@ -734,13 +688,12 @@ public class UIManager : MonoBehaviour
         SceneManager.LoadScene(currentScene.name); 
     }
 }</code></pre>
-            </div>
-
-            <h3>Gabarito: Coletáveis e KillZone</h3>
-            <p><strong>Collectible.cs:</strong></p>
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">using UnityEngine;
+</div>
+<h3>Resolução: Coletáveis e KillZone</h3>
+<p><strong>Collectible.cs:</strong></p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">using UnityEngine;
 
 public class Collectible : MonoBehaviour
 {
@@ -753,12 +706,11 @@ public class Collectible : MonoBehaviour
         }
     }
 }</code></pre>
-            </div>
-
-            <p><strong>KillZone.cs:</strong></p>
-            <div class="code-container">
-                <button class="copy-btn">Copiar</button>
-                <pre><code class="language-csharp">using UnityEngine;
+</div>
+<p><strong>KillZone.cs:</strong></p>
+<div class="code-container">
+<button class="copy-btn">Copiar</button>
+<pre><code class="language-csharp">using UnityEngine;
 
 public class KillZone : MonoBehaviour
 {
@@ -770,13 +722,11 @@ public class KillZone : MonoBehaviour
         }
     }
 }</code></pre>
-            </div>
-
-            <p>Com esta base, você transformou um ambiente 3D onde um boneco anda a esmo em uma experiência com regras fechadas de software interativo. Mantenha os conceitos de desacoplamento em mente; eles garantirão a evolução suave do seu protótipo rumo ao produto final.</p>
-        </section>
-    </main>
-
-    <script>
+</div>
+<p>A separação de responsabilidades através do desacoplamento permite a escalabilidade e a manutenção da arquitetura do projeto.</p>
+</section>
+</main>
+<script>
         // Copy to clipboard functionality
         document.querySelectorAll('.copy-btn').forEach(btn => {
             btn.addEventListener('click', () => {
