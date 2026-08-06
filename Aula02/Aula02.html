@@ -1,511 +1,780 @@
-<!DOCTYPE html>
+<!doctype html>
 
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Dominando a Interface da Unity</title>
-<style>
-        :root {
-            --bg-color: #0d0e15;
-            --text-color: #e0e0e0;
-            --accent-purple: #b026ff;
-            --accent-cyan: #00f3ff;
-            --glass-bg: rgba(20, 22, 35, 0.6);
-            --glass-border: rgba(255, 255, 255, 0.1);
-        }
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Dominando a Interface da Unity</title>
+    <style>
+      :root {
+        --bg-color: #0d0e15;
+        --text-color: #e0e0e0;
+        --accent-purple: #b026ff;
+        --accent-cyan: #00f3ff;
+        --glass-bg: rgba(20, 22, 35, 0.6);
+        --glass-border: rgba(255, 255, 255, 0.1);
+      }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            overflow-x: hidden;
-            display: flex;
-        }
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+        overflow-x: hidden;
+        display: flex;
+      }
 
-        /* Sidebar Navigation */
-        nav {
-            width: 280px;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border-right: 1px solid var(--glass-border);
-            padding: 2rem 1rem;
-            display: flex;
-            flex-direction: column;
-            z-index: 1000;
-        }
+      /* Sidebar Navigation */
+      nav {
+        width: 280px;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border-right: 1px solid var(--glass-border);
+        padding: 2rem 1rem;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+      }
 
-        .back-btn {
-            display: inline-block;
-            margin-bottom: 2rem;
-            padding: 0.8rem 1.5rem;
-            background: transparent;
-            color: var(--accent-cyan);
-            text-decoration: none;
-            border: 1px solid var(--accent-cyan);
-            border-radius: 5px;
-            text-align: center;
-            font-weight: bold;
-            transition: all 0.3s ease;
-            text-shadow: 0 0 5px var(--accent-cyan);
-            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
-        }
+      .back-btn {
+        display: inline-block;
+        margin-bottom: 2rem;
+        padding: 0.8rem 1.5rem;
+        background: transparent;
+        color: var(--accent-cyan);
+        text-decoration: none;
+        border: 1px solid var(--accent-cyan);
+        border-radius: 5px;
+        text-align: center;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        text-shadow: 0 0 5px var(--accent-cyan);
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+      }
 
-        .back-btn:hover {
-            background: var(--accent-cyan);
-            color: var(--bg-color);
-            box-shadow: 0 0 20px var(--accent-cyan);
-        }
+      .back-btn:hover {
+        background: var(--accent-cyan);
+        color: var(--bg-color);
+        box-shadow: 0 0 20px var(--accent-cyan);
+      }
 
-        nav ul {
-            list-style: none;
-            overflow-y: auto;
-        }
+      nav ul {
+        list-style: none;
+        overflow-y: auto;
+      }
 
-        nav ul li {
-            margin-bottom: 1rem;
-        }
+      nav ul li {
+        margin-bottom: 1rem;
+      }
 
-        nav ul li a {
-            color: var(--text-color);
-            text-decoration: none;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            display: block;
-            padding: 0.5rem;
-            border-radius: 4px;
-        }
+      nav ul li a {
+        color: var(--text-color);
+        text-decoration: none;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        display: block;
+        padding: 0.5rem;
+        border-radius: 4px;
+      }
 
-        nav ul li a:hover, nav ul li a.active {
-            color: var(--accent-purple);
-            background: rgba(176, 38, 255, 0.1);
-            text-shadow: 0 0 8px var(--accent-purple);
-        }
+      nav ul li a:hover,
+      nav ul li a.active {
+        color: var(--accent-purple);
+        background: rgba(176, 38, 255, 0.1);
+        text-shadow: 0 0 8px var(--accent-purple);
+      }
 
-        /* Main Content */
-        main {
-            margin-left: 280px;
-            width: calc(100% - 280px);
-            padding: 0 4rem;
-        }
+      /* Main Content */
+      main {
+        margin-left: 280px;
+        width: calc(100% - 280px);
+        padding: 0 4rem;
+      }
 
-        section {
-            min-height: 100vh;
-            padding: 4rem 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            border-bottom: 1px solid var(--glass-border);
-        }
+      section {
+        min-height: 100vh;
+        padding: 4rem 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border-bottom: 1px solid var(--glass-border);
+      }
 
-        h1, h2, h3, h4 {
-            color: #fff;
-            margin-bottom: 1.5rem;
-        }
+      h1,
+      h2,
+      h3,
+      h4 {
+        color: #fff;
+        margin-bottom: 1.5rem;
+      }
 
-        h1 {
-            font-size: 3rem;
-            color: var(--accent-cyan);
-            text-shadow: 0 0 15px var(--accent-cyan);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
+      h1 {
+        font-size: 3rem;
+        color: var(--accent-cyan);
+        text-shadow: 0 0 15px var(--accent-cyan);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
 
-        h2 {
-            font-size: 2.2rem;
-            color: var(--accent-purple);
-            text-shadow: 0 0 10px var(--accent-purple);
-            border-left: 4px solid var(--accent-cyan);
-            padding-left: 1rem;
-        }
+      h2 {
+        font-size: 2.2rem;
+        color: var(--accent-purple);
+        text-shadow: 0 0 10px var(--accent-purple);
+        border-left: 4px solid var(--accent-cyan);
+        padding-left: 1rem;
+      }
 
-        h3 {
-            font-size: 1.5rem;
-            color: var(--accent-cyan);
-            margin-top: 2rem;
-        }
+      h3 {
+        font-size: 1.5rem;
+        color: var(--accent-cyan);
+        margin-top: 2rem;
+      }
 
-        p, ul, ol {
-            margin-bottom: 1.5rem;
-            font-size: 1.1rem;
-        }
+      p,
+      ul,
+      ol {
+        margin-bottom: 1.5rem;
+        font-size: 1.1rem;
+      }
 
-        ul, ol {
-            padding-left: 2rem;
-        }
+      ul,
+      ol {
+        padding-left: 2rem;
+      }
 
-        li {
-            margin-bottom: 0.5rem;
-        }
+      li {
+        margin-bottom: 0.5rem;
+      }
 
-        strong {
-            color: var(--accent-cyan);
-        }
+      strong {
+        color: var(--accent-cyan);
+      }
 
-        code {
-            background-color: rgba(255, 255, 255, 0.1);
-            padding: 0.2rem 0.4rem;
-            border-radius: 4px;
-            color: var(--accent-purple);
-            font-family: monospace;
-        }
+      code {
+        background-color: rgba(255, 255, 255, 0.1);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        color: var(--accent-purple);
+        font-family: monospace;
+      }
 
-        pre {
-            background-color: rgba(0, 0, 0, 0.5);
-            padding: 1.5rem;
-            border-radius: 8px;
-            border: 1px solid var(--glass-border);
-            overflow-x: auto;
-            position: relative;
-            margin-bottom: 1.5rem;
-        }
-        
-        pre code {
-            background-color: transparent;
-            padding: 0;
-            color: #e0e0e0;
-        }
+      pre {
+        background-color: rgba(0, 0, 0, 0.5);
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 1px solid var(--glass-border);
+        overflow-x: auto;
+        position: relative;
+        margin-bottom: 1.5rem;
+      }
 
-        blockquote {
-            background: var(--glass-bg);
-            border-left: 4px solid var(--accent-purple);
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            border-radius: 0 8px 8px 0;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            backdrop-filter: blur(5px);
-        }
+      pre code {
+        background-color: transparent;
+        padding: 0;
+        color: #e0e0e0;
+      }
 
-        blockquote p:last-child {
-            margin-bottom: 0;
-        }
+      blockquote {
+        background: var(--glass-bg);
+        border-left: 4px solid var(--accent-purple);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border-radius: 0 8px 8px 0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(5px);
+      }
 
-        hr {
-            border: 0;
-            height: 1px;
-            background: linear-gradient(to right, transparent, var(--accent-purple), transparent);
-            margin: 3rem 0;
-        }
+      blockquote p:last-child {
+        margin-bottom: 0;
+      }
 
-        img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 8px;
-            margin: 2rem 0;
-            border: 2px solid var(--glass-border);
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
-            display: block;
-        }
+      hr {
+        border: 0;
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          var(--accent-purple),
+          transparent
+        );
+        margin: 3rem 0;
+      }
 
-        /* Reveal Animation */
-        .reveal {
-            opacity: 0;
-            transform: translateY(50px);
-            transition: all 0.8s ease-out;
-        }
+      img {
+        width: 50%;
+        height: auto;
+        border-radius: 8px;
+        margin: 2rem 0;
+        border: 2px solid var(--glass-border);
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        /* display: block; */
+      }
 
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
+      /* Reveal Animation */
+      .reveal {
+        opacity: 0;
+        transform: translateY(50px);
+        transition: all 0.8s ease-out;
+      }
 
-        /* Copy Button for Pre Blocks */
-        .copy-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: var(--accent-purple);
-            color: #fff;
-            border: none;
-            padding: 0.4rem 0.8rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            transition: background 0.3s ease;
-        }
+      .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
 
-        .copy-btn:hover {
-            background: var(--accent-cyan);
-            color: #000;
-        }
+      /* Copy Button for Pre Blocks */
+      .copy-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: var(--accent-purple);
+        color: #fff;
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        transition: background 0.3s ease;
+      }
 
-        /* Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--bg-color);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--accent-purple);
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--accent-cyan);
-        }
+      .copy-btn:hover {
+        background: var(--accent-cyan);
+        color: #000;
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-color);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--accent-purple);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-cyan);
+      }
     </style>
 
     <script>
-        (function() {
-            var unlockDate = new Date("2026-08-05T00:00:00");
-            var now = new Date();
-            if (now < unlockDate) {
-                document.documentElement.style.display = 'none';
-                window.onload = function() {
-                    document.body.innerHTML = `
+      (function () {
+        var unlockDate = new Date("2026-08-05T00:00:00");
+        var now = new Date();
+        if (now < unlockDate) {
+          document.documentElement.style.display = "none";
+          window.onload = function () {
+            document.body.innerHTML = `
                         <div style="height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #0d0e15; color: #e0e0e0; font-family: 'Inter', sans-serif;">
                             <h1 style="font-family: 'Orbitron', sans-serif; font-size: 3rem; color: #ff2a2a; margin-bottom: 20px; text-shadow: 0 0 10px #ff2a2a;">🔒 ACESSO NEGADO</h1>
                             <p style="font-size: 1.2rem; color: #00f3ff; margin-bottom: 30px;">Esta aula será liberada no dia 05/08/2026.</p>
                             <a href="../index.html" style="padding: 10px 20px; background: rgba(176, 38, 255, 0.2); border: 1px solid #b026ff; color: #fff; text-decoration: none; border-radius: 8px; transition: all 0.3s; cursor: pointer;">Voltar para o Início</a>
                         </div>
                     `;
-                    document.documentElement.style.display = 'block';
-                };
-            }
-        })();
+            document.documentElement.style.display =   "block"       };
+        }
+      })();
     </script>
-</head>
-<body>
-<nav>
-<a class="back-btn" href="../index.html">Voltar ao Início</a>
-<ul>
-<li><a href="#introducao">Introdução</a></li>
-<li><a href="#anatomia">1. Anatomia do Editor</a></li>
-<li><a href="#layouts">2. Configurando Layouts</a></li>
-<li><a href="#ambientes">3. Ambientes 2D vs 3D</a></li>
-<li><a href="#ecossistema">4. Asset Store e Package Manager</a></li>
-<li><a href="#prototipagem">5. Prototipagem Rápida</a></li>
-<li><a href="#desafio">Mão na massa</a></li>
-<li><a href="#gabaritos">Gabaritos e Resoluções</a></li>
-</ul>
-</nav>
-<main>
-<section id="introducao">
-<h1>Dominando a Interface da Unity: Ambientes 2D, 3D e a Asset Store</h1>
-<h2>Introdução</h2>
-<p>O Editor da Unity é o principal ambiente de trabalho e sua interface é modular, customizável e adaptável a diferentes fluxos. Compreender como cada janela opera e interage garante agilidade e eficiência técnica durante o desenvolvimento.</p>
-<p>A arquitetura difere entre os modos 2D e 3D, e o gerenciamento de pacotes externos é realizado utilizando a Asset Store e o Package Manager. A configuração de layouts e o uso de ferramentas de prototipagem otimizam a produção e a organização visual do projeto.</p>
-</section>
-<section id="anatomia">
-<h2>1. Anatomia do Editor: Janelas Principais</h2>
-<p>Ao criar um projeto, o Editor apresenta o layout padrão ("Default"), composto por diversas "Views" ou "Windows" (Janelas), cada uma com uma responsabilidade estrita na arquitetura da engine.</p>
-<h3>1.1. Hierarchy (Hierarquia)</h3>
-<p>A janela Hierarchy exibe a estrutura de dados atual da cena em formato de árvore. Cada item listado é um <code>GameObject</code>.</p>
-<img alt="Espaço para imagem - Hierarchy Window" src="hierarchy_window.png"/>
-<p><strong>Conceitos Críticos:</strong></p>
-<ul>
-<li><strong>Ordem e Dependência:</strong> A Hierarchy define o conceito de "Parent-Child" (Pai e Filho). Quando um GameObject é colocado dentro de outro, suas transformações (Posição, Rotação e Escala) passam a ser relativas ao pai, não mais ao mundo global.</li>
-<li><strong>Cenas Simultâneas:</strong> O carregamento de múltiplas cenas simultaneamente (Additive Scene Loading) é suportado. A Hierarchy reflete essa arquitetura exibindo divisores para cada cena ativa.</li>
-</ul>
-<blockquote>
-<p><strong>Mão na massa</strong></p>
-<p>Na aba Hierarchy, crie três GameObjects vazios (Right-Click -&gt; Create Empty). Nomeie-os como "A", "B" e "C". Arraste "B" para dentro de "A", e "C" para dentro de "B". Selecione "A" e mova-o na cena. Analise o que ocorre com os outros dois GameObjects e anote as observações.</p>
-</blockquote>
-<h3>1.2. Scene View</h3>
-<p>A Scene View é o ambiente de construção visual. Nela, atores são posicionados, câmeras ajustadas, colisores desenhados e o mundo é manipulado.</p>
-<img alt="Espaço para imagem - Scene View" src="scene_view.png"/>
-<p><strong>Ferramentas de Navegação:</strong></p>
-<ul>
-<li><strong>Pan (Mãozinha):</strong> Move a câmera pelo plano. (Atalho: Botão do meio do mouse).</li>
-<li><strong>Orbit (Órbita):</strong> Gira a visualização em torno de um pivô central. (Atalho: Alt + Botão esquerdo do mouse).</li>
-<li><strong>Zoom:</strong> Aproxima ou afasta a visão. (Atalho: Scroll do mouse ou Alt + Botão direito do mouse).</li>
-<li><strong>Flythrough Mode:</strong> Ao segurar o botão direito do mouse, as teclas W, A, S, D, Q, E navegam pelo cenário como em um jogo de tiro em primeira pessoa.</li>
-</ul>
-<h3>1.3. Game View</h3>
-<p>A Game View é a janela que renderiza o que a "Main Camera" enxerga. É a simulação exata da perspectiva do jogador.</p>
-<img alt="Espaço para imagem - Game View" src="game_view.png"/>
-<p><strong>Controles Avançados:</strong></p>
-<ul>
-<li><strong>Aspect Ratio / Resolution:</strong> Simula telas de diferentes proporções (16:9, 4:3, retratos de celulares). Isso garante que a Interface de Usuário (UI) seja responsiva.</li>
-<li><strong>Stats:</strong> Habilita um painel sobreposto exibindo métricas de desempenho em tempo real, como FPS (Frames Per Second), contagem de vértices e chamadas de renderização (Draw Calls).</li>
-<li><strong>Maximize On Play:</strong> Expande a janela para tela cheia automaticamente ao iniciar a simulação.</li>
-</ul>
-<h3>1.4. Inspector</h3>
-<p>O Inspector é o painel de propriedades. Quando um elemento é selecionado (um GameObject na Hierarchy ou um arquivo na Project Window), o Inspector exibe todos os componentes anexados a ele e seus parâmetros públicos.</p>
-<img alt="Espaço para imagem - Inspector Window" src="inspector_window.png"/>
-<p>Se um GameObject for selecionado, o Inspector mostra, no mínimo, o componente <code>Transform</code>. Se for uma imagem, mostra o componente <code>Sprite Renderer</code> (no 2D) ou configurações de importação de textura.</p>
-<h3>1.5. Project Window</h3>
-<p>A Project Window reflete o diretório <code>Assets</code> no disco rígido. Todos os arquivos que compõem o jogo (scripts, modelos 3D, sons, texturas, cenas) ficam armazenados nela.</p>
-<img alt="Espaço para imagem - Project Window" src="project_window.png"/>
-<p><strong>Boas Práticas:</strong></p>
-<p>A organização estrutural é mandatória. Arquivos na raiz do diretório devem ser evitados. Crie diretórios segregados por tipo ou por módulo (ex: <code>Assets/Scripts</code>, <code>Assets/Prefabs/Enemies</code>).</p>
-</section>
-<section id="layouts">
-<h2>2. Configurando Layouts</h2>
-<p>O layout padrão da Unity é funcional, mas nem sempre eficiente para fluxos de trabalho específicos. É possível ancorar qualquer aba onde desejar e salvar essas configurações.</p>
-<h3>O Fluxo de Trabalho 2D e UI</h3>
-<p>Em projetos 2D ou de design de Interfaces, maximizar o espaço visual do plano cartesiano é necessário. Ter a Scene View e a Game View em abas separadas dificulta a visualização imediata do posicionamento.</p>
-<blockquote>
-<p><strong>Mão na massa</strong></p>
-<ol>
-<li>Clique e arraste a aba <code>Game</code> e solte-a na metade inferior ou lateral direita da tela, de modo que <code>Scene</code> e <code>Game</code> fiquem visíveis simultaneamente.</li>
-<li>Otimize o Inspector para que ele ocupe a coluna direita inteira.</li>
-<li>Na Project Window, clique nas opções (três pontos) no canto superior direito e mude o layout de "Two Column Layout" para "One Column Layout". Isso transforma a janela em uma lista hierárquica, facilitando a busca de arquivos.</li>
-<li>No canto superior direito do Editor, clique no menu dropdown "Layout" e selecione "Save Layout...". Nomeie como "Design 2D".</li>
-</ol>
-</blockquote>
-<h3>O Cenário 3D Complexo</h3>
-<p>Na construção de ambientes tridimensionais complexos, uma única visão de perspectiva pode distorcer a percepção de profundidade e o posicionamento exato dos objetos. Softwares de modelagem utilizam visões múltiplas para resolver essa questão.</p>
-<blockquote>
-<p><strong>Mão na massa</strong></p>
-<ol>
-<li>Retorne ao layout Default.</li>
-<li>Na aba de Layouts, selecione "4 Split".</li>
-<li>Observe a divisão da Scene View em quatro visões distintas: Top (Topo), Front (Frente), Right (Direita) e Perspective (Perspectiva Isométrica/Livre).</li>
-<li>Construa uma composição de cubos utilizando as visões ortográficas (Top, Front, Right) antes de verificar o alinhamento na visão Perspective.</li>
-</ol>
-</blockquote>
-</section>
-<section id="ambientes">
-<h2>3. Ambientes 2D vs 3D</h2>
-<p>A Unity é uma engine tridimensional. A seleção "2D" na criação de um projeto aplica predefinições para facilitar o fluxo de trabalho em duas dimensões, mantendo a estrutura central inalterada.</p>
-<h3>Modificações do Modo 2D</h3>
-<ol>
-<li><strong>Toggle 2D na Scene View:</strong> A Scene View é travada em visão frontal, removendo a distorção de perspectiva tridimensional (modo ortográfico). O eixo Z (profundidade) é ignorado visualmente, focando nos eixos X e Y.</li>
-<li><strong>Câmera Ortográfica:</strong> A <code>Main Camera</code> tem sua projeção alterada de <code>Perspective</code> para <code>Orthographic</code>. A câmera adota um formato de projeção em bloco retangular, onde objetos mais distantes mantêm a escala visual.</li>
-<li><strong>Iluminação:</strong> A luz direcional não é gerada inicialmente, e a iluminação global frequentemente fica desativada. As sprites não requerem sombreamento físico real a menos que haja especificações.</li>
-<li><strong>Importação de Imagens:</strong> Arquivos de imagem são importados como <code>Sprite (2D and UI)</code> automaticamente, em vez de <code>Texture</code>.</li>
-</ol>
-<p>A alternância do projeto entre o comportamento padrão 2D e 3D é realizada acessando <code>Edit &gt; Project Settings &gt; Editor</code> e modificando a opção "Default Behavior Mode".</p>
-<blockquote>
-<p><strong>Mão na massa</strong></p>
-<p>Em um projeto 3D, selecione a Main Camera na Hierarchy. No Inspector, altere a propriedade <code>Projection</code> no componente Camera, de <code>Perspective</code> para <code>Orthographic</code>. Posicione cubos em profundidades diferentes na cena. Observe o impacto na percepção visual da Game View.</p>
-</blockquote>
-</section>
-<section id="ecossistema">
-<h2>4. Asset Store e Package Manager</h2>
-<p>Dois sistemas expandem as capacidades do Editor: Asset Store e Package Manager.</p>
-<h3>4.1. Asset Store</h3>
-<p>A Asset Store é um mercado de recursos digitais, incluindo modelos 3D, bibliotecas de áudio, shaders, inteligência artificial e templates de projetos. A navegação ocorre pelo navegador web, enquanto a gestão e importação são feitas pelo Editor.</p>
-<h3>4.2. Package Manager</h3>
-<p>O Package Manager gerencia módulos e pacotes de software da Unity. Ele instala funcionalidades oficiais (como Cinemachine, Universal Render Pipeline) e pacotes de terceiros adquiridos na Asset Store.</p>
-<img alt="Espaço para imagem - Package Manager" src="package_manager.png"/>
-<p><strong>Tipos de Registros (Registries):</strong></p>
-<ul>
-<li><strong>Unity Registry:</strong> Módulos e ferramentas oficiais mantidos pela Unity.</li>
-<li><strong>In Project:</strong> Pacotes ativos no projeto atual.</li>
-<li><strong>My Assets:</strong> Recursos vinculados à conta Unity.</li>
-</ul>
-</section>
-<section id="prototipagem">
-<h2>5. Prototipagem Rápida (Greyboxing)</h2>
-<p>No design de fases (Level Design), "Greyboxing" ou "Whiteboxing" consiste em construir a estrutura com blocos simples antes da arte final. O ProBuilder é uma ferramenta oficial da Unity que permite criar geometria paramétrica complexa diretamente no Editor, eliminando a dependência inicial de softwares externos de modelagem.</p>
-<blockquote>
-<p><strong>Mão na massa</strong></p>
-<ol>
-<li>Acesse <code>Window &gt; Package Manager</code>.</li>
-<li>No menu dropdown "Packages: In Project", selecione "Packages: Unity Registry".</li>
-<li>Pesquise por <strong>ProBuilder</strong> e clique em <code>Install</code>.</li>
-<li>Após a instalação, navegue até <code>Tools &gt; ProBuilder &gt; ProBuilder Window</code>.</li>
-<li>Crie um <code>New Shape</code>. As ferramentas oferecem opções como escadas, cilindros e extrusões diretas.</li>
-</ol>
-</blockquote>
-</section>
-<section id="desafio">
-<h2>Mão na massa</h2>
-<p>A base de um projeto "2.5D" utiliza mecânicas físicas 3D, mas os personagens e itens coletáveis são <code>Sprites</code> bidimensionais alinhados ao cenário.</p>
-<ol>
-<li>Configure um layout híbrido que permita a edição precisa de terreno tridimensional com acesso rápido à janela de projetos. A Game View deve permanecer visível em resolução de 1920x1080.</li>
-<li>Crie uma estrutura de diretórios na Project Window contendo as pastas: Textures, 3DModels, Scripts, Prefabs e Scenes.</li>
-<li>Na aba Scene, adicione um cubo e redimensione-o para atuar como "Chão".</li>
-<li>Para que uma Sprite permaneça visível de frente para a câmera em um ambiente 3D, utiliza-se a técnica "Billboard". Pesquise sobre "Billboard script in Unity 3D". Descreva como a técnica atua matematicamente no componente Transform do objeto.</li>
-</ol>
-</section>
-<section id="gabaritos">
-<h2>Gabaritos e Resoluções</h2>
-<h3>Resolução da Prática 1</h3>
-<p>Quando GameObjects são dispostos hierarquicamente ("C" dentro de "B", "B" dentro de "A"), forma-se uma relação de parentesco. Ao mover o objeto "A" na cena, os objetos "B" e "C" herdam as transformações, acompanhando o distanciamento relativo e a rotação estabelecidos em relação ao pivô base.</p>
-<h3>Resolução da Prática 2</h3>
-<p>Alterar a projeção da câmera de <code>Perspective</code> para <code>Orthographic</code> anula a distorção de profundidade. Cubos posicionados distantes no eixo Z são apresentados com dimensões idênticas aos mais próximos na Game View, se tiverem a mesma escala (Scale). A tridimensionalidade visual sofre achatamento.</p>
-<h3>Resolução do Desafio</h3>
-<ol>
-<li><strong>Layout Híbrido:</strong> Mantenha o modo Default, arraste a Game View para dividir a tela horizontalmente com a Scene View. Defina a resolução da Game View para <code>1920x1080</code> (adicionando no ícone "+", se necessário). Transforme a Project Window para "One Column Layout" e alinhe-a ao lado do Inspector. Salve o layout como "Hybrid 2.5D".</li>
-<li><strong>Diretórios:</strong> Em <code>Assets</code>, acesse <code>Create &gt; Folder</code>. Gere as pastas: <code>Textures</code>, <code>3DModels</code>, <code>Scripts</code>, <code>Prefabs</code> e <code>Scenes</code>.</li>
-<li><strong>Chão:</strong> Vá em <code>Hierarchy &gt; 3D Object &gt; Cube</code>. No Inspector, ajuste o campo Scale no eixo X e Z para 10, gerando a plataforma.</li>
-<li><strong>Billboard:</strong> A técnica força o objeto 2D a acompanhar a posição e rotação da câmera. O script atualiza o componente <code>Transform</code> da Sprite fazendo-o apontar ("LookAt") para a câmera em todos os frames. As normais (direção da face) da Sprite alinham-se paralelamente ao vetor visual da câmera. O plano 2D não é enxergado pela lateral.</li>
-</ol>
-</section>
-</main>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
+  </head>
+  <body>
+    <nav>
+      <a class="back-btn" href="../index.html">Voltar ao Início</a>
+      <ul>
+        <li><a href="#introducao">Introdução</a></li>
+        <li><a href="#anatomias">1. Anatomia do Editor</a></li>
+        <li><a href="#layouts">2. Configurando Layouts</a></li>
+        <li><a href="#ambientes">3. Ambientes 2D vs 3D</a></li>
+        <li><a href="#ecossistema">4. Asset Store e Package Manager</a></li>
+        <li><a href="#prototipagem">5. Prototipagem Rápida</a></li>
+        <li><a href="#desafio">Mão na massa</a></li>
+        <li><a href="#gabaritos">Gabaritos e Resoluções</a></li>
+      </ul>
+    </nav>
+    <main>
+      <section id="introducao">
+        <h1>
+          Dominando a Interface da Unity: Ambientes 2D, 3D e a Asset Store
+        </h1>
+        <h2>Introdução</h2>
+        <p>
+          O Editor da Unity é o principal ambiente de trabalho e sua interface é
+          modular, customizável e adaptável a diferentes fluxos. Compreender
+          como cada janela opera e interage garante agilidade e eficiência
+          técnica durante o desenvolvimento.
+        </p>
+        <p>
+          A arquitetura difere entre os modos 2D e 3D, e o gerenciamento de
+          pacotes externos é realizado utilizando a Asset Store e o Package
+          Manager. A configuração de layouts e o uso de ferramentas de
+          prototipagem otimizam a produção e a organização visual do projeto.
+        </p>
+      </section>
+      <section id="anatomias">
+        <h2>1. Anatomia do Editor: Janelas Principais</h2>
+        <p>
+          Ao criar um projeto, o Editor apresenta o layout padrão ("Default"),
+          composto por diversas "Views" ou "Windows" (Janelas), cada uma com uma
+          responsabilidade estrita na arquitetura da engine.
+        </p>
+        <h3>1.1. Hierarchy (Hierarquia)</h3>
+        <p>
+          A janela Hierarchy exibe a estrutura de dados atual da cena em formato
+          de árvore. Cada item listado é um <code>GameObject</code>.
+        </p>
+        <img
+          alt="Espaço para imagem - Hierarchy Window"
+          src="hierarchy_window.png"
+        />
+        <p><strong>Conceitos Críticos:</strong></p>
+        <ul>
+          <li>
+            <strong>Ordem e Dependência:</strong> A Hierarchy define o conceito
+            de "Parent-Child" (Pai e Filho). Quando um GameObject é colocado
+            dentro de outro, suas transformações (Posição, Rotação e Escala)
+            passam a ser relativas ao pai, não mais ao mundo global.
+          </li>
+          <li>
+            <strong>Cenas Simultâneas:</strong> O carregamento de múltiplas
+            cenas simultaneamente (Additive Scene Loading) é suportado. A
+            Hierarchy reflete essa arquitetura exibindo divisores para cada cena
+            ativa.
+          </li>
+        </ul>
+        <blockquote>
+          <p><strong>Mão na massa</strong></p>
+          <p>
+            Na aba Hierarchy, crie três GameObjects vazios (Right-Click -&gt;
+            Create Empty). Nomeie-os como "A", "B" e "C". Arraste "B" para
+            dentro de "A", e "C" para dentro de "B". Selecione "A" e mova-o na
+            cena. Analise o que ocorre com os outros dois GameObjects e anote as
+            observações.
+          </p>
+        </blockquote>
+        <h3>1.2. Scene View</h3>
+        <p>
+          A Scene View é o ambiente de construção visual. Nela, atores são
+          posicionados, câmeras ajustadas, colisores desenhados e o mundo é
+          manipulado.
+        </p>
+        <img alt="Espaço para imagem - Scene View" src="scene_view.png" />
+        <p><strong>Ferramentas de Navegação:</strong></p>
+        <ul>
+          <li>
+            <strong>Pan (Mãozinha):</strong> Move a câmera pelo plano. (Atalho:
+            Botão do meio do mouse).
+          </li>
+          <li>
+            <strong>Orbit (Órbita):</strong> Gira a visualização em torno de um
+            pivô central. (Atalho: Alt + Botão esquerdo do mouse).
+          </li>
+          <li>
+            <strong>Zoom:</strong> Aproxima ou afasta a visão. (Atalho: Scroll
+            do mouse ou Alt + Botão direito do mouse).
+          </li>
+          <li>
+            <strong>Flythrough Mode:</strong> Ao segurar o botão direito do
+            mouse, as teclas W, A, S, D, Q, E navegam pelo cenário como em um
+            jogo de tiro em primeira pessoa.
+          </li>
+        </ul>
+        <h3>1.3. Game View</h3>
+        <p>
+          A Game View é a janela que renderiza o que a "Main Camera" enxerga. É
+          a simulação exata da perspectiva do jogador.
+        </p>
+        <img alt="Espaço para imagem - Game View" src="game_view.png" />
+        <p><strong>Controles Avançados:</strong></p>
+        <ul>
+          <li>
+            <strong>Aspect Ratio / Resolution:</strong> Simula telas de
+            diferentes proporções (16:9, 4:3, retratos de celulares). Isso
+            garante que a Interface de Usuário (UI) seja responsiva.
+          </li>
+          <li>
+            <strong>Stats:</strong> Habilita um painel sobreposto exibindo
+            métricas de desempenho em tempo real, como FPS (Frames Per Second),
+            contagem de vértices e chamadas de renderização (Draw Calls).
+          </li>
+          <li>
+            <strong>Maximize On Play:</strong> Expande a janela para tela cheia
+            automaticamente ao iniciar a simulação.
+          </li>
+        </ul>
+        <h3>1.4. Inspector</h3>
+        <p>
+          O Inspector é o painel de propriedades. Quando um elemento é
+          selecionado (um GameObject na Hierarchy ou um arquivo na Project
+          Window), o Inspector exibe todos os componentes anexados a ele e seus
+          parâmetros públicos.
+        </p>
+        <img
+          alt="Espaço para imagem - Inspector Window"
+          src="inspector_window.png"
+        />
+        <p>
+          Se um GameObject for selecionado, o Inspector mostra, no mínimo, o
+          componente <code>Transform</code>. Se for uma imagem, mostra o
+          componente <code>Sprite Renderer</code> (no 2D) ou configurações de
+          importação de textura.
+        </p>
+        <h3>1.5. Project Window</h3>
+        <p>
+          A Project Window reflete o diretório <code>Assets</code> no disco
+          rígido. Todos os arquivos que compõem o jogo (scripts, modelos 3D,
+          sons, texturas, cenas) ficam armazenados nela.
+        </p>
+        <img
+          alt="Espaço para imagem - Project Window"
+          src="project_window.png"
+        />
+        <p><strong>Boas Práticas:</strong></p>
+        <p>
+          A organização estrutural é mandatória. Arquivos na raiz do diretório
+          devem ser evitados. Crie diretórios segregados por tipo ou por módulo
+          (ex: <code>Assets/Scripts</code>,
+          <code>Assets/Prefabs/Enemies</code>).
+        </p>
+      </section>
+      <section id="layouts">
+        <h2>2. Configurando Layouts</h2>
+        <p>
+          O layout padrão da Unity é funcional, mas nem sempre eficiente para
+          fluxos de trabalho específicos. É possível ancorar qualquer aba onde
+          desejar e salvar essas configurações.
+        </p>
+        <h3>O Fluxo de Trabalho 2D e UI</h3>
+        <p>
+          Em projetos 2D ou de design de Interfaces, maximizar o espaço visual
+          do plano cartesiano é necessário. Ter a Scene View e a Game View em
+          abas separadas dificulta a visualização imediata do posicionamento.
+        </p>
+        <blockquote>
+          <p><strong>Mão na massa</strong></p>
+          <ol>
+            <li>
+              Clique e arraste a aba <code>Game</code> e solte-a na metade
+              inferior ou lateral direita da tela, de modo que
+              <code>Scene</code> e <code>Game</code> fiquem visíveis
+              simultaneamente.
+            </li>
+            <li>
+              Otimize o Inspector para que ele ocupe a coluna direita inteira.
+            </li>
+            <li>
+              Na Project Window, clique nas opções (três pontos) no canto
+              superior direito e mude o layout de "Two Column Layout" para "One
+              Column Layout". Isso transforma a janela em uma lista hierárquica,
+              facilitando a busca de arquivos.
+            </li>
+            <li>
+              No canto superior direito do Editor, clique no menu dropdown
+              "Layout" e selecione "Save Layout...". Nomeie como "Design 2D".
+            </li>
+          </ol>
+        </blockquote>
+        <h3>O Cenário 3D Complexo</h3>
+        <p>
+          Na construção de ambientes tridimensionais complexos, uma única visão
+          de perspectiva pode distorcer a percepção de profundidade e o
+          posicionamento exato dos objetos. Softwares de modelagem utilizam
+          visões múltiplas para resolver essa questão.
+        </p>
+        <blockquote>
+          <p><strong>Mão na massa</strong></p>
+          <ol>
+            <li>Retorne ao layout Default.</li>
+            <li>Na aba de Layouts, selecione "4 Split".</li>
+            <li>
+              Observe a divisão da Scene View em quatro visões distintas: Top
+              (Topo), Front (Frente), Right (Direita) e Perspective (Perspectiva
+              Isométrica/Livre).
+            </li>
+            <li>
+              Construa uma composição de cubos utilizando as visões ortográficas
+              (Top, Front, Right) antes de verificar o alinhamento na visão
+              Perspective.
+            </li>
+          </ol>
+        </blockquote>
+      </section>
+      <section id="ambientes">
+        <h2>3. Ambientes 2D vs 3D</h2>
+        <p>
+          A Unity é uma engine tridimensional. A seleção "2D" na criação de um
+          projeto aplica predefinições para facilitar o fluxo de trabalho em
+          duas dimensões, mantendo a estrutura central inalterada.
+        </p>
+        <h3>Modificações do Modo 2D</h3>
+        <ol>
+          <li>
+            <strong>Toggle 2D na Scene View:</strong> A Scene View é travada em
+            visão frontal, removendo a distorção de perspectiva tridimensional
+            (modo ortográfico). O eixo Z (profundidade) é ignorado visualmente,
+            focando nos eixos X e Y.
+          </li>
+          <li>
+            <strong>Câmera Ortográfica:</strong> A <code>Main Camera</code> tem
+            sua projeção alterada de <code>Perspective</code> para
+            <code>Orthographic</code>. A câmera adota um formato de projeção em
+            bloco retangular, onde objetos mais distantes mantêm a escala
+            visual.
+          </li>
+          <li>
+            <strong>Iluminação:</strong> A luz direcional não é gerada
+            inicialmente, e a iluminação global frequentemente fica desativada.
+            As sprites não requerem sombreamento físico real a menos que haja
+            especificações.
+          </li>
+          <li>
+            <strong>Importação de Imagens:</strong> Arquivos de imagem são
+            importados como <code>Sprite (2D and UI)</code> automaticamente, em
+            vez de <code>Texture</code>.
+          </li>
+        </ol>
+        <p>
+          A alternância do projeto entre o comportamento padrão 2D e 3D é
+          realizada acessando
+          <code>Edit &gt; Project Settings &gt; Editor</code> e modificando a
+          opção "Default Behavior Mode".
+        </p>
+        <blockquote>
+          <p><strong>Mão na massa</strong></p>
+          <p>
+            Em um projeto 3D, selecione a Main Camera na Hierarchy. No
+            Inspector, altere a propriedade <code>Projection</code> no
+            componente Camera, de <code>Perspective</code> para
+            <code>Orthographic</code>. Posicione cubos em profundidades
+            diferentes na cena. Observe o impacto na percepção visual da Game
+            View.
+          </p>
+        </blockquote>
+      </section>
+      <section id="ecossistema">
+        <h2>4. Asset Store e Package Manager</h2>
+        <p>
+          Dois sistemas expandem as capacidades do Editor: Asset Store e Package
+          Manager.
+        </p>
+        <h3>4.1. Asset Store</h3>
+        <p>
+          A Asset Store é um mercado de recursos digitais, incluindo modelos 3D,
+          bibliotecas de áudio, shaders, inteligência artificial e templates de
+          projetos. A navegação ocorre pelo navegador web, enquanto a gestão e
+          importação são feitas pelo Editor.
+        </p>
+        <h3>4.2. Package Manager</h3>
+        <p>
+          O Package Manager gerencia módulos e pacotes de software da Unity. Ele
+          instala funcionalidades oficiais (como Cinemachine, Universal Render
+          Pipeline) e pacotes de terceiros adquiridos na Asset Store.
+        </p>
+        <img
+          alt="Espaço para imagem - Package Manager"
+          src="package_manager.png"
+        />
+        <p><strong>Tipos de Registros (Registries):</strong></p>
+        <ul>
+          <li>
+            <strong>Unity Registry:</strong> Módulos e ferramentas oficiais
+            mantidos pela Unity.
+          </li>
+          <li><strong>In Project:</strong> Pacotes ativos no projeto atual.</li>
+          <li>
+            <strong>My Assets:</strong> Recursos vinculados à conta Unity.
+          </li>
+        </ul>
+      </section>
+      <section id="prototipagem">
+        <h2>5. Prototipagem Rápida (Greyboxing)</h2>
+        <p>
+          No design de fases (Level Design), "Greyboxing" ou "Whiteboxing"
+          consiste em construir a estrutura com blocos simples antes da arte
+          final. O ProBuilder é uma ferramenta oficial da Unity que permite
+          criar geometria paramétrica complexa diretamente no Editor, eliminando
+          a dependência inicial de softwares externos de modelagem.
+        </p>
+        <blockquote>
+          <p><strong>Mão na massa</strong></p>
+          <ol>
+            <li>Acesse <code>Window &gt; Package Manager</code>.</li>
+            <li>
+              No menu dropdown "Packages: In Project", selecione "Packages:
+              Unity Registry".
+            </li>
+            <li>
+              Pesquise por <strong>ProBuilder</strong> e clique em
+              <code>Install</code>.
+            </li>
+            <li>
+              Após a instalação, navegue até
+              <code>Tools &gt; ProBuilder &gt; ProBuilder Window</code>.
+            </li>
+            <li>
+              Crie um <code>New Shape</code>. As ferramentas oferecem opções
+              como escadas, cilindros e extrusões diretas.
+            </li>
+          </ol>
+        </blockquote>
+      </section>
+      <section id="desafio">
+        <h2>Mão na massa</h2>
+        <p>
+          A base de um projeto "2.5D" utiliza mecânicas físicas 3D, mas os
+          personagens e itens coletáveis são <code>Sprites</code> bidimensionais
+          alinhados ao cenário.
+        </p>
+        <ol>
+          <li>
+            Configure um layout híbrido que permita a edição precisa de terreno
+            tridimensional com acesso rápido à janela de projetos. A Game View
+            deve permanecer visível em resolução de 1920x1080.
+          </li>
+          <li>
+            Crie uma estrutura de diretórios na Project Window contendo as
+            pastas: Textures, 3DModels, Scripts, Prefabs e Scenes.
+          </li>
+          <li>
+            Na aba Scene, adicione um cubo e redimensione-o para atuar como
+            "Chão".
+          </li>
+          <li>
+            Para que uma Sprite permaneça visível de frente para a câmera em um
+            ambiente 3D, utiliza-se a técnica "Billboard". Pesquise sobre
+            "Billboard script in Unity 3D". Descreva como a técnica atua
+            matematicamente no componente Transform do objeto.
+          </li>
+        </ol>
+      </section>
+      <section id="gabaritos">
+        <h2>Gabaritos e Resoluções</h2>
+        <h3>Resolução da Prática 1</h3>
+        <p>
+          Quando GameObjects são dispostos hierarquicamente ("C" dentro de "B",
+          "B" dentro de "A"), forma-se uma relação de parentesco. Ao mover o
+          objeto "A" na cena, os objetos "B" e "C" herdam as transformações,
+          acompanhando o distanciamento relativo e a rotação estabelecidos em
+          relação ao pivô base.
+        </p>
+        <h3>Resolução da Prática 2</h3>
+        <p>
+          Alterar a projeção da câmera de <code>Perspective</code> para
+          <code>Orthographic</code> anula a distorção de profundidade. Cubos
+          posicionados distantes no eixo Z são apresentados com dimensões
+          idênticas aos mais próximos na Game View, se tiverem a mesma escala
+          (Scale). A tridimensionalidade visual sofre achatamento.
+        </p>
+        <h3>Resolução do Desafio</h3>
+        <ol>
+          <li>
+            <strong>Layout Híbrido:</strong> Mantenha o modo Default, arraste a
+            Game View para dividir a tela horizontalmente com a Scene View.
+            Defina a resolução da Game View para
+            <code>1920x1080</code> (adicionando no ícone "+", se necessário).
+            Transforme a Project Window para "One Column Layout" e alinhe-a ao
+            lado do Inspector. Salve o layout como "Hybrid 2.5D".
+          </li>
+          <li>
+            <strong>Diretórios:</strong> Em <code>Assets</code>, acesse
+            <code>Create &gt; Folder</code>. Gere as pastas:
+            <code>Textures</code>, <code>3DModels</code>, <code>Scripts</code>,
+            <code>Prefabs</code> e <code>Scenes</code>.
+          </li>
+          <li>
+            <strong>Chão:</strong> Vá em
+            <code>Hierarchy &gt; 3D Object &gt; Cube</code>. No Inspector,
+            ajuste o campo Scale no eixo X e Z para 10, gerando a plataforma.
+          </li>
+          <li>
+            <strong>Billboard:</strong> A técnica força o objeto 2D a acompanhar
+            a posição e rotação da câmera. O script atualiza o componente
+            <code>Transform</code> da Sprite fazendo-o apontar ("LookAt") para a
+            câmera em todos os frames. As normais (direção da face) da Sprite
+            alinham-se paralelamente ao vetor visual da câmera. O plano 2D não é
+            enxergado pela lateral.
+          </li>
+        </ol>
+      </section>
+    </main>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
         // Intersection Observer for scroll reveal and active nav
-        const reveals = document.querySelectorAll('.reveal');
-        const navLinks = document.querySelectorAll('nav ul li a');
-        const sections = document.querySelectorAll('section');
+        const reveals = document.querySelectorAll(".reveal");
+        const navLinks = document.querySelectorAll("nav ul li a");
+        const sections = document.querySelectorAll("section");
 
         const observerOptions = {
-            root: null,
-            rootMargin: '0px',
-            threshold: 0.2
+          root: null,
+          rootMargin: "0px",
+          threshold: 0.2,
         };
 
         const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                    
-                    // Update navigation highlighting
-                    const id = entry.target.getAttribute('id');
-                    navLinks.forEach(link => {
-                        link.classList.remove('active');
-                        if (link.getAttribute('href') === `#${id}`) {
-                            link.classList.add('active');
-                        }
-                    });
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("active");
+
+              // Update navigation highlighting
+              const id = entry.target.getAttribute("id");
+              navLinks.forEach((link) => {
+                link.classList.remove("active");
+                if (link.getAttribute("href") === `#${id}`) {
+                  link.classList.add("active");
                 }
-            });
+              });
+            }
+          });
         }, observerOptions);
 
-        sections.forEach(section => {
-            section.classList.add('reveal');
-            observer.observe(section);
+        sections.forEach((section) => {
+          section.classList.add("reveal");
+          observer.observe(section);
         });
 
         // Smooth scrolling for navigation links
-        navLinks.forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href').substring(1);
-                const targetSection = document.getElementById(targetId);
-                if (targetSection) {
-                    window.scrollTo({
-                        top: targetSection.offsetTop,
-                        behavior: 'smooth'
-                    });
-                }
-            });
+        navLinks.forEach((link) => {
+          link.addEventListener("click", function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute("href").substring(1);
+            const targetSection = document.getElementById(targetId);
+            if (targetSection) {
+              window.scrollTo({
+                top: targetSection.offsetTop,
+                behavior: "smooth",
+              });
+            }
+          });
         });
 
         // Copy button logic for pre blocks (if any are added in the future)
-        const preBlocks = document.querySelectorAll('pre');
-        preBlocks.forEach(pre => {
-            const button = document.createElement('button');
-            button.className = 'copy-btn';
-            button.innerText = 'Copiar';
-            pre.appendChild(button);
+        const preBlocks = document.querySelectorAll("pre");
+        preBlocks.forEach((pre) => {
+          const button = document.createElement("button");
+          button.className = "copy-btn";
+          button.innerText = "Copiar";
+          pre.appendChild(button);
 
-            button.addEventListener('click', () => {
-                const code = pre.querySelector('code').innerText;
-                navigator.clipboard.writeText(code).then(() => {
-                    button.innerText = 'Copiado!';
-                    setTimeout(() => {
-                        button.innerText = 'Copiar';
-                    }, 2000);
-                });
+          button.addEventListener("click", () => {
+            const code = pre.querySelector("code").innerText;
+            navigator.clipboard.writeText(code).then(() => {
+              button.innerText = "Copiado!";
+              setTimeout(() => {
+                button.innerText = "Copiar";
+              }, 2000);
             });
+          });
         });
-    });
-</script>
-</body>
+      });
+    </script>
+  </body>
 </html>
