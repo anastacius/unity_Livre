@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 07: Elementos In-Game (Gráficos e Sons)</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 07</div>
+<h1>Aula 07: Elementos In-Game (Gráficos e Sons)</h1>
+<p>Nesta etapa do curso de Desenvolvimento de Jogos na Unity 6, avançaremos da manipulação estrutural de objetos para o aprimoramento da atmosfera do jogo. O foco central será a aplicação de elementos visuais e sonoros, compreendendo como materiais, iluminação e áudio interagem para construir a experiência do jogador. As etapas desenvolvidas aqui servirão como insumo prático fundamental para a construção do seu Projeto de UC.</p>
+</div>
+<div class="slide">
+<h2>Materiais e Texturas em GameObjects 3D</h2>
+<p>Quando um objeto 3D básico (como um Cubo ou uma Esfera) é adicionado à cena na Unity, ele apresenta uma aparência neutra. A customização dessa superfície é feita por meio dos Materiais. O Material define como a luz interage com o objeto, determinando cor, brilho, opacidade e textura.</p>
+<p><strong>Prática de Customização Visual:</strong></p>
+<ol>
+<li>
+<p>Na aba <strong>Project</strong>, clique com o botão direito em um espaço vazio e selecione <code>Create &gt; Material</code>.</p>
+</li>
+<li>
+<p>Nomeie o novo recurso de forma descritiva (por exemplo, "Material_Base").</p>
+</li>
+<li>
+<p>Com o material recém-criado selecionado, observe a aba <strong>Inspector</strong>. Localize a propriedade <strong>Albedo</strong> (ou <em>Base Map</em> caso utilize outros pipelines) e escolha uma nova cor na paleta correspondente.</p>
+</li>
+<li>
+<p>Arraste o material da aba <strong>Project</strong> e solte-o diretamente sobre um modelo 3D presente na aba <strong>Scene</strong> ou na <strong>Hierarchy</strong>. O objeto passará a refletir imediatamente as características do material.</p>
+</li>
+</ol>
+<h3>Manipulando Materiais via Código (C#)</h3>
+<p>Além de configurar pelo editor, você frequentemente precisará alterar o visual de um objeto durante a <em>gameplay</em> (por exemplo, quando o personagem recebe dano ou entra em um modo especial). Veja como alterar a cor do material via script:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class MudarCorObjeto : MonoBehaviour
+{
+    private Renderer objRenderer;
+
+    void Start()
+    {
+        // Obtém o componente Renderer anexado a este GameObject
+        objRenderer = GetComponent&lt;Renderer&gt;();
+    }
+
+    void Update()
+    {
+        // Muda a cor do material para vermelho ao pressionar a barra de espaço
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            if (objRenderer != null)
+            {
+                objRenderer.material.color = Color.red;
+            }
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>Comportamento da Luz na Cena</h2>
+<p>A percepção visual dos materiais no cenário depende diretamente do sistema de iluminação, que orienta o olhar do jogador e estabelece a profundidade espacial do ambiente.</p>
+<p><strong>Exploração de Fontes de Luz:</strong></p>
+<p>A cena padrão da Unity já inclui uma <strong>Directional Light</strong>. Esta fonte atua simulando a luz solar, iluminando todos os elementos da cena a partir de uma direção global, independentemente de sua posição física no ambiente.</p>
+<ul>
+<li>Selecione a Directional Light na <strong>Hierarchy</strong> e altere as propriedades de <strong>Color</strong> e <strong>Intensity</strong> no <strong>Inspector</strong>. Em seguida, utilize a ferramenta de rotação para observar ativamente como o ângulo de incidência modifica a projeção das sombras.</li>
+</ul>
+<p>Para simular fontes de luz locais, como lâmpadas, tochas ou fogueiras, utilizamos a <strong>Point Light</strong>. Ela emite luz de forma radial a partir de um centro fixo, apresentando uma intensidade que decai gradualmente com a distância.</p>
+<ul>
+<li>Adicione uma Point Light clicando com o botão direito na <strong>Hierarchy</strong> e navegando até <code>Light &gt; Point Light</code>. Posicione-a próxima a um objeto 3D e ajuste a propriedade <strong>Range</strong> para definir o raio de alcance da sua emissão luminosa.</li>
+</ul>
+<h3>Controle de Iluminação via Código (C#)</h3>
+<p>Para criar dinamismo, como um interruptor ou uma luz piscante de aviso, você pode acessar o componente de luz por código:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class ControleDeLuz : MonoBehaviour
+{
+    private Light fonteDeLuz;
+
+    void Start()
+    {
+        // Captura o componente Light deste objeto
+        fonteDeLuz = GetComponent&lt;Light&gt;();
+    }
+
+    void Update()
+    {
+        // Alterna a luz (liga/desliga) toda vez que a tecla L for pressionada
+        if (Input.GetKeyDown(KeyCode.L))
+        {
+            if (fonteDeLuz != null)
+            {
+                // Inverte o estado atual da propriedade 'enabled'
+                fonteDeLuz.enabled = !fonteDeLuz.enabled;
+            }
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>Estruturação de Áudio: Emissor e Ouvinte</h2>
+<p>A implementação sonora no motor da Unity funciona mediante a interação obrigatória entre dois componentes centrais: o elemento que reproduz o som e o elemento encarregado de captá-lo.</p>
+<ul>
+<li>
+<p><strong>AudioListener</strong>: Capta as ondas sonoras reproduzidas na cena, funcionando como os "ouvidos" do jogador. Por padrão, ele já está acoplado à <strong>Main Camera</strong>. É indispensável manter apenas um AudioListener ativo por cena para evitar conflitos de processamento.</p>
+</li>
+<li>
+<p><strong>AudioSource</strong>: Atua como o emissor sonoro. Este componente deve ser anexado a um GameObject presente na hierarquia do jogo.</p>
+</li>
+</ul>
+<p><strong>Implementação de Efeitos Sonoros:</strong></p>
+<ol>
+<li>
+<p>Selecione um GameObject na <strong>Hierarchy</strong>.</p>
+</li>
+<li>
+<p>No <strong>Inspector</strong>, utilize o botão <code>Add Component</code>, busque e adicione o <strong>Audio Source</strong>.</p>
+</li>
+<li>
+<p>Importe um arquivo de áudio arrastando-o do sistema operacional do seu computador para dentro da aba <strong>Project</strong>.</p>
+</li>
+<li>
+<p>No componente Audio Source, associe o arquivo recém-importado ao campo numérico/visual chamado <strong>AudioClip</strong>.</p>
+</li>
+<li>
+<p>Explore e altere as propriedades do emissor: ative <code>Play On Awake</code> para reprodução automática assim que a cena iniciar, e habilite a opção <code>Loop</code> para áudios que precisem ser contínuos, como trilhas musicais de fundo.</p>
+</li>
+</ol>
+<h3>Disparando Sons Globalmente via Código (C#)</h3>
+<p>Em jogos reais, os sons muitas vezes são controlados por scripts (por exemplo, ao derrotar um inimigo). Note o uso de <code>FindFirstObjectByType&lt;T&gt;</code>, o padrão atualizado e otimizado introduzido nas versões mais modernas, como a <strong>Unity 6</strong>, que substitui o antigo <code>FindObjectOfType</code>.</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class TocarSomGlobal : MonoBehaviour
+{
+    private AudioSource gerenciadorDeSom;
+
+    void Start()
+    {
+        // Unity 6: Busca na cena o primeiro objeto que possui um AudioSource ativo.
+        // O uso de FindFirstObjectByType garante uma busca otimizada e previne alertas de obsolescência.
+        gerenciadorDeSom = FindFirstObjectByType&lt;AudioSource&gt;();
+    }
+
+    void Update()
+    {
+        // Toca o som configurado no gerenciador ao pressionar a tecla S
+        if (Input.GetKeyDown(KeyCode.S))
+        {
+            if (gerenciadorDeSom != null)
+            {
+                gerenciadorDeSom.Play();
+            }
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>Desafios de Fixação</h2>
+<p>As propostas a seguir visam consolidar a aplicação dos conceitos explorados. Realize as implementações no editor antes de verificar os passos detalhados presentes no final deste documento.</p>
+<p><strong>Desafio 1: Composição e Iluminação de Cenário</strong></p>
+<ol>
+<li>
+<p>Insira três GameObjects 3D distintos (Cubo, Esfera e Cilindro) e posicione-os de forma alinhada na cena.</p>
+</li>
+<li>
+<p>Crie três Materiais diferentes com colorações distintas e aplique um material em cada objeto.</p>
+</li>
+<li>
+<p>Exclua a <code>Directional Light</code> da sua cena.</p>
+</li>
+<li>
+<p>Adicione uma <code>Point Light</code> centralizada entre os objetos. Regule sua cor, intensidade e alcance para iluminá-los de modo harmonioso.</p>
+</li>
+</ol>
+<p><strong>Desafio 2: Configuração de Trilha Contínua</strong></p>
+<ol>
+<li>
+<p>Importe uma trilha de áudio qualquer para a aba <strong>Project</strong>.</p>
+</li>
+<li>
+<p>Crie um objeto vazio (Empty GameObject) e nomeie-o "GerenciadorDeSom".</p>
+</li>
+<li>
+<p>Configure o componente adequado neste objeto para reproduzir a trilha automaticamente ao iniciar o jogo e mantê-la em repetição perpétua.</p>
+</li>
+<li>
+<p>Inicie o modo <em>Play</em> para verificar a constância e o volume do áudio aplicado.</p>
+</li>
+</ol>
+<p><br><br><br></p>
+</div>
+<div class="slide">
+<h2>[GABARITOS E RESOLUÇÕES]</h2>
+<p><strong>Resolução do Desafio 1: Composição e Iluminação de Cenário</strong></p>
+<ol>
+<li>
+<p><strong>Modelos:</strong> Na aba <em>Hierarchy</em>, clique com o botão direito do mouse e selecione <em>3D Object &gt; Cube</em>. Repita a operação para gerar a <em>Sphere</em> e o <em>Cylinder</em>. Utilize a ferramenta de movimentação (<em>Move Tool</em>, atalho W) para alinhá-los espacialmente.</p>
+</li>
+<li>
+<p><strong>Materiais:</strong> Na aba <em>Project</em>, clique com o botão direito e selecione <em>Create &gt; Material</em>. Crie três instâncias, acesse a aba <em>Inspector</em> de cada uma delas e modifique a cor clicando no campo <em>Albedo</em>. Arraste e solte cada material sobre o seu respectivo objeto 3D.</p>
+</li>
+<li>
+<p><strong>Luz Global:</strong> Selecione o objeto <em>Directional Light</em> na hierarquia e pressione a tecla <code>Delete</code> no seu teclado.</p>
+</li>
+<li>
+<p><strong>Luz Local:</strong> Na aba <em>Hierarchy</em>, clique com o botão direito e selecione <em>Light &gt; Point Light</em>. Posicione esta nova luz no centro do agrupamento de objetos. Altere as propriedades <em>Color</em>, <em>Range</em> e <em>Intensity</em> no <em>Inspector</em> de acordo com a estética desejada.</p>
+</li>
+</ol>
+<p><strong>Resolução do Desafio 2: Configuração de Trilha Contínua</strong></p>
+<ol>
+<li>
+<p><strong>Importação:</strong> Arraste o seu arquivo de áudio (formato mp3 ou wav) de uma pasta do seu sistema operacional diretamente para um espaço vazio da aba <em>Project</em> no editor da Unity.</p>
+</li>
+<li>
+<p><strong>Gerenciador:</strong> Na aba <em>Hierarchy</em>, clique com o botão direito e escolha <em>Create Empty</em>. No campo superior do <em>Inspector</em>, altere o nome do objeto para <code>GerenciadorDeSom</code> e confirme.</p>
+</li>
+<li>
+<p><strong>Áudio:</strong> Com o <code>GerenciadorDeSom</code> selecionado, acesse o <em>Inspector</em>, clique em <em>Add Component</em>, busque por <code>Audio Source</code> e o adicione. Arraste a trilha sonora presente na aba <em>Project</em> para o espaço denominado <strong>AudioClip</strong>. Certifique-se de marcar as opções <strong>Play On Awake</strong> e <strong>Loop</strong>.</p>
+</li>
+<li>
+<p><strong>Validação:</strong> Clique no botão de <em>Play</em> na interface superior da Unity. A simulação da cena iniciará e a música deverá ser reproduzida ininterruptamente.</p>
+</li>
+</ol>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

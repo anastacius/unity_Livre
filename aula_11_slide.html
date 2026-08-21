@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 11: Desenvolvimento do Protótipo</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 11</div>
+<h1>Aula 11: Desenvolvimento do Protótipo</h1>
+<p>Nesta 11ª aula do curso de Desenvolvimento de Jogos na Unity 6, avançamos para a consolidação dos sistemas estudados anteriormente: Física, Input (controles), Interface de Usuário (UI) e Lógica de Programação. O objetivo central é unir todos esses conceitos na construção da fundação do nosso Projeto de UC.</p>
+<p>Transformaremos mecânicas individuais em um protótipo jogável estruturado.</p>
+</div>
+<div class="slide">
+<h2>1. Unindo Todos os Conceitos (Física, Input, UI e Lógica)</h2>
+<p>O desenvolvimento na Unity 6 exige a conexão de diferentes camadas do motor gráfico. O fluxo básico de interação de um protótipo se estrutura da seguinte maneira:</p>
+<ol>
+<li>
+<p><strong>Input:</strong> O jogador aciona um comando (exemplo: Barra de Espaço).</p>
+</li>
+<li>
+<p><strong>Lógica e Física:</strong> O script processa esse Input e aplica uma força no jogador (via componente Rigidbody) para executar o salto.</p>
+</li>
+<li>
+<p><strong>Colisão (Física):</strong> O jogador sobrepõe a área de um objeto coletável. O script detecta essa colisão utilizando o método <code>OnTriggerEnter</code>.</p>
+</li>
+<li>
+<p><strong>Lógica de Jogo:</strong> O script do coletável sinaliza ao sistema central que a pontuação deve ser incrementada e destrói o objeto coletado.</p>
+</li>
+<li>
+<p><strong>UI (Interface de Usuário):</strong> O gerenciador atualiza a exibição de texto na tela para refletir a nova pontuação.</p>
+</li>
+</ol>
+<p>Para viabilizar a repetição e o controle eficiente de objetos na cena, como os coletáveis do exemplo acima, utilizaremos um recurso estrutural chamado <strong>Prefabs</strong>.</p>
+</div>
+<div class="slide">
+<h2>2. Prefabs e Instanciação via Script (Instantiate)</h2>
+<h3>Estruturação de Prefabs</h3>
+<p>Ao estruturar um ambiente com centenas de itens coletáveis, criar e configurar cada colisor, tag e material individualmente é inviável e dificulta a manutenção de design. </p>
+<p>Um <strong>Prefab</strong> (pré-fabricado) funciona como um molde de um GameObject. Ao configurar o objeto adequadamente na cena e arrastá-lo para a janela <strong>Project</strong>, ele é convertido em um Prefab, representado por um ícone azul. A partir deste ponto, o desenvolvedor pode inserir esse Prefab na cena múltiplas vezes. Qualquer alteração feita no molde (Prefab) será replicada automaticamente para todas as instâncias correspondentes na cena.</p>
+<h3>Instanciação via Script</h3>
+<p>A dinâmica de um jogo exige que elementos surjam durante a execução. Inimigos e itens podem ser gerados por eventos em vez de existirem desde o carregamento inicial da cena. Para gerar um Prefab através do código C#, utilizamos a função <code>Instantiate</code>.</p>
+<p><strong>Exemplo 1: Gerando ao iniciar a cena</strong></p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class CriadorDeMoeda : MonoBehaviour
+{
+    [Tooltip(&quot;Arraste o Prefab da Moeda aqui no Inspector&quot;)]
+    public GameObject prefabDaMoeda; 
+
+    private void Start()
+    {
+        // Instancia a moeda na posição exata deste objeto (transform.position)
+        // Quaternion.identity significa que o objeto não terá nenhuma rotação inicial
+        Instantiate(prefabDaMoeda, transform.position, Quaternion.identity);
+    }
+}
+
+
+</code></pre>
+<p><strong>Exemplo 2: Gerando a partir do Input do Jogador</strong>
+Conectando com o conceito de Input, você também pode criar objetos no momento em que uma tecla for pressionada:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class Atirador : MonoBehaviour
+{
+    public GameObject prefabProjetil;
+
+    private void Update()
+    {
+        // Se a barra de espaço for pressionada, cria o projétil
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            Instantiate(prefabProjetil, transform.position, Quaternion.identity);
+        }
+    }
+}
+
+
+</code></pre>
+<p><em>Atenção à Unity 6:</em> Após anexar os scripts a um objeto, é fundamental arrastar o Prefab da janela <em>Project</em> para o campo correspondente exposto no <em>Inspector</em>. Se isso não for feito, a Unity retornará um erro de alerta (ex: <code>UnassignedReferenceException</code>).</p>
+</div>
+<div class="slide">
+<h2>3. Lógica de Pontuação e Fim de Jogo</h2>
+<p>Para que um protótipo possua um ciclo de execução funcional, é necessário definir regras de avanço e interrupção. Essas regras são comumente centralizadas em um script gerenciador, geralmente nomeado como <strong>GameManager</strong>.</p>
+<p>A pontuação opera como uma variável do tipo número inteiro (<code>int</code>), inicializada em zero e incrementada por eventos específicos da cena.</p>
+<p>O estado de fim de jogo ocorre quando o jogador colide com um obstáculo ou atinge um limite espacial. Uma implementação funcional consiste em ativar um painel de interface (UI) oculto e interromper o processamento de tempo global.</p>
+<p>O tempo de simulação na Unity é controlado pela propriedade <code>Time.timeScale</code>:</p>
+<ul>
+<li>
+<p><code>Time.timeScale = 1f;</code> (Execução padrão)</p>
+</li>
+<li>
+<p><code>Time.timeScale = 0f;</code> (Pausa da simulação física e temporal)</p>
+</li>
+</ul>
+<p><strong>Exemplo Prático: Executando o Game Over</strong></p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class GerenciadorDeFimDeJogo : MonoBehaviour
+{
+    [Tooltip(&quot;Arraste o painel de Game Over da UI para cá&quot;)]
+    public GameObject painelGameOver;
+
+    public void GameOver()
+    {
+        // 1. Ativa a interface de derrota/fim de jogo
+        painelGameOver.SetActive(true);
+
+        // 2. Congela o tempo para parar movimentações e físicas
+        Time.timeScale = 0f;
+
+        Debug.Log(&quot;Fim de Jogo! Tempo pausado.&quot;);
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>4. Práticas</h2>
+<p>Implemente as rotinas abaixo no seu ambiente da Unity 6. Tente formular a lógica e construir os scripts por conta própria com os conhecimentos adquiridos antes de consultar as soluções.</p>
+<h3>Prática 1: Estruturando o Prefab de Coleta</h3>
+<ol>
+<li>
+<p>Crie uma primitiva 3D (Esfera ou Cubo) na Hierarquia e renomeie para "Moeda".</p>
+</li>
+<li>
+<p>Aplique um Material colorido ao objeto.</p>
+</li>
+<li>
+<p>No componente <em>Collider</em>, ative a propriedade <strong>Is Trigger</strong> para permitir a sobreposição espacial sem impacto físico rígido, habilitando a detecção programática.</p>
+</li>
+<li>
+<p>Arraste o objeto "Moeda" da aba <em>Hierarchy</em> para uma pasta de sua escolha na aba <em>Project</em>, convertendo-o em Prefab.</p>
+</li>
+<li>
+<p>Remova a instância original que restou na cena.</p>
+</li>
+</ol>
+<h3>Prática 2: Implementando a Pontuação com GameManager</h3>
+<ol>
+<li>
+<p>Crie um GameObject vazio na cena nomeado como "GameManager".</p>
+</li>
+<li>
+<p>Desenvolva um script chamado <code>GameManager</code> e anexe-o ao objeto criado.</p>
+</li>
+<li>
+<p>No script, declare uma variável pública responsável por contabilizar a pontuação.</p>
+</li>
+<li>
+<p>Crie uma função pública <code>AdicionarPonto()</code> que incremente o valor da pontuação em 1 e exiba o total via Console.</p>
+</li>
+<li>
+<p>Desenvolva um segundo script chamado <code>Coletavel</code> e anexe-o ao seu Prefab "Moeda". Neste script, utilize o método <code>Start</code> para referenciar o GameManager, e o evento <code>OnTriggerEnter</code> para acionar a função de incremento e destruir a instância da moeda.</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<p>[GABARITOS E RESOLUÇÕES]</p>
+<p><strong>Script GameManager.cs</strong></p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class GameManager : MonoBehaviour
+{
+    public int pontos = 0;
+
+    public void AdicionarPonto()
+    {
+        pontos++;
+        Debug.Log(&quot;Pontuação: &quot; + pontos);
+    }
+}
+
+
+</code></pre>
+<p><strong>Script Coletavel.cs (Anexado ao Prefab da Moeda)</strong></p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class Coletavel : MonoBehaviour
+{
+    // Variável para armazenar (fazer cache) a referência do GameManager
+    private GameManager gm;
+
+    private void Start()
+    {
+        // Encontra o GameManager assim que a moeda é instanciada
+        // Utiliza a função recomendada para Unity 6
+        gm = FindFirstObjectByType&lt;GameManager&gt;();
+
+        if (gm == null)
+        {
+            Debug.LogWarning(&quot;GameManager não encontrado na cena!&quot;);
+        }
+    }
+
+    private void OnTriggerEnter(Collider outro)
+    {
+        // Verifica se quem encostou na moeda tem a Tag &quot;Player&quot;
+        if (outro.CompareTag(&quot;Player&quot;))
+        {
+            // Se encontrou o GameManager no Start, adiciona o ponto
+            if (gm != null)
+            {
+                gm.AdicionarPonto();
+            }
+
+            // Destrói a moeda
+            Destroy(gameObject);
+        }
+    }
+}
+
+
+</code></pre>
+<p><em>Nota Técnica Unity 6:</em> A utilização do método <code>FindFirstObjectByType&lt;GameManager&gt;()</code> substitui o antigo <code>FindObjectOfType</code>. Esta é a abordagem recomendada e otimizada nas versões atuais da engine para localização de componentes em cena. Além disso, aplicamos nesta revisão a técnica de <strong>Cache</strong> salvando a referência na inicialização (<code>Start()</code>). Buscar objetos na cena dentro de métodos que rodam a todo momento ou por colisão (<code>OnTriggerEnter</code>) compromete severamente o desempenho do jogo, tornando a busca na inicialização a prática C# correta e profissional.</p>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

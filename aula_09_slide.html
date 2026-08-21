@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 09: Física Aplicada (Parte 2) e Movimentação</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 09</div>
+<h1>Aula 09: Física Aplicada (Parte 2) e Movimentação</h1>
+<p>Nesta etapa do nosso estudo de Desenvolvimento de Jogos na Unity 6, o foco é estabelecer a comunicação entre os scripts e o motor de física do jogo. Compreender como ler os comandos do jogador e como aplicar gravidade e colisões permite o desenvolvimento de mecânicas essenciais, como pulos e coleta de itens, que farão parte da estruturação do seu Projeto de UC.</p>
+</div>
+<div class="slide">
+<h2>1. Movimentação e Forças via Código</h2>
+<p>Anteriormente, compreendemos que o componente <strong>Rigidbody</strong> (ou Rigidbody2D) transfere o controle de um objeto para o motor de física da Unity. O desafio que se apresenta é: como aplicar uma força sobre esse objeto por meio do código, em vez de apenas alterar matematicamente suas coordenadas de posição?</p>
+<p><strong>Desafio de Lógica: O Pulo do Personagem</strong>
+Imagine que o personagem principal precisa saltar sobre um obstáculo. Para que a engine processe esse movimento com física realista, utilizamos o método <code>AddForce()</code>. Ele aplica uma força estruturada ao objeto, calculando automaticamente a massa e o impacto da gravidade.</p>
+<p>Para implementar essa ação, o script precisa identificar e acessar o componente Rigidbody. Por boa prática, também utilizamos <code>[RequireComponent]</code> para garantir que o componente exista:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class MovimentoFisico : MonoBehaviour
+{
+    private Rigidbody rb;
+    public float forcaPulo = 5f;
+
+    void Start()
+    {
+        // Captura o componente Rigidbody anexado a este mesmo objeto
+        rb = GetComponent&lt;Rigidbody&gt;();
+    }
+
+    void Update()
+    {
+        // Verifica se a tecla Espaço foi pressionada neste frame
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            // Aplica um impulso instantâneo para cima
+            rb.AddForce(Vector3.up * forcaPulo, ForceMode.Impulse);
+        }
+    }
+}
+
+
+</code></pre>
+<p><strong>Ponto de Atenção na Unity 6:</strong> Em movimentações contínuas baseadas em física (como caminhar pressionando uma tecla), o processamento apresenta melhor desempenho no método <code>FixedUpdate()</code>, pois este é sincronizado com a taxa de atualização do motor de física, prevenindo travamentos visuais (<em>stuttering</em>). Para impulsos únicos vinculados ao Input do jogador, como um pulo rápido, a combinação de ler a tecla no <code>Update()</code> e usar o <code>ForceMode.Impulse</code> é a estrutura recomendada.</p>
+<h3>Enriquecimento Prático: Evitando "Pulos Infinitos"</h3>
+<p>O código acima funciona, mas possui um bug lógico comum: se você apertar Espaço repetidamente no ar, o personagem continuará voando. Para evitar isso, adicionamos uma verificação simples (Raycast) para checar se ele está tocando o chão:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class PuloAvancado : MonoBehaviour
+{
+    private Rigidbody rb;
+    public float forcaPulo = 5f;
+    public float distanciaChao = 1.1f; // Distância do centro até o chão
+
+    void Start()
+    {
+        rb = GetComponent&lt;Rigidbody&gt;();
+    }
+
+    void Update()
+    {
+        // Lança um raio para baixo para verificar se há chão próximo
+        bool noChao = Physics.Raycast(transform.position, Vector3.down, distanciaChao);
+
+        // Só permite pular se apertou espaço E se estiver no chão
+        if (Input.GetKeyDown(KeyCode.Space) &amp;&amp; noChao)
+        {
+            rb.AddForce(Vector3.up * forcaPulo, ForceMode.Impulse);
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>2. Interações e Detecção de Colisões</h2>
+<p>O sistema de física reconhece o momento em que dois objetos que possuem o componente <strong>Collider</strong> se encontram. Pelo código, é possível monitorar essa interação para acionar eventos estruturais do jogo, como a redução de pontos de vida de um personagem ou a abertura de uma porta.</p>
+<p>Essas interações ocorrem de duas formas principais: Colisão Rígida e Gatilhos (<em>Triggers</em>).</p>
+<h3>A. Colisão Rígida (OnCollisionEnter)</h3>
+<p>Este evento é disparado quando dois objetos sólidos impactam diretamente. A barreira física impede que um atravessse o outro.</p>
+<p>Para processar e responder a esse evento, utiliza-se a função <code>OnCollisionEnter</code>:</p>
+<pre><code class="language-csharp">void OnCollisionEnter(Collision colisao)
+{
+    // Verifica se o objeto que colidiu tem a Tag &quot;Inimigo&quot;
+    if (colisao.gameObject.CompareTag(&quot;Inimigo&quot;))
+    {
+        Debug.Log(&quot;Impacto com inimigo detectado.&quot;);
+    }
+}
+
+
+</code></pre>
+<h3>B. Áreas de Detecção e Gatilhos (OnTriggerEnter)</h3>
+<p>Ao habilitar a propriedade <strong>Is Trigger</strong> no componente Collider, a física da Unity deixa de aplicar resistência sólida àquele objeto. Ele passa a funcionar exclusivamente como uma zona de detecção invisível.</p>
+<p><strong>Análise Prática de Cenário:</strong>
+Ao projetar os níveis do seu jogo, como decidir qual modelo utilizar?</p>
+<ul>
+<li>
+<p><strong>Colisão normal:</strong> Utilize para estruturas que bloqueiam ativamente o movimento, como paredes, pisos e plataformas de suporte.</p>
+</li>
+<li>
+<p><strong>Is Trigger:</strong> Utilize para itens que precisam ser atravessados para serem coletados, zonas delimitadoras de fim de nível, ou áreas ambientais de dano gradual.</p>
+</li>
+</ul>
+<p>O monitoramento dessas áreas sobrepostas utiliza a função <code>OnTriggerEnter</code>:</p>
+<pre><code class="language-csharp">void OnTriggerEnter(Collider outroObjeto)
+{
+    if (outroObjeto.CompareTag(&quot;Agua&quot;))
+    {
+        Debug.Log(&quot;Entrada na área de água. Acionar efeito sonoro.&quot;);
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>3. Coleta de Itens e o Comando Destroy</h2>
+<p>A integração do conceito de Trigger com o método <code>Destroy()</code> fundamenta a criação das primeiras mecânicas de coleta que você implementará no seu Projeto de UC.</p>
+<p>O método <code>Destroy(gameObject)</code> atua removendo completamente a instância do objeto durante a execução da cena. Aplicando essa lógica estrutural a um item configurado como Trigger:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class Coletavel : MonoBehaviour
+{
+    void OnTriggerEnter(Collider outro)
+    {
+        if (outro.CompareTag(&quot;Player&quot;))
+        {
+            Debug.Log(&quot;Item coletado.&quot;);
+            Destroy(gameObject);
+        }
+    }
+}
+
+
+</code></pre>
+<h3>Enriquecimento Prático: Contando Pontos (Padrão Unity 6)</h3>
+<p>E se o item precisar dar pontos ao jogador? Na Unity 6, a melhor prática para encontrar um script gerenciador (como um <code>GameManager</code>) no momento da coleta é utilizar <code>FindFirstObjectByType&lt;T&gt;()</code>, que substitui a função antiga e menos otimizada <code>FindObjectOfType&lt;T&gt;()</code>:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class MoedaComPontos : MonoBehaviour
+{
+    public int valorMoeda = 10;
+
+    void OnTriggerEnter(Collider outro)
+    {
+        if (outro.CompareTag(&quot;Player&quot;))
+        {
+            // Busca o GameManager na cena (Padrão moderno Unity 6)
+            GameManager manager = FindFirstObjectByType&lt;GameManager&gt;();
+
+            if (manager != null)
+            {
+                manager.AdicionarPontos(valorMoeda);
+            }
+
+            // Destrói a moeda após computar os pontos
+            Destroy(gameObject);
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>4. Práticas Aplicadas</h2>
+<p>A seguir, propomos duas implementações práticas essenciais. Desenvolva as soluções no editor da Unity para exercitar a lógica abordada.</p>
+<h3>Prática 1: Sistema de Impulso</h3>
+<ol>
+<li>
+<p>Modele a cena criando um chão (cubo redimensionado) e o jogador (esfera posicionada sobre o chão).</p>
+</li>
+<li>
+<p>Atribua o componente <strong>Rigidbody</strong> à esfera.</p>
+</li>
+<li>
+<p>Elabore o script <code>PuloJogador.cs</code> de modo que a esfera receba uma força de impulso vertical ao registrar o pressionamento da tecla "Espaço". Vincule o script ao jogador.</p>
+</li>
+</ol>
+<h3>Prática 2: Sistema de Coletáveis</h3>
+<ol>
+<li>
+<p>Selecione a esfera (jogador) e verifique se a <strong>Tag</strong> no Inspector está configurada como <code>Player</code>.</p>
+</li>
+<li>
+<p>Adicione à cena uma cápsula que representará o item coletável.</p>
+</li>
+<li>
+<p>No componente <strong>Collider</strong> deste item, habilite a propriedade <strong>Is Trigger</strong>.</p>
+</li>
+<li>
+<p>Crie o script <code>Moeda.cs</code> para remover o item da cena assim que a interação com a tag <code>Player</code> for detectada. Anexe o script ao item e inicie a simulação para validar o comportamento esperado.</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<p><code>[GABARITOS E RESOLUÇÕES]</code></p>
+<p><strong>Resolução da Prática 1 (PuloJogador.cs):</strong></p>
+<pre><code class="language-csharp">using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class PuloJogador : MonoBehaviour
+{
+    private Rigidbody rb;
+    public float forcaDoPulo = 7f;
+
+    void Start()
+    {
+        rb = GetComponent&lt;Rigidbody&gt;();
+    }
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            rb.AddForce(Vector3.up * forcaDoPulo, ForceMode.Impulse);
+        }
+    }
+}
+
+
+</code></pre>
+<p><strong>Resolução da Prática 2 (Moeda.cs):</strong></p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class Moeda : MonoBehaviour
+{
+    void OnTriggerEnter(Collider outro)
+    {
+        if (outro.CompareTag(&quot;Player&quot;))
+        {
+            Debug.Log(&quot;Item coletado com sucesso.&quot;);
+            Destroy(gameObject);
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

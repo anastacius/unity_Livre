@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 06: Scripts e Entradas de Dados (Input)</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 06</div>
+<h1>Aula 06: Scripts e Entradas de Dados (Input)</h1>
+<p>A interação é o elemento central do desenvolvimento de jogos. Até o momento, os elementos posicionados na cena permanecem estáticos. O próximo passo lógico para a construção do Projeto de UC é permitir que o jogador exerça influência sobre esses objetos, lendo seus comandos de teclado ou mouse e traduzindo-os em ações visuais.</p>
+<p>Nesta etapa, o foco será a construção de um sistema de controle de movimento utilizando C# na Unity 6.</p>
+</div>
+<div class="slide">
+<h2>Ciclos de Atualização: Update e FixedUpdate</h2>
+<p>Os scripts na Unity operam dentro de ciclos de repetição contínuos. Quando um script é criado, ele apresenta métodos padrão que definem quando o código será executado.</p>
+<h3>O Método Update</h3>
+<p>O <code>Update()</code> é executado uma vez a cada quadro (frame) renderizado. Se a aplicação opera a 60 quadros por segundo, o código contido neste bloco é lido 60 vezes no mesmo intervalo.</p>
+<ul>
+<li><strong>Aplicação:</strong> Ideal para leitura de comandos do jogador (Input), contadores de tempo e movimentação simples (cinemática) de objetos.</li>
+</ul>
+<h3>O Método FixedUpdate</h3>
+<p>O <code>FixedUpdate()</code> opera em intervalos de tempo consistentes (por padrão, a cada 0.02 segundos), ignorando a taxa de quadros (FPS) da máquina em que a aplicação roda.</p>
+<ul>
+<li><strong>Aplicação:</strong> Utilizado exclusivamente para cálculos e interações que envolvem o sistema de Física da engine, como aplicação de força e uso do componente <code>Rigidbody</code>.</li>
+</ul>
+<p><strong>Diretriz prática:</strong> Entradas de dados (Input) e movimentação não-física devem ser concentradas no <code>Update()</code>. Questões de física e colisões reais no <code>FixedUpdate()</code>.</p>
+<blockquote>
+<p><strong>Exemplo Prático (Física no FixedUpdate):</strong>
+Quando trabalhamos com física real (como um pulo processado com gravidade), separamos o Input do processamento físico. Veja o exemplo:</p>
+</blockquote>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class PuloComFisica : MonoBehaviour
+{
+private Rigidbody rb;
+private bool devePular = false;
+
+void Start()
+{
+// Capturamos a referência do Rigidbody anexado ao objeto
+rb = GetComponent&lt;Rigidbody&gt;();
+}
+
+void Update()
+{
+// 1. Lemos o Input sempre no Update!
+if (Input.GetKeyDown(KeyCode.Space))
+{
+devePular = true;
+}
+}
+
+void FixedUpdate()
+{
+// 2. Aplicamos a força física dentro do FixedUpdate
+if (devePular)
+{
+// Adicionamos uma força imediata para cima
+rb.AddForce(Vector3.up * 5f, ForceMode.Impulse);
+devePular = false; // Desligamos a chave do pulo
+}
+}
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>Leitura de Comandos do Jogador</h2>
+<p>Para que a cena reaja, o sistema precisa interpretar as ações do usuário. A classe <code>Input</code> (Legacy Input Manager) oferece os métodos necessários para essa leitura rápida e eficaz no C#.</p>
+<p>Existem três formas fundamentais de avaliar o estado de uma tecla:</p>
+<ol>
+<li>
+<p><strong><code>Input.GetKeyDown(KeyCode)</code></strong>: Identifica o quadro exato em que a tecla foi pressionada. Adequado para ações pontuais, como um pulo ou disparo.</p>
+</li>
+<li>
+<p><strong><code>Input.GetKey(KeyCode)</code></strong>: Retorna verdadeiro de forma contínua enquanto a tecla permanece pressionada. Adequado para ações sustentadas, como carregar um poder ou correr.</p>
+</li>
+<li>
+<p><strong><code>Input.GetKeyUp(KeyCode)</code></strong>: Identifica o quadro exato em que a tecla foi solta.</p>
+</li>
+</ol>
+<p>Exemplo de estrutura:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class AnaliseInput : MonoBehaviour
+{
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            Debug.Log(&quot;Tecla de espaço pressionada.&quot;);
+        }
+
+        if (Input.GetKey(KeyCode.W))
+        {
+            Debug.Log(&quot;Movimentação contínua para frente acionada.&quot;);
+        }
+    }
+}
+
+
+</code></pre>
+<h3>Utilização de Eixos (Axes)</h3>
+<p>Para controle de movimentação, a Unity disponibiliza a leitura por eixos (<code>Input.GetAxis</code>), que facilita o suporte simultâneo a teclado e controles (joysticks). O método retorna um valor numérico entre <code>-1</code> e <code>1</code>.</p>
+<ul>
+<li>
+<p><code>Input.GetAxis("Horizontal")</code>: Retorna valores negativos para comandos à esquerda (A, Seta Esq.) e positivos para direita (D, Seta Dir.).</p>
+</li>
+<li>
+<p><code>Input.GetAxis("Vertical")</code>: Retorna valores negativos para comandos para trás (S, Seta Baixo) e positivos para frente (W, Seta Cima).</p>
+</li>
+</ul>
+</div>
+<div class="slide">
+<h2>Deslocamento Espacial com Transform.Translate</h2>
+<p>Cada elemento na cena possui o componente <code>Transform</code>, responsável por armazenar dados de Posição, Rotação e Escala. É possível alterar a posição do objeto diretamente via código acessando este componente através da função <code>transform.Translate(x, y, z)</code>.</p>
+<p>Para deslocar um objeto ao longo do eixo X:</p>
+<pre><code class="language-csharp">transform.Translate(0.01f, 0f, 0f);
+
+
+</code></pre>
+<h3>Padronização de Velocidade: Time.deltaTime</h3>
+<p>Executar o movimento diretamente dentro do <code>Update()</code> gera uma inconsistência técnica. Como o método depende da taxa de quadros (FPS) do hardware que executa a aplicação, computadores com maior capacidade de processamento executarão o movimento mais vezes por segundo, resultando em velocidades diferentes para jogadores distintos.</p>
+<p>A solução consiste em multiplicar o valor do deslocamento por <code>Time.deltaTime</code>. Este comando retorna o tempo em segundos percorrido entre o quadro anterior e o atual. Ao aplicá-lo, o movimento passa a ser calculado por segundo (velocidade real), e não mais por quadro renderizado.</p>
+<p>Também é importante utilizar a melhor prática de <strong>encapsulamento</strong> no C#. Em vez de usarmos variáveis públicas e desprotegidas, usamos o atributo <code>[SerializeField]</code> que mantém o campo seguro (<code>private</code>) enquanto permite que ele seja ajustado livremente no <em>Inspector</em> da Unity:</p>
+<pre><code class="language-csharp">[SerializeField] private float velocidade = 5.0f;
+
+void Update()
+{
+    transform.Translate(velocidade * Time.deltaTime, 0f, 0f);
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>Prática: Construção do Sistema de Movimento</h2>
+<p>Esta atividade visa a construção da base de controle que integrará o Projeto de UC.</p>
+<ol>
+<li>
+<p>Crie um plano (<code>Plane</code>) e posicione um cubo (<code>Cube</code>) sobre ele na cena da Unity 6.</p>
+</li>
+<li>
+<p>Crie um script C# denominado <code>MovimentoJogador</code> e associe-o ao cubo.</p>
+</li>
+<li>
+<p>Abra o script e resolva os desafios a seguir:</p>
+</li>
+</ol>
+<h3>Desafio 1: Navegação Plana</h3>
+<p>Utilizando os conceitos de <code>Input.GetAxis("Horizontal")</code> e <code>Input.GetAxis("Vertical")</code>, estruture o código dentro do método <code>Update()</code> para permitir o deslocamento do cubo pelo plano.</p>
+<ul>
+<li><strong>Orientação:</strong> Defina a variável base no topo da classe com <code>[SerializeField] private float velocidade = 5.0f;</code>. Multiplique a entrada do jogador pela velocidade e pelo <code>Time.deltaTime</code>. Aplique a movimentação horizontal no eixo X e a vertical no eixo Z.</li>
+</ul>
+<h3>Desafio 2: Implementação de Salto Simples</h3>
+<p>Ainda no mesmo script, incorpore uma estrutura condicional (<code>if</code>) que verifique o pressionamento instantâneo (<code>GetKeyDown</code>) da tecla de espaço (<code>KeyCode.Space</code>). Caso a condição seja verdadeira, o cubo deve sofrer um deslocamento imediato de 2 unidades para cima (eixo Y).</p>
+<ul>
+<li><strong>Orientação:</strong> A movimentação no eixo Y corresponde ao segundo parâmetro do método <code>transform.Translate(x, y, z)</code>.</li>
+</ul>
+<p>Após finalizar a implementação, inicie a aplicação na Unity e teste a movimentação utilizando as teclas direcionais (ou W, A, S, D) e a tecla de espaço para o salto.</p>
+</div>
+<div class="slide">
+<h2>[GABARITOS E RESOLUÇÕES]</h2>
+<p>Abaixo está o código consolidado para conferência da lógica aplicada aos desafios de movimentação e salto cinemático. Recomenda-se realizar a leitura apenas após tentar implementar as soluções de forma independente.</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class MovimentoJogador : MonoBehaviour
+{
+    // Boa prática na Unity: O campo aparece no Inspector, mas continua privado no código
+    [SerializeField] private float velocidade = 5.0f;
+
+    void Update()
+    {
+        // Resolução do Desafio 1: Deslocamento no plano
+        float movimentoLateral = Input.GetAxis(&quot;Horizontal&quot;); 
+        float movimentoFrente = Input.GetAxis(&quot;Vertical&quot;);    
+
+        transform.Translate(
+            movimentoLateral * velocidade * Time.deltaTime, 
+            0f, 
+            movimentoFrente * velocidade * Time.deltaTime
+        );
+
+        // Resolução do Desafio 2: Salto Simples (Cinemático)
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            // Salto imediato de 2 unidades em Y, X e Z zerados e explicitados como float
+            transform.Translate(0f, 2f, 0f);
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

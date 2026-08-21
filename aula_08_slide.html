@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 08: Física Aplicada (Parte 1)</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 08</div>
+<h1>Aula 08: Física Aplicada (Parte 1)</h1>
+<p>Nesta etapa do desenvolvimento com a Unity 6, o foco está na física simulada. A transição de objetos estáticos para elementos que respondem à gravidade, colidem entre si e apresentam massa altera a dinâmica do ambiente criado. O objetivo deste material é explorar os componentes nativos da engine, estruturando interações físicas diretamente pela interface e também introduzindo sua manipulação lógica básica.</p>
+</div>
+<div class="slide">
+<h2>1. Estrutura Física: Colliders e Rigidbody</h2>
+<p>Para que a Unity 6 compreenda um objeto como parte de um sistema físico, ele depende de dois componentes essenciais: os colisores (<em>Colliders</em>) e o corpo rígido (<em>Rigidbody</em>). </p>
+<p>Os colisores definem o limite de contato de um objeto. Ao adicionar formas primitivas, o motor já inclui os <em>Colliders</em> padrão correspondentes:</p>
+<ul>
+<li>
+<p><strong>Box Collider:</strong> Volume cúbico invisível. Adequado para paredes e superfícies planas.</p>
+</li>
+<li>
+<p><strong>Sphere Collider:</strong> Volume esférico, utilizado em projéteis ou objetos arredondados.</p>
+</li>
+<li>
+<p><strong>Capsule Collider:</strong> Formato cilíndrico com extremidades arredondadas, frequente em modelos de personagens.</p>
+</li>
+</ul>
+<p><strong>Exploração Inicial:</strong>
+Crie um Cubo e uma Esfera na <em>Hierarchy</em> (botão direito &gt; 3D Object). No <em>Inspector</em>, localize o componente com o sufixo "Collider". Observe as linhas verdes ao redor do objeto na aba <em>Scene</em>, que representam a malha de colisão.</p>
+<p>Enquanto o <em>Collider</em> demarca a área de contato, o <strong>Rigidbody</strong> insere as propriedades de massa e gravidade. Um objeto com <em>Collider</em> e sem <em>Rigidbody</em> funciona como uma estrutura estática (uma parede). Ao receber um <em>Rigidbody</em>, o elemento passa a ser afetado por forças físicas.</p>
+<p><strong>Adição do Componente:</strong></p>
+<ol>
+<li>
+<p>Selecione a Esfera na <em>Hierarchy</em>.</p>
+</li>
+<li>
+<p>No <em>Inspector</em>, clique em <strong>Add Component</strong>.</p>
+</li>
+<li>
+<p>Busque por "Rigidbody" e selecione a versão 3D (não a 2D).</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<h2>2. Configurações Dinâmicas e Interações</h2>
+<p>Com o <em>Rigidbody</em> ativo, novas propriedades de simulação física tornam-se disponíveis para manipulação. </p>
+<ul>
+<li>
+<p><strong>Mass (Massa):</strong> Determina o peso relativo. Oponentes com massas distintas geram impactos proporcionais em colisões.</p>
+</li>
+<li>
+<p><strong>Drag (Resistência):</strong> Configura a resistência do ambiente (como atrito do ar). Valores altos reduzem a velocidade de queda livre.</p>
+</li>
+<li>
+<p><strong>Use Gravity:</strong> Habilita a atração gravitacional padrão. Desativar a opção faz o objeto ignorar a gravidade, mantendo as demais simulações de impacto e repulsão.</p>
+</li>
+<li>
+<p><strong>Is Kinematic:</strong> Ao ser ativada, a malha física ignora as forças do motor, mas ainda interage com outros corpos rígidos. É útil para plataformas móveis controladas por animação ou código.</p>
+</li>
+</ul>
+<p><strong>Desafio: Configurando Interações:</strong>
+Posicione a Esfera acima do Cubo. O Cubo deve ter apenas o <em>Box Collider</em> e a Esfera deve ter <em>Sphere Collider</em> e <em>Rigidbody</em>. Ao iniciar a simulação (Play), a Esfera cairá e repousará sobre o Cubo. Modifique o <em>Drag</em> da Esfera para 10 e execute novamente para visualizar a alteração na velocidade de queda.</p>
+</div>
+<div class="slide">
+<h2>2.1. Manipulando Física via Código (Unity 6 C#)</h2>
+<p>Embora a configuração pelo <em>Inspector</em> seja excelente para testes rápidos, a maioria dos sistemas físicos em jogos depende da aplicação de forças usando a programação em C#. A seguir, demonstramos as <strong>boas práticas da Unity 6</strong> na codificação física:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class ControladorDeFisica : MonoBehaviour
+{
+    [Header(&quot;Configurações de Força&quot;)]
+    [SerializeField] private float forcaImpulso = 20f;
+    [SerializeField] private Vector3 direcaoForca = Vector3.forward; // Sentido Z
+
+    private Rigidbody rbProprio;
+
+    private void Start()
+    {
+        // Captura o componente Rigidbody atrelado ao próprio GameObject
+        rbProprio = GetComponent&lt;Rigidbody&gt;();
+
+        if (rbProprio == null)
+        {
+            Debug.LogWarning(&quot;O componente Rigidbody não foi encontrado neste objeto!&quot;);
+        }
+
+        // Exemplo de busca moderna na Unity 6:
+        // Localizando o primeiro Rigidbody da cena de forma segura e com maior performance
+        // Substitui a antiga e custosa função FindObjectOfType&lt;Rigidbody&gt;()
+        Rigidbody primeiroCorpo = Object.FindFirstObjectByType&lt;Rigidbody&gt;();
+
+        if (primeiroCorpo != null &amp;&amp; primeiroCorpo != rbProprio)
+        {
+            Debug.Log($&quot;Outro corpo rígido detectado em cena: {primeiroCorpo.gameObject.name}&quot;);
+        }
+    }
+
+    private void Update()
+    {
+        // Ao pressionar a barra de espaço, aplicamos uma força calculada
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            AplicarImpulso();
+        }
+    }
+
+    private void AplicarImpulso()
+    {
+        if (rbProprio != null)
+        {
+            // AddForce empurra o objeto. O modo ForceMode.Impulse é ideal para  
+            // disparos, pulos ou explosões onde a força acontece instantaneamente.
+            rbProprio.AddForce(direcaoForca * forcaImpulso, ForceMode.Impulse);
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>3. Prototipagem de Cenários (<em>Blockout</em>)</h2>
+<p>A montagem de cenários iniciais e mecânicas, o <em>blockout</em>, utiliza essas primitivas combinadas para estabelecer o espaço e os limites físicos do <strong>Projeto de UC</strong>.</p>
+<ul>
+<li>
+<p><strong>Pisos e Paredes:</strong> Criados a partir de Cubos redimensionados (alterando a <em>Scale</em> nos eixos X, Y e Z). Utilizam <em>Box Collider</em> padrão, sem necessidade de <em>Rigidbody</em>, funcionando como estruturas permanentes e imutáveis durante a simulação de colisões.</p>
+</li>
+<li>
+<p><strong>Obstáculos Móveis:</strong> Elementos que compõem os desafios do cenário, como caixas interativas. Devem conter o <em>Rigidbody</em> para que se ajustem ao terreno quando a simulação iniciar e respondam ativamente a forças geradas por outras ações no ambiente.</p>
+</li>
+</ul>
+</div>
+<div class="slide">
+<h2>4. Práticas Integradas</h2>
+<p>A consolidação do entendimento dos sistemas físicos requer a aplicação em cenário estruturado. Execute os passos na ferramenta.</p>
+<h3>Prática 1: Variação de Massas e Gravidade</h3>
+<p>O objetivo é simular o comportamento de elementos distintos sob condições de contorno alteradas.</p>
+<ol>
+<li>
+<p>Desenvolva um chão utilizando um <code>Cube</code> redimensionado (Exemplo: X=10, Y=0.2, Z=10) e renomeie-o para <code>Chao</code>.</p>
+</li>
+<li>
+<p>Posicione três objetos no eixo Y = 5: um <code>Cube</code>, uma <code>Sphere</code> e uma <code>Capsule</code>.</p>
+</li>
+<li>
+<p>Atribua o componente <code>Rigidbody</code> aos três elementos posicionados.</p>
+</li>
+<li>
+<p>Desative o parâmetro <code>Use Gravity</code> apenas da Esfera.</p>
+</li>
+<li>
+<p>Inicie a simulação e registre as posições finais de cada um dos três objetos.</p>
+</li>
+</ol>
+<h3>Prática 2: Demolição em Cenário Controlado</h3>
+<p>O objetivo é observar a transferência de forças em uma estrutura com múltiplos corpos rígidos.</p>
+<ol>
+<li>
+<p>Construa barreiras ao redor do <code>Chao</code> criado na etapa anterior utilizando outros quatro cubos esticados.</p>
+</li>
+<li>
+<p>Posicione seis cubos de dimensões menores empilhados no centro da área, operando como uma pequena torre.</p>
+</li>
+<li>
+<p>Atribua o componente <code>Rigidbody</code> a todos os cubos que formam a torre.</p>
+</li>
+<li>
+<p>Insira uma <code>Sphere</code> elevada e descentralizada em relação à torre, com um <code>Rigidbody</code> ativo, e configure sua <code>Mass</code> para 50.</p>
+</li>
+<li>
+<p>Alinhe a trajetória inicial da esfera para colidir com uma das extremidades da torre durante a queda.</p>
+</li>
+<li>
+<p>Inicie a simulação e observe a dispersão dos elementos em função da transferência da massa configurada.</p>
+</li>
+</ol>
+<h3>Prática 3: Aplicando Impulso via Script</h3>
+<p>O objetivo é testar o script de físicas que inserimos, lançando um elemento contra os obstáculos usando código em vez de contar apenas com a queda.</p>
+<ol>
+<li>
+<p>Crie um novo script C# na sua pasta chamado <code>ControladorDeFisica</code> e adicione o código ensinado na seção "2.1".</p>
+</li>
+<li>
+<p>Associe esse script à <code>Sphere</code> (sua bala de canhão) na cena de demolição.</p>
+</li>
+<li>
+<p>No <em>Inspector</em> do script, ajuste a <code>Força Impulso</code> para um valor mais elevado (como 150) e defina qual a direção em Vector3 aponta para os blocos (ex: X=0, Y=0, Z=1).</p>
+</li>
+<li>
+<p>Desative a opção <code>Use Gravity</code> da <code>Sphere</code> no seu <em>Rigidbody</em>.</p>
+</li>
+<li>
+<p>Dê Play. Assim que simular, pressione a tecla de <em>Espaço</em> no teclado para disparar a Esfera via código contra a torre!</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<p>[GABARITOS E RESOLUÇÕES]</p>
+<p><strong>Resolução da Prática 1:</strong>
+O <code>Cube</code> e a <code>Capsule</code> colidirão com o chão estático devido à atração gravitacional habilitada, parando na superfície de contato delimitada por seus <em>Colliders</em>. A <code>Sphere</code> permanecerá suspensa na posição original (Y=5) pela desativação de <code>Use Gravity</code>, ignorando a atração simulada do ambiente, apesar de continuar sujeita a colisões externas geradas por outros elementos dinâmicos, se houver contato.</p>
+<p><strong>Resolução da Prática 2:</strong>
+As paredes e o chão mantêm-se imóveis e inalterados devido à ausência de <em>Rigidbody</em>, servindo estritamente como delimitadores físicos. A pilha de cubos menores, ao possuir propriedades físicas padrão, sofre a ação contínua da gravidade e permanece estável até a iminência do impacto. A queda livre da <code>Sphere</code> acarreta uma alta transferência de energia cinética devido à sua massa superdimensionada (configurada em 50), desestruturando imediatamente a pilha de cubos e projetando as peças contra os limites estáticos do cenário criado no exercício, com todas as reações calculadas em tempo real pelo motor físico.</p>
+<p><strong>Resolução da Prática 3:</strong>
+Diferente da queda controlada pela gravidade na Prática 2, a remoção do <code>Use Gravity</code> e a adição da força (<code>ForceMode.Impulse</code>) pelo script C# faz com que a Esfera voe como um projétil em trajetória retilínea na direção informada no <em>Inspector</em>. O uso da instrução <code>FindFirstObjectByType&lt;Rigidbody&gt;</code> fará com que você veja no Console a confirmação de que os blocos da torre também possuem <em>Rigidbody</em> associados, atestando o funcionamento da API avançada da Unity 6 sem onerar o desempenho computacional de cena.</p>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

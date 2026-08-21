@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 04: Lógica de Programação II (Nivelamento)</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 04</div>
+<h1>Aula 04: Lógica de Programação II (Nivelamento)</h1>
+<p>Nesta etapa do nivelamento, avançaremos na compreensão de como algoritmos processam dados e orientam o comportamento de sistemas interativos utilizando a Unity 6. Abordaremos as estruturas de decisão e repetição, que formam a base para o desenvolvimento do Projeto de UC.</p>
+</div>
+<div class="slide">
+<h2>1. Estruturas de Decisão: Escolhendo Caminhos (if, else, switch)</h2>
+<h3>Estudo de Caso: O Labirinto de Decisões</h3>
+<p>Imagine um cenário no qual um personagem interativo encontra uma bifurcação em um ambiente tridimensional. A porta da esquerda está aberta e a da direita, trancada. Para que o sistema decida o percurso correto, utilizamos as <strong>Estruturas de Decisão</strong>. Elas permitem que o código avalie condições lógicas e determine a execução de um bloco de instruções específico.</p>
+<h4>Condicional <code>if</code> e <code>else</code></h4>
+<p>A instrução <code>if</code> (Se) avalia uma condição. Se verdadeira, o bloco correspondente é executado. Caso contrário, a instrução <code>else</code> (Senão) oferece um caminho alternativo.</p>
+<pre><code class="language-csharp">int vidaDoJogador = 0;
+
+if (vidaDoJogador &gt; 0) 
+{
+    Debug.Log(&quot;O jogador está ativo no cenário.&quot;);
+} 
+else 
+{
+    Debug.Log(&quot;Condição de derrota atingida. O jogador foi desativado.&quot;);
+}
+
+
+</code></pre>
+<p>Para cenários com múltiplas avaliações sequenciais, emprega-se o <code>else if</code>:</p>
+<pre><code class="language-csharp">int moedas = 50;
+
+if (moedas &gt;= 100) 
+{
+    Debug.Log(&quot;Item de alto valor adquirido.&quot;);
+} 
+else if (moedas &gt;= 50) 
+{
+    Debug.Log(&quot;Item de médio valor adquirido.&quot;);
+} 
+else 
+{
+    Debug.Log(&quot;Recursos insuficientes para a transação.&quot;);
+}
+
+
+</code></pre>
+<blockquote>
+<p><strong>Dica de Clean Code (Boas Práticas): Early Return</strong>
+Uma ótima prática no C# moderno é utilizar o "Retorno Antecipado" (Early Return). Se uma condição crucial falhar, você sai do método imediatamente usando a palavra-chave <code>return</code>, evitando colocar todo o resto do seu código dentro de blocos <code>else</code> gigantescos. Isso mantém o código limpo e fácil de ler.</p>
+</blockquote>
+<h4>Seleção Múltipla <code>switch</code></h4>
+<p>Quando é necessário verificar se uma variável corresponde a valores específicos dentre múltiplas opções, o <code>switch</code> oferece uma sintaxe mais limpa e eficiente que vários <code>else if</code> encadeados.</p>
+<pre><code class="language-csharp">string classeDoPersonagem = &quot;Mago&quot;;
+
+switch (classeDoPersonagem) 
+{
+    case &quot;Guerreiro&quot;:
+        Debug.Log(&quot;Classe configurada com atributos de dano físico e defesa.&quot;);
+        break;
+    case &quot;Arqueiro&quot;:
+        Debug.Log(&quot;Classe configurada com atributos de precisão a distância.&quot;);
+        break;
+    case &quot;Mago&quot;:
+        Debug.Log(&quot;Classe configurada com habilidades baseadas em poder de habilidade.&quot;);
+        break;
+    default:
+        Debug.Log(&quot;Classe não identificada. Atribuídos valores base padrão.&quot;);
+        break;
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>2. Operadores Lógicos e Relacionais: A Matemática das Decisões</h2>
+<p>Para fundamentar as estruturas de decisão, é essencial compreender os operadores relacionais e lógicos, que permitem avaliar estados e condições do sistema.</p>
+<h3>Aprendizagem Baseada em Problemas (PBL): O Acesso Restrito</h3>
+<p>No contexto do Projeto de UC, suponha que um evento só deve ocorrer se duas condições forem satisfeitas simultaneamente: a posse de um item específico e um nível mínimo de progressão.</p>
+<p><strong>Operadores Relacionais</strong> realizam comparações diretas, resultando em valores booleanos (<code>true</code> ou <code>false</code>):</p>
+<ul>
+<li>
+<p><code>==</code> : Igualdade.</p>
+</li>
+<li>
+<p><code>!=</code> : Diferença.</p>
+</li>
+<li>
+<p><code>&gt;</code>  : Maior estrito.</p>
+</li>
+<li>
+<p><code>&lt;</code>  : Menor estrito.</p>
+</li>
+<li>
+<p><code>&gt;=</code> : Maior ou igual.</p>
+</li>
+<li>
+<p><code>&lt;=</code> : Menor ou igual.</p>
+</li>
+</ul>
+<p><strong>Operadores Lógicos</strong> combinam expressões booleanas:</p>
+<ul>
+<li>
+<p><code>&amp;&amp;</code> (AND / E): Todas as expressões devem ser verdadeiras.</p>
+</li>
+<li>
+<p><code>||</code> (OR / OU): Ao menos uma expressão deve ser verdadeira.</p>
+</li>
+<li>
+<p><code>!</code> (NOT / NÃO): Inverte o valor lógico da expressão.</p>
+</li>
+</ul>
+<p>Avaliando o problema proposto:</p>
+<pre><code class="language-csharp">bool possuiChaveAcesso = true;
+int nivelProgressao = 12;
+
+if (possuiChaveAcesso &amp;&amp; nivelProgressao &gt;= 10) 
+{
+    Debug.Log(&quot;Acesso liberado à área restrita do cenário.&quot;);
+} 
+else 
+{
+    Debug.Log(&quot;Acesso negado. Requisitos não atendidos.&quot;);
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>3. Estruturas de Repetição: Automação de Processos (for, while, do-while)</h2>
+<h3>Estudo de Caso: A Geração de Entidades no Cenário</h3>
+<p>Em um ambiente simulado, instanciar repetidas vezes um objeto (como elementos de cenário ou agentes não-jogáveis) linha por linha é ineficiente. As estruturas de repetição, ou loops, otimizam esse processo ao executar um bloco de código repetidas vezes com base em condições de controle.</p>
+<h4>Repetição Condicional <code>while</code></h4>
+<p>O loop <code>while</code> mantém a execução do bloco enquanto a condição estipulada for avaliada como verdadeira. É necessário garantir que a variável de controle seja atualizada para evitar loops infinitos, que podem travar a Unity.</p>
+<pre><code class="language-csharp">int entidadesGeradas = 0;
+
+while (entidadesGeradas &lt; 3) 
+{
+    Debug.Log(&quot;Entidade instanciada no cenário.&quot;);
+    entidadesGeradas++; // Incremento da variável de controle
+}
+Debug.Log(&quot;Rotina de geração concluída.&quot;);
+
+
+</code></pre>
+<h4>Repetição Contada <code>for</code></h4>
+<p>A estrutura <code>for</code> consolida a inicialização, a condição e o incremento na mesma declaração, sendo ideal para situações em que a quantidade exata de iterações é previamente conhecida. <em>Nota: Empregamos a Interpolação de String (<code>$""</code>) para inserir a variável diretamente no texto, uma excelente prática do C# moderno.</em></p>
+<pre><code class="language-csharp">for (int indice = 1; indice &lt;= 5; indice++) 
+{
+    // O sinal de cifrão ($) permite injetar variáveis dentro das chaves {}
+    Debug.Log($&quot;Instanciando objeto do tipo Coletável, ID: {indice}&quot;);
+}
+
+
+</code></pre>
+<h4>Repetição em Coleções <code>foreach</code> (Essencial na Unity)</h4>
+<p>Na Unity, o laço <code>foreach</code> (Para cada) é um dos mais utilizados. Ele foi desenhado especificamente para percorrer todos os itens de uma coleção (como Arrays ou Listas) do início ao fim, sem que você precise se preocupar em contar índices.</p>
+<pre><code class="language-csharp">string[] inimigosNoCenario = { &quot;Goblin&quot;, &quot;Orc&quot;, &quot;Esqueleto&quot; };
+
+// Lemos: &quot;Para cada 'inimigo' dentro da coleção 'inimigosNoCenario'...&quot;
+foreach (string inimigo in inimigosNoCenario) 
+{
+    Debug.Log($&quot;Detectado: {inimigo}&quot;);
+}
+
+
+</code></pre>
+<h4>Repetição com Pós-teste <code>do-while</code></h4>
+<p>Diferente do <code>while</code>, o <code>do-while</code> assegura a execução do bloco de instruções pelo menos uma vez antes de avaliar a condição matemática, pois o teste é feito no final.</p>
+<pre><code class="language-csharp">int tentativasConexao = 0;
+
+do 
+{
+    Debug.Log($&quot;Iniciando rotina de conexão. Tentativa: {tentativasConexao + 1}&quot;);
+    tentativasConexao++;
+} 
+while (tentativasConexao &lt; 0); 
+// O código rodará 1 vez e parará, pois 1 não é menor que 0.
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>4. Exercícios Operatórios na Unity 6</h2>
+<p>Nesta etapa, aplique as estruturas discutidas configurando um script <code>LogicaTrainer</code> na cena de testes da Unity 6. Os blocos de código devem ser implementados dentro do método <code>void Start()</code>.</p>
+<h3>Exercício 1: Gerenciamento de Status Base</h3>
+<p><strong>Contexto:</strong> Desenvolvimento de um módulo de controle de estado para uma entidade.
+<strong>Diretrizes:</strong></p>
+<ol>
+<li>
+<p>Declare uma variável inteira que represente a integridade atual (valor inicial 50).</p>
+</li>
+<li>
+<p>Declare uma variável booleana <code>utilizouItemRecuperacao</code> com valor <code>true</code>.</p>
+</li>
+<li>
+<p>Implemente uma estrutura de decisão: se <code>utilizouItemRecuperacao</code> for <code>true</code>, adicione 30 à integridade. Caso contrário, subtraia 15.</p>
+</li>
+<li>
+<p>Adicione uma validação de limite máximo: se a integridade ultrapassar 100, ajuste-a para exatamente 100.</p>
+</li>
+<li>
+<p>Registre o valor resultante no Console.</p>
+</li>
+</ol>
+<h3>Exercício 2: Automação de Instanciamento de Agentes</h3>
+<p><strong>Contexto:</strong> Um sistema que demanda a criação sequencial de múltiplos agentes autônomos.
+<strong>Diretrizes:</strong></p>
+<ol>
+<li>
+<p>Declare uma variável inteira <code>limiteAgentes</code> com o valor 4.</p>
+</li>
+<li>
+<p>Construa uma estrutura de repetição <code>for</code> iniciando em 1 até <code>limiteAgentes</code>.</p>
+</li>
+<li>
+<p>A cada iteração, imprima no Console o índice de criação do agente atual utilizando interpolação de strings (ex: "Registrando agente de ID [índice]").</p>
+</li>
+<li>
+<p>Após o encerramento da repetição, imprima no Console a mensagem indicando a conclusão do lote.</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<p>[GABARITOS E RESOLUÇÕES]</p>
+<h3>Solução do Exercício 1: Gerenciamento de Status Base</h3>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class LogicaTrainer : MonoBehaviour
+{
+    void Start()
+    {
+        int integridadeEntidade = 50;
+        bool utilizouItemRecuperacao = true;
+
+        if (utilizouItemRecuperacao) 
+        {
+            integridadeEntidade += 30;
+            Debug.Log(&quot;Item de recuperação consumido.&quot;);
+        } 
+        else 
+        {
+            integridadeEntidade -= 15;
+            Debug.Log(&quot;Redução de integridade registrada.&quot;);
+        }
+
+        // Validação de limite máximo usando if
+        // (Nota: Em códigos avançados, utiliza-se 'integridadeEntidade = Mathf.Min(100, integridadeEntidade);')
+        if (integridadeEntidade &gt; 100) 
+        {
+            integridadeEntidade = 100;
+        }
+
+        Debug.Log($&quot;Integridade final da entidade: {integridadeEntidade}&quot;);
+    }
+}
+
+
+</code></pre>
+<h3>Solução do Exercício 2: Automação de Instanciamento de Agentes</h3>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class LogicaTrainer : MonoBehaviour
+{
+    void Start()
+    {
+        int limiteAgentes = 4;
+
+        for (int i = 1; i &lt;= limiteAgentes; i++)
+        {
+            // Utilização do C# moderno com string interpolation
+            Debug.Log($&quot;Registrando agente de ID {i}&quot;);
+        }
+
+        Debug.Log(&quot;Conclusão do lote de agentes.&quot;);
+    }
+}
+
+
+</code></pre>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

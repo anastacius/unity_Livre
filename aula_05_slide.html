@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 05: Lógica de Programação III (Nivelamento)</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 05</div>
+<h1>Aula 05: Lógica de Programação III (Nivelamento)</h1>
+<p>Na etapa anterior, avançamos na tomada de decisões com estruturas condicionais e laços de repetição. Agora, estruturamos os códigos de forma profissional, visando o reaproveitamento e a organização. O foco é armazenar múltiplos itens, criar blocos de instrução reutilizáveis e compreender a estrutura de Classes do C# na Unity.</p>
+</div>
+<div class="slide">
+<h2>1. Coleções: Arrays e Listas</h2>
+<p>Até este momento, trabalhamos com variáveis simples que armazenam um único valor. Considere a seguinte situação no desenvolvimento do seu jogo: você precisa registrar a pontuação dos últimos 10 jogadores ou organizar todos os itens do inventário de um herói de RPG. </p>
+<p>Criar dezenas de variáveis isoladas (<code>item1</code>, <code>item2</code>, <code>item3</code>) torna a manutenção inviável. Para contornar essa dificuldade estrutural, adotamos as Coleções, sendo as principais os Arrays e as Listas.</p>
+<h3>Arrays</h3>
+<p>O Array funciona como um compartimento com divisórias de tamanho fixo. Ao ser criado, sua capacidade máxima é estabelecida e não pode ser alterada durante a execução.</p>
+<pre><code class="language-csharp">// Criação de um array capaz de armazenar 5 números inteiros.
+int[] pontuacoes = new int[5]; 
+
+// Atribuição de valores. A contagem dos índices sempre inicia em ZERO.
+pontuacoes[0] = 100;
+pontuacoes[1] = 250;
+pontuacoes[2] = 50;
+pontuacoes[3] = 400;
+pontuacoes[4] = 900;
+
+// É possível criar o array já com os valores definidos:
+string[] nomesInimigos = { &quot;Goblin&quot;, &quot;Orc&quot;, &quot;Dragao&quot; };
+
+
+</code></pre>
+<p>Para recuperar um valor, como o nome do primeiro inimigo, acessamos o índice correspondente:
+<code>Debug.Log(nomesInimigos[0]);</code> (O Console exibirá "Goblin").</p>
+<h3>Listas</h3>
+<p>Diferente do Array, a Lista (<code>List</code>) possui uma estrutura dinâmica. Ela se expande e se contrai conforme a necessidade do sistema, ideal para elementos que mudam de quantidade constantemente.</p>
+<p>Para utilizar Listas no C#, verificamos se a biblioteca apropriada está declarada no topo do script: <code>using System.Collections.Generic;</code></p>
+<pre><code class="language-csharp">// Criação de uma Lista de textos
+List&lt;string&gt; inventario = new List&lt;string&gt;();
+
+// Adição de elementos dinamicamente
+inventario.Add(&quot;Espada de Madeira&quot;);
+inventario.Add(&quot;Pocao de Cura&quot;);
+inventario.Add(&quot;Chave Enferrujada&quot;);
+
+// Remoção de elementos
+inventario.Remove(&quot;Pocao de Cura&quot;);
+
+// Verificação da quantidade atual de itens (Usando String Interpolation - Boa prática C#)
+Debug.Log($&quot;Tenho {inventario.Count} itens no inventario.&quot;);
+
+
+</code></pre>
+<blockquote>
+<p><strong>Dica de Uso:</strong> Na Unity, opte por <code>List</code> quando a quantidade de elementos for variável durante o jogo, como inimigos gerados dinamicamente. Use <code>Array</code> quando a quantidade for estritamente fixa, como os naipes de um baralho.</p>
+</blockquote>
+</div>
+<div class="slide">
+<h2>2. Criação e Execução de Métodos (Funções)</h2>
+<p>Considere um cenário onde o seu personagem toma dano. Toda vez que isso ocorre, o sistema precisa:</p>
+<ol>
+<li>
+<p>Executar um efeito sonoro de impacto.</p>
+</li>
+<li>
+<p>Subtrair o valor do dano da vida atual do jogador.</p>
+</li>
+<li>
+<p>Alterar a cor do sprite para vermelho temporariamente.</p>
+</li>
+<li>
+<p>Verificar se a vida atingiu zero para acionar a tela de fim de jogo.</p>
+</li>
+</ol>
+<p>Escrever essas instruções em cada momento em que o dano ocorre (ao tocar espinhos, ser atingido por projéteis ou pisar em fogo) gera um código extenso e propenso a falhas de manutenção.</p>
+<p>A alternativa técnica adequada é isolar essa lógica em um <strong>Método</strong>. Assim, agrupamos o bloco de instruções sob um nome específico, que pode ser executado quantas vezes forem necessárias.</p>
+<h3>Estrutura de um Método</h3>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class JogadorVida : MonoBehaviour
+{
+    int vidaAtual = 100;
+
+    void Start()
+    {
+        SofrerDano(); 
+        SofrerDano(); 
+    }
+
+    // O termo &quot;void&quot; indica que o método não retorna dados para quem o chamou.
+    void SofrerDano() 
+    {
+        Debug.Log(&quot;Dano recebido.&quot;);
+        vidaAtual -= 10; // Operador de subtração simplificado
+    }
+}
+
+
+</code></pre>
+<h3>Métodos com Parâmetros</h3>
+<p>Para flexibilizar o método, enviamos informações externas por meio de parâmetros.</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class JogadorVidaAvancado : MonoBehaviour
+{
+    int vidaAtual = 100;
+
+    void Start()
+    {
+        SofrerDano(5);   
+        SofrerDano(50);  
+    }
+
+    // Método recebe um número inteiro indicando o valor do impacto
+    void SofrerDano(int quantidadeDeDano)
+    {
+        vidaAtual -= quantidadeDeDano;
+        Debug.Log($&quot;Reducao de {quantidadeDeDano} pontos de vida. Vida atual: {vidaAtual}&quot;);
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>3. Conceitos de Classes e Objetos (Programação Orientada a Objetos)</h2>
+<p>A Programação Orientada a Objetos (POO) é a base estrutural do C# e da Unity. O conceito central consiste em representar entidades do projeto por meio de moldes.</p>
+<p>A <strong>Classe</strong> atua como a planta baixa. Ela define as características (Variáveis/Atributos) e os comportamentos (Métodos) de uma entidade. Por exemplo, a classe <code>Monstro</code> estabelece que todos os monstros do jogo possuem pontos de vida, um nome e a capacidade de atacar.</p>
+<p>O <strong>Objeto</strong> é a materialização desse molde na memória durante a execução do programa. A partir da classe <code>Monstro</code>, podemos criar um objeto "Orc" com 100 pontos de vida e um objeto "Slime" com 20.</p>
+<p>Na Unity, todo script criado atua como uma Classe. Ao anexar esse script a um GameObject na cena, a engine instancia automaticamente um Objeto com aquelas propriedades.</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class Inimigo : MonoBehaviour 
+{
+    // Atributos (Características)
+    public string nomeInimigo;
+    public int pontosDeVida;
+
+    // Métodos (Comportamentos)
+    public void TomarDano(int dano)
+    {
+        pontosDeVida -= dano;
+        Debug.Log($&quot;{nomeInimigo} recebeu dano. PV atual: {pontosDeVida}&quot;);
+    }
+}
+
+
+</code></pre>
+<p><strong>Exemplo Prático de Interação entre Classes:</strong>
+Como fazemos para o Jogador atacar esse Inimigo e chamar o método dele? Veja um exemplo recomendando as boas práticas da <strong>Unity 6</strong>:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class JogadorAtaca : MonoBehaviour
+{
+    void Start()
+    {
+        // Encontra o primeiro inimigo ativo na cena 
+        // OBS: FindFirstObjectByType substitui o antigo FindObjectOfType na Unity 6
+        Inimigo inimigoAlvo = FindFirstObjectByType&lt;Inimigo&gt;();
+
+        if (inimigoAlvo != null)
+        {
+            // Executa o comportamento do objeto Inimigo que foi encontrado
+            inimigoAlvo.TomarDano(20);
+        }
+        else
+        {
+            Debug.LogWarning(&quot;Nenhum inimigo encontrado na cena.&quot;);
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>4. Desafios Práticos no Console</h2>
+<p>Utilize a Unity para aplicar os conceitos. Crie um script C# denominado <code>Aula05Pratica</code> e anexe-o a um GameObject na cena, como a Câmera. Estes exercícios podem servir de base para os sistemas do seu Projeto de UC.</p>
+<h3>Desafio 1: Gerenciador de Inventário</h3>
+<p>Nesta atividade, você desenvolverá um mecanismo de coleta e listagem de itens.</p>
+<ol>
+<li>
+<p>Dentro do script, declare uma variável do tipo <code>List&lt;string&gt;</code> chamada <code>mochila</code>.</p>
+</li>
+<li>
+<p>Crie um método <code>AdicionarItem</code> que exija o parâmetro <code>string novoItem</code>. Dentro do método, inclua o item na lista <code>mochila</code> e exiba a ação no Console.</p>
+</li>
+<li>
+<p>Elabore um método <code>MostrarMochila</code> que utilize um laço de repetição (<code>for</code> ou <code>foreach</code>) para exibir no Console todos os itens presentes na lista naquele momento.</p>
+</li>
+<li>
+<p>No método <code>Start()</code>, realize a chamada do método <code>AdicionarItem</code> três vezes com itens diferentes e, em seguida, chame <code>MostrarMochila()</code>. Inicie o modo Play e verifique o resultado.</p>
+</li>
+</ol>
+<h3>Desafio 2: Estruturação da Classe do Herói</h3>
+<p>O objetivo é definir atributos e comportamentos iniciais de uma entidade jogável.</p>
+<ol>
+<li>
+<p>Defina diretamente na classe <code>Aula05Pratica</code> as variáveis: <code>int nivel = 1;</code> e <code>string nomeHeroi = "Arthur";</code>.</p>
+</li>
+<li>
+<p>Implemente o método <code>SubirDeNivel()</code>.</p>
+</li>
+<li>
+<p>Toda vez que o método for executado, incremente o valor de <code>nivel</code> em 1 e exiba no Console uma mensagem informando o novo nível alcançado pelo personagem.</p>
+</li>
+<li>
+<p>No <code>Start()</code>, execute o método <code>SubirDeNivel()</code> três vezes consecutivas e verifique a contagem final no Console ao iniciar o jogo.</p>
+</li>
+</ol>
+<p>Tente concluir as etapas acima antes de consultar as resoluções.</p>
+</div>
+<div class="slide">
+<h3>[GABARITOS E RESOLUÇÕES]</h3>
+<p>Código base integrando as soluções dos Desafios 1 e 2.</p>
+<pre><code class="language-csharp">using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class Aula05Pratica : MonoBehaviour
+{
+    // Variáveis do Desafio 2
+    int nivel = 1;
+    string nomeHeroi = &quot;Arthur&quot;;
+
+    // Variáveis do Desafio 1
+    List&lt;string&gt; mochila = new List&lt;string&gt;();
+
+    void Start()
+    {
+        Debug.Log(&quot;--- INICIANDO DESAFIO 1 ---&quot;);
+        AdicionarItem(&quot;Espada de Fogo&quot;);
+        AdicionarItem(&quot;Escudo de Madeira&quot;);
+        AdicionarItem(&quot;Pocao de Mana&quot;);
+
+        MostrarMochila();
+        // MostrarMochilaForeach(); // Descomente para testar a variação
+
+        Debug.Log(&quot;--- INICIANDO DESAFIO 2 ---&quot;);
+        SubirDeNivel();
+        SubirDeNivel();
+        SubirDeNivel();
+    }
+
+    void AdicionarItem(string novoItem)
+    {
+        mochila.Add(novoItem);
+        Debug.Log($&quot;Coletado: {novoItem}&quot;);
+    }
+
+    // Solução com FOR clássico
+    void MostrarMochila()
+    {
+        Debug.Log(&quot;Conteudo da Mochila:&quot;);
+        for (int i = 0; i &lt; mochila.Count; i++)
+        {
+            Debug.Log($&quot;- {mochila[i]}&quot;);
+        }
+    }
+
+    // Variação Bônus com FOREACH (Mais elegante para percorrer Listas no C#)
+    void MostrarMochilaForeach()
+    {
+        Debug.Log(&quot;Conteudo da Mochila (Foreach):&quot;);
+        foreach (string item in mochila)
+        {
+            Debug.Log($&quot;- {item}&quot;);
+        }
+    }
+
+    void SubirDeNivel()
+    {
+        nivel++; 
+        Debug.Log($&quot;{nomeHeroi} atingiu o nivel {nivel}.&quot;);
+    }
+}
+
+
+</code></pre>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

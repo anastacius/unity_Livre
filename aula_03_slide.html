@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 03: Lógica de Programação I (Nivelamento)</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 03</div>
+<h1>Aula 03: Lógica de Programação I (Nivelamento)</h1>
+<p>O domínio da lógica de programação é o alicerce para a criação de interações complexas em jogos digitais. Nesta etapa, a comunicação com a engine (Unity) e com o hardware passa a ser feita de forma estruturada através da linguagem C# (C-Sharp) e da ferramenta de edição Visual Studio Code (VS Code).</p>
+</div>
+<div class="slide">
+<h2>1. Ferramental: C# e VS Code</h2>
+<p>A programação em C# permite estabelecer comandos operacionais precisos para a Unity, definindo o comportamento do Projeto de UC.</p>
+<h3>Estudo de Caso: Comunicação Computacional</h3>
+<p>Considere o computador como um sistema que necessita de instruções explícitas. A linguagem C# atua como o protocolo de comunicação. O <strong>Visual Studio Code (VS Code)</strong> funciona como o ambiente de desenvolvimento integrado (IDE). Ele fornece suporte sintático (coloração de palavras, autocompletar e apontamento de erros sintáticos) para garantir a integridade do código.</p>
+<p>Na Unity, o arquivo que contém esse código é denominado <strong>Script</strong>. Ao editar um Script, a interface é transferida da Unity para o VS Code.</p>
+</div>
+<div class="slide">
+<h2>2. Algoritmos e Estrutura de Código</h2>
+<p>Um algoritmo é uma sequência finita de passos lógicos e bem definidos para a resolução de um problema.</p>
+<h3>Análise Operatória: O Fluxo de Execução</h3>
+<p>Ao desenvolver um algoritmo, a precisão da ordem de execução é fundamental. A Unity compila e executa o código C# de forma linear (de cima para baixo).</p>
+<ul>
+<li>
+<p>Cada linha lógica representa uma instrução (comando).</p>
+</li>
+<li>
+<p>Na sintaxe do C#, a conclusão de uma instrução é demarcada obrigatoriamente por um ponto e vírgula (<code>;</code>).</p>
+</li>
+</ul>
+</div>
+<div class="slide">
+<h2>3. Gestão de Memória: Variáveis e Tipos de Dados</h2>
+<p>Para que um algoritmo seja dinâmico, ele precisa armazenar e manipular informações. Uma <strong>variável</strong> atua como um espaço reservado na memória volátil do sistema para reter um valor específico durante a execução.</p>
+<p>A declaração de uma variável em C# exige três componentes:</p>
+<ol>
+<li>
+<p><strong>Tipo de Dado:</strong> A classificação da informação.</p>
+</li>
+<li>
+<p><strong>Identificador (Nome):</strong> A referência de acesso à memória.</p>
+</li>
+<li>
+<p><strong>Valor:</strong> O dado propriamente dito.</p>
+</li>
+</ol>
+<h3>Tipificação Básica (Tipos de Dados)</h3>
+<p>Os dados mais comuns operados no C# incluem:</p>
+<ul>
+<li>
+<p><code>int</code> (Inteiro): Armazena valores numéricos inteiros. (Exemplo: <code>int vidas = 3;</code>)</p>
+</li>
+<li>
+<p><code>float</code> (Ponto Flutuante): Armazena valores fracionários. A sintaxe exige o sufixo <code>f</code>. (Exemplo: <code>float velocidade = 5.5f;</code>)</p>
+</li>
+<li>
+<p><code>string</code> (Cadeia de Caracteres): Armazena texto. O valor deve estar envolto em aspas duplas. (Exemplo: <code>string nomePersonagem = "Guerreiro";</code>)</p>
+</li>
+<li>
+<p><code>bool</code> (Booleano): Armazena estados lógicos binários (<code>true</code> ou <code>false</code>). (Exemplo: <code>bool portaAberta = false;</code>)</p>
+</li>
+</ul>
+<h3>Operações Aritméticas</h3>
+<p>As variáveis numéricas (<code>int</code> e <code>float</code>) podem ser manipuladas em tempo real utilizando os operadores matemáticos clássicos: Soma (<code>+</code>), Subtração (<code>-</code>), Multiplicação (<code>*</code>) e Divisão (<code>/</code>).</p>
+<h3>Dica Profissional (C# Moderno): Interpolação de Strings</h3>
+<p>Para exibir mensagens combinando textos e o valor das suas variáveis, utilize a <strong>Interpolação de Strings</strong>. Basta adicionar o símbolo <code>$</code> antes das aspas duplas e colocar o nome da variável entre chaves <code>{}</code>:</p>
+<pre><code class="language-csharp">string classe = &quot;Mago&quot;;
+int nivel = 10;
+
+// Resultado no Console: O Mago está no nível 10
+Debug.Log($&quot;O {classe} está no nível {nivel}&quot;);
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>Práticas Integradas</h2>
+<p>A consolidação da teoria depende da aplicação prática no editor. Realize a configuração inicial e, em seguida, resolva os desafios propostos sem consultar o gabarito.</p>
+<p><strong>Configuração Inicial da Prática:</strong></p>
+<ol>
+<li>
+<p>Em um projeto ativo na Unity, clique com o botão direito na janela Project e selecione <strong>Create &gt; C# Script</strong>.</p>
+</li>
+<li>
+<p>Nomeie o script como <code>MeuPrimeiroScript</code> e abra-o (duplo clique) para edição no VS Code.</p>
+</li>
+<li>
+<p>Localize o bloco de código <code>void Start() { }</code>. Toda instrução redigida entre as chaves deste bloco será executada no exato momento em que o jogo iniciar.</p>
+</li>
+<li>
+<p>Na Unity, selecione a "Main Camera" na janela Hierarchy e arraste o script criado para o painel Inspector da câmera (anexando o componente).</p>
+</li>
+<li>
+<p>O comando para registrar mensagens de teste na Unity é <code>Debug.Log(variavel);</code>. O resultado será exibido na aba Console do editor.</p>
+</li>
+</ol>
+<h3>Prática 1: Registro de Atributos (A Ficha do Personagem)</h3>
+<p><strong>Objetivo:</strong> Declarar variáveis de diferentes tipos e exibir a informação registrada.
+<strong>Desafio:</strong> Dentro da função <code>Start()</code>, declare três variáveis:</p>
+<ul>
+<li>
+<p>Uma <code>string</code> para o nome do personagem.</p>
+</li>
+<li>
+<p>Um <code>int</code> para a idade.</p>
+</li>
+<li>
+<p>Um <code>float</code> para a altura.
+Utilize o método <code>Debug.Log</code> para imprimir o nome armazenado (seja de forma simples ou usando interpolação de strings) no Console da Unity.</p>
+</li>
+</ul>
+<h3>Prática 2: Algoritmo de Cálculo Simples (Calculadora de Dano)</h3>
+<p><strong>Objetivo:</strong> Operar matematicamente as variáveis numéricas.
+<strong>Desafio:</strong> Dentro da função <code>Start()</code>, simule o dano de dois ataques sucessivos.</p>
+<ul>
+<li>
+<p>Declare uma variável <code>int</code> para o primeiro impacto.</p>
+</li>
+<li>
+<p>Declare uma variável <code>int</code> para o segundo impacto.</p>
+</li>
+<li>
+<p>Declare uma terceira variável <code>int</code> que receba a soma matemática das duas variáveis anteriores.</p>
+</li>
+<li>
+<p>Imprima no Console o valor armazenado nesta terceira variável com um texto explicativo.</p>
+</li>
+</ul>
+</div>
+<div class="slide">
+<p>[GABARITOS E RESOLUÇÕES]</p>
+<h3>Solução da Prática 1: Registro de Atributos</h3>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class MeuPrimeiroScript : MonoBehaviour
+{
+    void Start()
+    {
+        string nome = &quot;Guerreiro Valente&quot;;
+        int idade = 25;
+        float altura = 1.80f;
+
+        // Impressão simples
+        Debug.Log(nome);
+
+        // Impressão avançada (Interpolação de Strings)
+        Debug.Log($&quot;Personagem: {nome} | Idade: {idade} | Altura: {altura}m&quot;);
+    }
+}
+
+
+</code></pre>
+<p><em>Procedimento de Teste:</em> Salve o código no VS Code. Na Unity, inicie o modo de execução (Play) e acesse a janela Console para visualizar a impressão.</p>
+<h3>Solução da Prática 2: Algoritmo de Cálculo Simples</h3>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class MeuPrimeiroScript : MonoBehaviour
+{
+    void Start()
+    {
+        int ataque1 = 15;
+        int ataque2 = 20;
+
+        int danoTotal = ataque1 + ataque2;
+
+        Debug.Log($&quot;Dano Total do combo: {danoTotal}&quot;);
+    }
+}
+
+
+</code></pre>
+<p><em>Procedimento de Teste:</em> Substitua o conteúdo do seu script pelo novo algoritmo. Salve o arquivo e inicie a simulação (Play) na Unity. O Console registrará a mensagem combinada com o valor numérico (35) resultante da soma das variáveis.</p>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

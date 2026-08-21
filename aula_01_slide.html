@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 01: Primeiros Passos no Desenvolvimento de Jogos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 01</div>
+<h1>Aula 01: Primeiros Passos no Desenvolvimento de Jogos</h1>
+</div>
+<div class="slide">
+<h2>1. Preparação do Ambiente de Desenvolvimento</h2>
+<p>O desenvolvimento de jogos digitais requer um ambiente de trabalho configurado com ferramentas adequadas. A ferramenta central desta Unidade Curricular é a Unity 6.</p>
+<h3>Exercício Operatório: Configuração da Estação de Trabalho</h3>
+<p>Para iniciar a produção, é necessário preparar sua estação. Siga os passos operatórios abaixo:</p>
+<p><strong>Fase 1: Unity Hub</strong></p>
+<ol>
+<li>
+<p>Acesse unity.com/download.</p>
+</li>
+<li>
+<p>Faça o download da versão compatível com o seu sistema operacional.</p>
+</li>
+<li>
+<p>Execute o instalador e siga as instruções na tela.</p>
+</li>
+</ol>
+<p><strong>Fase 2: Identidade e Licenciamento</strong></p>
+<ol>
+<li>
+<p>Na interface inicial do Unity Hub, selecione "Create account".</p>
+</li>
+<li>
+<p>Preencha os dados requisitados para criar o seu Unity ID.</p>
+</li>
+<li>
+<p>Confirme o registro através do email enviado pela plataforma.</p>
+</li>
+<li>
+<p>Faça o login no Unity Hub.</p>
+</li>
+<li>
+<p>Acesse as preferências (ícone de engrenagem), navegue até "Licenses", adicione uma nova licença e selecione a opção gratuita (Personal).</p>
+</li>
+</ol>
+<p><strong>Fase 3: Instalação do Motor (Unity 6)</strong></p>
+<ol>
+<li>
+<p>No menu "Installs", selecione "Install Editor".</p>
+</li>
+<li>
+<p>Na aba "Official releases", localize a versão Unity 6 (série 6000).</p>
+</li>
+<li>
+<p>Inicie a instalação e certifique-se de incluir o módulo "Microsoft Visual Studio Community", que será nossa ferramenta de codificação, juntamente com o suporte de build desejado.</p>
+</li>
+<li>
+<p>Aguarde a finalização do processo.</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<h2>2. A Interface da Unity: O Estúdio de Criação</h2>
+<p>Após a instalação, a familiarização com a interface é o próximo passo.</p>
+<h3>Aprendizagem Baseada em Problemas (PBL): O Primeiro Projeto</h3>
+<p><strong>Desafio:</strong> Você foi encarregado de iniciar o protótipo do Projeto de UC. Para isso, precisa criar um projeto base e organizar seu espaço de trabalho.
+<strong>Ação:</strong></p>
+<ol>
+<li>
+<p>No Unity Hub, vá em "Projects" e crie um "New project".</p>
+</li>
+<li>
+<p>Selecione o template "3D Core".</p>
+</li>
+<li>
+<p>Nomeie o projeto como <code>MeuPrimeiroJogo</code> e defina um diretório organizado no seu computador.</p>
+</li>
+<li>
+<p>Conclua a criação e aguarde o carregamento do editor.</p>
+</li>
+</ol>
+<p><strong>Estudo de Caso: Analogia do Diretor de Teatro</strong>
+Com a interface aberta, analise as principais janelas operacionais utilizando a perspectiva de direção cênica:</p>
+<ul>
+<li>
+<p><strong>Hierarchy:</strong> O roteiro. Lista todos os elementos presentes ativamente na cena atual.</p>
+</li>
+<li>
+<p><strong>Scene:</strong> O palco. O espaço tridimensional onde você manipula e posiciona os elementos livremente.</p>
+</li>
+<li>
+<p><strong>Game:</strong> A visão da plateia. Mostra exatamente o que a câmera renderiza e permite a interação durante o modo de execução (Play).</p>
+</li>
+<li>
+<p><strong>Inspector:</strong> O figurino e propriedades. Ao selecionar um elemento, esta janela expõe suas configurações, coordenadas e componentes atrelados.</p>
+</li>
+<li>
+<p><strong>Project:</strong> O armazém. Exibe todos os arquivos físicos e digitais do projeto (modelos, scripts, áudios) organizados em pastas.</p>
+</li>
+<li>
+<p><strong>Console:</strong> O log de comunicação. Registra mensagens de sistema, alertas e erros de execução fundamentais para correção de falhas (debugging). </p>
+</li>
+</ul>
+<blockquote>
+<p><strong>Exemplo Prático (Console em Ação):</strong>
+Quando começarmos a programar, o Console será nosso melhor amigo. Veja como enviamos mensagens para ele via código usando a classe <code>Debug</code>:</p>
+</blockquote>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class TesteConsole : MonoBehaviour
+{
+void Start()
+{
+// Exibe uma mensagem simples de informação no Console
+Debug.Log(&quot;Olá, Unity! O script foi iniciado corretamente.&quot;);
+
+// Exibe uma mensagem de aviso (amarela)
+Debug.LogWarning(&quot;Atenção: A vida do jogador está baixa.&quot;);
+
+// Exibe uma mensagem de erro (vermelha)
+Debug.LogError(&quot;Erro: O componente Rigidbody não foi encontrado!&quot;);
+}
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>3. Ambientes 2D e 3D: Funcionalidades e Diferenças na Prática</h2>
+<p>Embora a engine processe dados tridimensionais constantemente, a configuração do ambiente difere para produções 2D e 3D.</p>
+<h3>Análise Operatória: Dimensões e Eixos</h3>
+<ul>
+<li>
+<p><strong>Espaço 2D:</strong> Utiliza primariamente os eixos X (horizontal) e Y (vertical). O eixo Z atua na organização em camadas (profundidade visual).</p>
+</li>
+<li>
+<p><strong>Espaço 3D:</strong> Emprega plenamente os eixos X, Y e Z (profundidade física).</p>
+</li>
+</ul>
+<p><strong>A Perspectiva da Câmera:</strong></p>
+<ul>
+<li>
+<p><strong>Ortográfica (2D):</strong> Mantém as proporções sem distorção de distância.</p>
+</li>
+<li>
+<p><strong>Perspectiva (3D):</strong> Simula a visão humana, reduzindo a escala visual de elementos distantes.</p>
+</li>
+</ul>
+<p><strong>Sistemas de Física:</strong></p>
+<ul>
+<li>
+<p><strong>Física 2D:</strong> Utiliza componentes específicos como <code>Rigidbody2D</code> e <code>BoxCollider2D</code>.</p>
+</li>
+<li>
+<p><strong>Física 3D:</strong> Emprega <code>Rigidbody</code> e <code>BoxCollider</code>.</p>
+</li>
+</ul>
+<p><em>Atenção: Estes sistemas são excludentes; um objeto com física 2D não colide nem interage com um objeto com física 3D.</em></p>
+<blockquote>
+<p><strong>Exemplo Prático (Física via Código):</strong>
+Abaixo, demonstramos a diferença prática ao aplicar força de pulo (impulso) em objetos 3D versus 2D:</p>
+</blockquote>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class ExemploFisica : MonoBehaviour
+{
+private Rigidbody rb3D;
+private Rigidbody2D rb2D;
+
+void Start()
+{
+// Na Unity 6, o método GetComponent é usado para acessar
+// os componentes anexados ao mesmo GameObject.
+rb3D = GetComponent&lt;Rigidbody&gt;();
+rb2D = GetComponent&lt;Rigidbody2D&gt;();
+}
+
+void Update()
+{
+// Detecta o pressionamento da barra de espaço
+if (Input.GetKeyDown(KeyCode.Space))
+{
+// Se for um objeto 3D
+if (rb3D != null)
+{
+rb3D.AddForce(Vector3.up * 5f, ForceMode.Impulse);
+}
+
+// Se for um objeto 2D
+if (rb2D != null)
+{
+rb2D.AddForce(Vector2.up * 5f, ForceMode2D.Impulse);
+}
+}
+}
+}
+
+
+</code></pre>
+<p><strong>O Recurso "2D" na Janela Scene:</strong>
+A alternância do botão "2D" no topo da janela Scene trava a visualização em uma projeção ortográfica plana, o que facilita o alinhamento de interfaces de usuário (UI) ou elementos bidimensionais, mesmo dentro de um projeto 3D.</p>
+</div>
+<div class="slide">
+<h2>4. Gestão de Recursos: Asset Store e Package Manager</h2>
+<p>O desenvolvimento moderno se apoia na reutilização de recursos. A Unity Asset Store atua como um repositório comunitário e oficial.</p>
+<h3>Exercício Operatório: Importação de Recursos Externos</h3>
+<p>O objetivo desta etapa é internalizar recursos externos para utilização no Projeto de UC.</p>
+<ol>
+<li>
+<p>Acesse assetstore.unity.com no navegador e autentique-se com o seu Unity ID.</p>
+</li>
+<li>
+<p>Pesquise por pacotes relevantes e filtre pelos resultados gratuitos.</p>
+</li>
+<li>
+<p>Adicione o pacote desejado à sua conta.</p>
+</li>
+<li>
+<p>Retorne ao editor da Unity 6 e acesse Window &gt; Package Manager.</p>
+</li>
+<li>
+<p>Altere o filtro de visualização para "My Assets".</p>
+</li>
+<li>
+<p>Localize o pacote adquirido, efetue o download e, em seguida, realize a importação para o projeto local.</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<h2>Práticas Integradas</h2>
+<p>Aplique os conceitos discutidos executando as tarefas a seguir. Tente completar sem consultar as resoluções imediatamente.</p>
+<h3>Prática 1: Organização do Ambiente</h3>
+<ol>
+<li>
+<p>Crie um novo projeto com o template 3D Core denominado <code>MeuPrimeiroProjeto_Unity6</code>.</p>
+</li>
+<li>
+<p>Reposicione a janela "Game" para que divida a tela lateralmente com a janela "Scene".</p>
+</li>
+<li>
+<p>Salve esta disposição de interface sob o nome de <code>Layout_Estudo</code>.</p>
+</li>
+</ol>
+<h3>Prática 2: Incorporação de Ativos</h3>
+<ol>
+<li>
+<p>Através do navegador, adquira um pacote gratuito na Asset Store (como modelos 3D simples).</p>
+</li>
+<li>
+<p>Utilize o Package Manager na Unity para importar o conteúdo para o seu projeto.</p>
+</li>
+<li>
+<p>Localize o modelo importado na janela Project e posicione-o na Scene.</p>
+</li>
+<li>
+<p>Altere a posição e dobre as dimensões (escala) do modelo utilizando as ferramentas de transformação.</p>
+</li>
+</ol>
+<h3>Prática 3: O Primeiro Script (C#)</h3>
+<ol>
+<li>
+<p>Na janela Project, crie uma pasta chamada <code>Scripts</code>.</p>
+</li>
+<li>
+<p>Dentro dela, crie um script C# (<code>Create &gt; C# Script</code>) e nomeie como <code>BoasVindas</code>.</p>
+</li>
+<li>
+<p>Abra o script e adicione uma mensagem <code>Debug.Log</code> no método <code>Start()</code>.</p>
+</li>
+<li>
+<p>Anexe o script à "Main Camera" na janela Hierarchy.</p>
+</li>
+<li>
+<p>Execute o jogo (Play) e veja a mensagem no Console.</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<p>[GABARITOS E RESOLUÇÕES]</p>
+<h3>Solução da Prática 1</h3>
+<ol>
+<li>
+<p>No Unity Hub, selecione "New project", escolha "3D Core", nomeie como <code>MeuPrimeiroProjeto_Unity6</code> e selecione "Create project".</p>
+</li>
+<li>
+<p>No editor, clique na aba da janela "Game", segure e arraste-a para a direita da janela "Scene", soltando-a quando a área indicativa aparecer.</p>
+</li>
+<li>
+<p>Acesse o menu de layouts no canto superior direito (padrão "Default"), selecione "Save Layout...", nomeie como <code>Layout_Estudo</code> e confirme a gravação.</p>
+</li>
+</ol>
+<h3>Solução da Prática 2</h3>
+<ol>
+<li>
+<p>No site da Asset Store, faça login, pesquise o pacote, marque a opção gratuita, selecione e adicione à conta.</p>
+</li>
+<li>
+<p>Na Unity 6, abra Window &gt; Package Manager, altere a categoria para "My Assets", baixe o pacote e clique em "Import" duas vezes seguidas para confirmar a operação.</p>
+</li>
+<li>
+<p>Na janela Project, navegue até a pasta do pacote (geralmente em subpastas de Prefabs ou Models), clique no objeto e arraste-o para a aba Scene.</p>
+</li>
+<li>
+<p>Selecione o objeto na Scene. Pressione a tecla "W" para ativar a ferramenta de movimentação e arraste um dos eixos direcionais. Pressione a tecla "R" para ativar a ferramenta de escala e arraste o cubo central para redimensionar o modelo.</p>
+</li>
+</ol>
+<h3>Solução da Prática 3</h3>
+<ol>
+<li>
+<p>Clique com o botão direito na janela Project &gt; <code>Create</code> &gt; <code>Folder</code>, e nomeie como <code>Scripts</code>.</p>
+</li>
+<li>
+<p>Entre na pasta, clique com o botão direito &gt; <code>Create</code> &gt; <code>C# Script</code>, e nomeie como <code>BoasVindas</code>.</p>
+</li>
+<li>
+<p>Dê um duplo clique para abrir no Visual Studio e modifique o método <code>Start</code>:</p>
+</li>
+</ol>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class BoasVindas : MonoBehaviour
+{
+    void Start()
+    {
+        Debug.Log(&quot;Boas-vindas à Unity 6! O meu primeiro script funcionou.&quot;);
+    }
+
+    void Update()
+    {
+        // Método vazio mantido apenas por estrutura
+    }
+}
+
+
+</code></pre>
+<ol start="4">
+<li>
+<p>Arraste o script <code>BoasVindas</code> da janela Project para o objeto <code>Main Camera</code> na janela Hierarchy.</p>
+</li>
+<li>
+<p>Clique no botão de Play no topo central do editor. Selecione a aba "Console" (geralmente na mesma área do Project) e veja sua mensagem impressa.</p>
+</li>
+</ol>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

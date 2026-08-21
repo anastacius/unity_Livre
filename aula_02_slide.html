@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 02: Organização e Hierarquia de Cenários</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 02</div>
+<h1>Aula 02: Organização e Hierarquia de Cenários</h1>
+<p>A estrutura visual e lógica de um ambiente virtual na Unity 6 fundamenta-se em princípios organizacionais sólidos. A gestão correta dos elementos em cena é a base do desenvolvimento de qualquer Projeto de UC eficiente.</p>
+</div>
+<div class="slide">
+<h2>1. GameObjects e Componentes: A Estrutura Básica</h2>
+<p>Todo elemento presente no espaço tridimensional ou bidimensional do motor gráfico é classificado como um <strong>GameObject</strong> (Objeto de Jogo). Estruturalmente, um GameObject atua como um contêiner vazio. Suas características, visuais e comportamentos são definidos pelos <strong>Componentes</strong> atrelados a ele.</p>
+<h3>Estudo de Caso: Atribuição de Funções</h3>
+<p>Considere o processo de modelagem do seu Projeto de UC:</p>
+<ul>
+<li>
+<p>Para que o contêiner vazio atue como o ponto de vista do jogador, é necessário anexar o componente <em>Camera</em>.</p>
+</li>
+<li>
+<p>Para iluminar o ambiente, anexa-se o componente <em>Light</em>.</p>
+</li>
+<li>
+<p>Para representar uma estrutura física (como uma parede ou personagem), adicionam-se componentes de <em>Mesh</em> (malha 3D).</p>
+</li>
+</ul>
+<p>A composição modular permite que um único GameObject acumule múltiplas propriedades.</p>
+<p><strong>Exemplo Prático (C#):</strong><br />
+Para consolidar esse conceito via código, veja como podemos adicionar ou acessar componentes dinamicamente de forma segura utilizando as melhores práticas (como o método moderno <code>TryGetComponent</code>):</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class GerenciadorDeComponentes : MonoBehaviour
+{
+    void Start()
+    {
+        // Exemplo: Adicionando um componente dinamicamente
+        Light luz = gameObject.AddComponent&lt;Light&gt;();
+        luz.type = LightType.Point;
+        luz.intensity = 5f;
+
+        // Exemplo moderno (Unity): Verificando e pegando um componente de forma segura para evitar erros
+        if (gameObject.TryGetComponent&lt;Camera&gt;(out Camera minhaCamera))
+        {
+            minhaCamera.backgroundColor = Color.black;
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>2. Manipulação Espacial: O Componente Transform</h2>
+<p>Independente de sua função, todo GameObject possui obrigatoriamente o componente <strong>Transform</strong>. Este componente não pode ser removido e gerencia três propriedades espaciais fundamentais nos eixos X (largura), Y (altura) e Z (profundidade):</p>
+<ul>
+<li>
+<p><strong>Position (Posição):</strong> Localização do elemento no espaço tridimensional.</p>
+</li>
+<li>
+<p><strong>Rotation (Rotação):</strong> Orientação angular do elemento sobre o próprio eixo.</p>
+</li>
+<li>
+<p><strong>Scale (Escala):</strong> Dimensão proporcional do elemento (o valor 1 representa o tamanho original).</p>
+</li>
+</ul>
+<h3>Exercício Operatório: Controle de Transformação</h3>
+<p>A interação com o componente Transform pode ser realizada através de métodos diretos no editor. Explore as seguintes abordagens:</p>
+<ol>
+<li>
+<p><strong>Edição Paramétrica:</strong> Selecione o elemento e insira os valores numéricos exatos na janela <em>Inspector</em>.</p>
+</li>
+<li>
+<p><strong>Edição Visual (Scene View):</strong></p>
+<ul>
+<li>
+<p>Acione a tecla <strong>W</strong> para a ferramenta de translação (Move Tool) e arraste os eixos.</p>
+</li>
+<li>
+<p>Acione a tecla <strong>E</strong> para a ferramenta de rotação (Rotate Tool) e manipule os anéis de orientation.</p>
+</li>
+<li>
+<p>Acione a tecla <strong>R</strong> para a ferramenta de escala (Scale Tool) e dimensione a geometria.</p>
+</li>
+</ul>
+</li>
+</ol>
+<p><strong>Exemplo Prático (C#):</strong><br />
+Além da edição manual, a transformação via código é essencial para movimentar objetos durante o jogo. Veja as abordagens em C#:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class ControleEspacial : MonoBehaviour
+{
+    void Start()
+    {
+        // Modificando a posição no espaço (X, Y, Z)
+        transform.position = new Vector3(0f, 5f, 0f);
+
+        // Modificando a rotação usando graus através do Quaternion.Euler
+        transform.rotation = Quaternion.Euler(0f, 45f, 0f);
+
+        // Modificando a escala
+        transform.localScale = new Vector3(2f, 2f, 2f);
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>3. Gestão de Cena: Hierarquia e Relações de Parentesco (Parent/Child)</h2>
+<p>Com a evolução do ambiente, o volume de elementos na janela <strong>Hierarchy</strong> aumenta substancialmente. A organização estrutural é mantida através das relações de parentesco conhecidas como <strong>Parent/Child</strong> (Pai/Filho).</p>
+<p>A diretriz fundamental dessa relação estabelece que: toda alteração espacial (Transform) aplicada ao elemento <em>Parent</em> afeta diretamente todos os seus elementos <em>Child</em>.</p>
+<h3>Aprendizagem Baseada em Problemas (PBL): Dinâmica de Veículo</h3>
+<p><strong>Situação-Problema:</strong> Você precisa animar um veículo composto por um chassi e quatro rodas. Mover ou rotacionar os cinco elementos individualmente resulta em dessincronização e erro visual.
+<strong>Análise e Solução:</strong></p>
+<ul>
+<li>
+<p>Defina o chassi do veículo como o objeto <em>Parent</em>.</p>
+</li>
+<li>
+<p>Defina as quatro rodas como objetos <em>Child</em> do chassi (arrastando as rodas para dentro do chassi na janela Hierarchy).</p>
+</li>
+<li>
+<p>Ao aplicar translação ou rotação ao chassi (<em>Parent</em>), as rodas herdarão a transformação.</p>
+</li>
+<li>
+<p>Ao mesmo tempo, as rodas (<em>Child</em>) mantêm independência para rotacionar sobre o próprio eixo (simulando a direção ou o movimento do pneu) sem alterar a estrutura do chassi.</p>
+</li>
+</ul>
+<p><strong>Exemplo Prático (C#):</strong><br />
+Para replicar essa estrutura organizacional através de código durante a execução (em tempo real), utilizamos o método <code>SetParent</code>:</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class GerenciadorDeHierarquia : MonoBehaviour
+{
+    public Transform chassi;
+    public Transform roda;
+
+    void Start()
+    {
+        // Boa prática: Verificar se as referências não estão nulas
+        if (chassi != null &amp;&amp; roda != null)
+        {
+            // Define 'chassi' como o Parent (pai) de 'roda'
+            // O parâmetro 'true' mantém a posição global, rotação e escala original da roda
+            roda.SetParent(chassi, true);
+
+            // Para remover o parentesco (tornar raiz na hierarquia), use:
+            // roda.SetParent(null);
+        }
+    }
+}
+
+
+</code></pre>
+</div>
+<div class="slide">
+<h2>Práticas Integradas</h2>
+<p>Aplique as metodologias de estruturação resolvendo os desafios abaixo em um projeto 3D vazio na Unity 6. Tente encontrar a solução através da experimentação antes de consultar o gabarito.</p>
+<h3>Prática 1: Prototipagem Estrutural (Boneco de Neve)</h3>
+<p><strong>Objetivo:</strong> Exercitar a precisão na manipulação do componente Transform.
+<strong>Desafio:</strong> Construa a silhueta de um boneco de neve utilizando apenas três primitivas 3D (Spheres) de dimensões progressivamente menores. Empilhe as esferas verticalmente utilizando as ferramentas do editor.</p>
+<h3>Prática 2: Simulação de Sistemas de Parentesco (Sistema Solar)</h3>
+<p><strong>Objetivo:</strong> Validar a herança de transformação em uma relação Parent/Child.
+<strong>Desafio:</strong> Crie um GameObject invisível chamado "Sol" e um cubo chamado "Planeta". Posicione o cubo distante do centro. Estabeleça a relação onde o "Planeta" é filho do "Sol". Aplique rotação contínua no eixo Y do "Sol" e observe a órbita resultante do cubo.</p>
+</div>
+<div class="slide">
+<p>[GABARITOS E RESOLUÇÕES]</p>
+<h3>Solução da Prática 1: Prototipagem Estrutural</h3>
+<ol>
+<li>
+<p>Na janela <em>Hierarchy</em>, clique com o botão direito, acesse 3D Object e crie uma Sphere. Renomeie para "Base".</p>
+</li>
+<li>
+<p>No <em>Inspector</em>, altere o campo Scale do componente Transform para 2 nos eixos X, Y e Z.</p>
+</li>
+<li>
+<p>Crie uma segunda Sphere, renomeie para "Corpo". Mantenha a escala em 1. Utilize a tecla W e desloque a esfera pelo eixo Y (verde) até apoiar-se sobre a "Base".</p>
+</li>
+<li>
+<p>Crie uma terceira Sphere, renomeie para "Cabeca".</p>
+</li>
+<li>
+<p>No <em>Inspector</em>, altere o campo Scale para 0.5 em X, Y e Z.</p>
+</li>
+<li>
+<p>Utilize a ferramenta de translação (tecla W) para posicionar a "Cabeca" no topo da estrutura.</p>
+</li>
+</ol>
+<h3>Solução da Prática 2: Simulação de Sistemas de Parentesco</h3>
+<ol>
+<li>
+<p>Na janela <em>Hierarchy</em>, clique com o botão direito e selecione Create Empty. Renomeie para "Sol".</p>
+</li>
+<li>
+<p>Crie um objeto primitivo (3D Object &gt; Cube) e renomeie para "Planeta".</p>
+</li>
+<li>
+<p>Selecione o "Planeta", pressione W e traslade-o no eixo X (vermelho) afastando-o da origem.</p>
+</li>
+<li>
+<p>Na <em>Hierarchy</em>, clique e arraste o "Planeta" sobre o "Sol", soltando o botão do mouse. O recuo visual confirmará a relação de subordinação (filho).</p>
+</li>
+<li>
+<p>Selecione apenas o "Sol", pressione a tecla E (rotação) e manipule o anel do eixo Y (verde). O "Planeta" orbitará a origem, demonstrando a herança de movimento do Transform.</p>
+</li>
+<li>
+<p><strong>Bônus de Código (Automação):</strong> Para manter a rotação contínua sem depender da manipulação manual pelo Scene View, crie um script C# chamado <code>RotacaoContinua</code> e anexe-o ao GameObject "Sol":</p>
+</li>
+</ol>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class RotacaoContinua : MonoBehaviour
+{
+    // Define a velocidade de rotação em graus por segundo
+    public float velocidade = 50f;
+
+    void Update()
+    {
+        // Rotaciona o GameObject no eixo Y (Vertical) de forma suave, independente da taxa de frames (Time.deltaTime)
+        transform.Rotate(0f, velocidade * Time.deltaTime, 0f);
+    }
+}
+
+
+</code></pre>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

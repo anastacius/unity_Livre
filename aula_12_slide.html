@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 12: Testes e Build (Executável)</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 12</div>
+<h1>Aula 12: Testes e Build (Executável)</h1>
+<p>Nesta etapa do nosso estudo de Desenvolvimento de Jogos na Unity 6, o foco será transformar o projeto construído no editor em um executável real (.exe). O objetivo é gerar um arquivo independente da engine, adequado para distribuição, testes externos ou comercialização.</p>
+<p>Para que um jogo alcance o público, é necessário garantir a estabilidade do código, configurar as informações de identidade do produto e realizar o processo de compilação, conhecido como Build.</p>
+</div>
+<div class="slide">
+<h2>1. Polimento Final e Correção de Bugs (Debugging)</h2>
+<p>Antes de gerar o arquivo executável, a estabilidade do jogo deve ser avaliada. Um produto de software exige testes rigorosos para identificar e corrigir erros (bugs) que prejudicam a experiência. A Unity fornece ferramentas integradas para essa investigação.</p>
+<h3>Uso do Console para Rastreamento</h3>
+<p>Um problema comum ocorre quando uma ação esperada não se concretiza, como a falha em contabilizar a pontuação. Nesses casos, a classe <code>Debug</code> permite rastrear a execução do código, exibindo mensagens no Console da Unity.</p>
+<p>Além do clássico <code>Debug.Log</code>, é importante conhecer os níveis de alerta:</p>
+<ul>
+<li>
+<p><code>Debug.Log()</code>: Para mensagens informativas gerais.</p>
+</li>
+<li>
+<p><code>Debug.LogWarning()</code>: Para alertas sobre algo que não quebra o jogo, mas merece atenção (ex: um componente faltando que tem fallback).</p>
+</li>
+<li>
+<p><code>Debug.LogError()</code>: Para erros críticos que afetam a mecânica principal.</p>
+</li>
+</ul>
+<p>Veja um exemplo de como utilizar o log no C# moderno usando <strong>interpolação de strings</strong> (<code>$""</code>):</p>
+<pre><code class="language-csharp">using UnityEngine;
+
+public class GerenciadorPontuacao : MonoBehaviour
+{
+    private int pontos = 0;
+
+    public void AdicionarPontos(int valor)
+    {
+        if (valor &lt; 0)
+        {
+            // Gera uma mensagem amarela de alerta
+            Debug.LogWarning($&quot;Tentativa de adicionar pontuação negativa: {valor}. Ação ignorada.&quot;);
+            return;
+        }
+
+        pontos += valor;
+        // Mensagem branca informativa com interpolação de strings
+        Debug.Log($&quot;Pontuação atualizada! Novo valor: {pontos}&quot;);
+    }
+}
+
+
+</code></pre>
+<h3>Ocultando Logs na Build Final</h3>
+<p>O material anterior mencionava "apagar ou comentar" os logs antes da compilação. Essa é uma prática manual perigosa e ultrapassada. No desenvolvimento profissional, utilizamos <strong>Diretivas de Pré-processador</strong> para garantir que mensagens de debug só sejam compiladas enquanto estamos no editor ou em builds de desenvolvimento. </p>
+<p>Isso salva processamento no jogo final (Build de Produção):</p>
+<pre><code class="language-csharp">public void MetodoComplexo()
+{
+    int calculo = 42;
+
+#if UNITY_EDITOR
+    // Este log só existirá enquanto você joga na Unity.
+    // Ao compilar o .exe, o compilador ignora esta linha completamente.
+    Debug.Log($&quot;Resultado do cálculo interno: {calculo}&quot;);
+#endif
+
+    // Restante do código executado normalmente
+}
+
+
+</code></pre>
+<h3>Captura de Exceções (Try/Catch)</h3>
+<p>Em um jogo compilado (.exe), um erro não tratado pode congelar mecânicas silenciosamente. Utilizar blocos <code>try/catch</code> protege o fluxo do jogo:</p>
+<pre><code class="language-csharp">using UnityEngine;
+using System;
+
+public class CarregadorDados : MonoBehaviour
+{
+    public void CarregarInventario()
+    {
+        try
+        {
+            // Tenta executar uma ação que pode falhar (ex: ler um arquivo)
+            string dados = System.IO.File.ReadAllText(&quot;caminho/falso/save.json&quot;);
+            Debug.Log(&quot;Inventário carregado com sucesso!&quot;);
+        }
+        catch (Exception erro)
+        {
+            // Se falhar, o jogo NÃO trava. O erro é capturado aqui.
+            Debug.LogError($&quot;Falha ao carregar o inventário. Erro: {erro.Message}&quot;);
+            // Aqui você pode carregar um inventário padrão vazio, por exemplo.
+        }
+    }
+}
+
+
+</code></pre>
+<h3>Inspeção em Tempo de Execução</h3>
+<p>Em situações onde o comportamento irregular ocorre em frações de segundo, a análise em tempo real é necessária. O controle de tempo no editor oferece recursos úteis:</p>
+<ol>
+<li>
+<p>Inicie a execução do projeto (Play).</p>
+</li>
+<li>
+<p>Acione a pausa instantes antes da ação suspeita ocorrer.</p>
+</li>
+<li>
+<p>Com a simulação pausada, explore a janela <em>Hierarchy</em>, selecione os objetos envolvidos e observe no <em>Inspector</em> seus valores exatos. O recurso de avanço de quadro (Step) permite avaliar o comportamento do jogo frame a frame.</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<h2>2. Configuração de Player Settings</h2>
+<p>Todo software precisa de uma identidade bem definida antes da distribuição. Manter os valores padrão da engine transmite falta de acabamento. A configuração dessa identidade é feita através dos <em>Player Settings</em>.</p>
+<p>Para acessar essas configurações, navegue até <strong>Edit &gt; Project Settings...</strong> e selecione a aba <strong>Player</strong>.</p>
+<p>Os principais parâmetros incluem:</p>
+<ul>
+<li>
+<p><strong>Company Name:</strong> O nome do estúdio ou do desenvolvedor responsável.</p>
+</li>
+<li>
+<p><strong>Product Name:</strong> O título oficial do jogo, que será exibido no executável e nos atalhos do sistema.</p>
+</li>
+<li>
+<p><strong>Version:</strong> A numeração da versão atual do projeto (exemplo: 1.0).</p>
+</li>
+<li>
+<p><strong>Default Icon:</strong> O ícone do executável e da barra de tarefas. É possível selecionar uma imagem 2D do projeto para representar visualmente o produto.</p>
+</li>
+</ul>
+<h3>Resolução e Apresentação</h3>
+<p>Na mesma aba Player, a seção <strong>Resolution and Presentation</strong> define como a janela do jogo se comportará no sistema do usuário:</p>
+<ul>
+<li>
+<p><strong>Fullscreen Mode:</strong> Define se o jogo iniciará em tela cheia (Exclusive Fullscreen) ou no modo janela (Windowed).</p>
+</li>
+<li>
+<p><strong>Supported Aspect Ratios:</strong> Permite restringir as proporções de tela suportadas, evitando distorções visuais caso o usuário possua um monitor com dimensões não previstas no design original.</p>
+</li>
+</ul>
+</div>
+<div class="slide">
+<h2>3. Geração do Arquivo Executável (.exe)</h2>
+<p>O processo de compilação transforma todos os scripts e comprime os recursos do projeto em um formato compreensível pelo sistema operacional.</p>
+<ol>
+<li>
+<p>Acesse <strong>File &gt; Build Profiles</strong> (atalho padrão <code>Ctrl + Shift + B</code>).</p>
+</li>
+<li>
+<p>Em <strong>Scenes In Build</strong>, adicione as cenas que compõem a versão final. Cenas não listadas serão ignoradas no executável. O índice <code>0</code> determina a cena inicial; portanto, o menu principal deve sempre ocupar esta posição.</p>
+</li>
+<li>
+<p>Certifique-se de que a plataforma alvo está definida para <strong>Windows, Mac, Linux</strong>, com Windows selecionado como destino principal da compilação de testes.</p>
+</li>
+<li>
+<p>Inicie o processo através do botão <strong>Build</strong>.</p>
+</li>
+<li>
+<p>Crie um diretório isolado para salvar os arquivos. Salvar a build na própria pasta do projeto compromete a organização e pode gerar conflitos de arquivos.</p>
+</li>
+<li>
+<p>Ao término da compilação, o sistema de arquivos exibirá o executável gerado, pronto para ser testado fora do ambiente Unity.</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<h2>4. Práticas</h2>
+<p>As seguintes atividades estruturam a entrega final do projeto. Tente completá-las antes de consultar a seção de resoluções no final do documento.</p>
+<p><strong>Prática 1: Identidade Visual e Nomenclatura</strong>
+Configure as informações comerciais do seu projeto. Altere o <em>Company Name</em> e o <em>Product Name</em> de acordo com as especificações do seu trabalho. Escolha uma imagem apropriada, ajuste seu tipo de textura e defina-a como o <em>Default Icon</em> do jogo.</p>
+<p><strong>Prática 2: Preparação e Compilação Final</strong>
+Compile uma versão jogável do projeto. Adicione as cenas corretas e na ordem adequada na janela de Build Profiles. Gere o arquivo executável (.exe) em um diretório chamado <code>Build_Final</code> localizado na Área de Trabalho e verifique seu funcionamento abrindo-o diretamente pelo sistema operacional.</p>
+</div>
+<div class="slide">
+<p><br><br><br><br><br></p>
+<p>[GABARITOS E RESOLUÇÕES]</p>
+<p><strong>Solução da Prática 1:</strong></p>
+<ol>
+<li>
+<p>Navegue por <code>Edit &gt; Project Settings</code>.</p>
+</li>
+<li>
+<p>Selecione a aba <code>Player</code>.</p>
+</li>
+<li>
+<p>Preencha os campos <code>Company Name</code> e <code>Product Name</code> com os dados do seu projeto de UC.</p>
+</li>
+<li>
+<p>Na aba <em>Project</em>, localize a imagem destinada a ser o ícone. No <em>Inspector</em>, altere o campo <code>Texture Type</code> para <code>Sprite (2D and UI)</code> e aplique as mudanças no botão <code>Apply</code>.</p>
+</li>
+<li>
+<p>Retorne para os <em>Player Settings</em>, no campo <code>Default Icon</code>, selecione a imagem configurada no passo anterior.</p>
+</li>
+</ol>
+<p><strong>Solução da Prática 2:</strong></p>
+<ol>
+<li>
+<p>Acesse a janela pelo atalho <code>Ctrl + Shift + B</code> ou pelo menu <code>File &gt; Build Profiles</code>.</p>
+</li>
+<li>
+<p>Em <code>Scenes in Build</code>, adicione a cena atual clicando em <code>Add Open Scenes</code> ou arraste as cenas necessárias da aba <em>Project</em> para a lista. Garanta que o menu principal seja a cena 0.</p>
+</li>
+<li>
+<p>Acione o botão <code>Build</code>.</p>
+</li>
+<li>
+<p>No explorador de arquivos, navegue até a Área de Trabalho e crie uma nova pasta nomeada <code>Build_Final</code>.</p>
+</li>
+<li>
+<p>Selecione esta pasta como destino e inicie o processo.</p>
+</li>
+<li>
+<p>Quando a compilação finalizar, abra o arquivo executável gerado no diretório escolhido para validar se o jogo roda corretamente fora da engine.</p>
+</li>
+</ol>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

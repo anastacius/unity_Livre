@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 10: Planejamento de Jogo e Interface de Usuário (UI)</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="controls">
+        <a href="index.html" style="text-decoration:none; padding-top:10px; padding-right:15px; color:#1B1464; font-weight:bold;">HUB</a>
+        <button id="btn-prev">Anterior</button>
+        <span class="progress-indicator" id="progress-text">1 / 1</span>
+        <button id="btn-next">Próximo</button>
+    </div>
+
+    <div id="presentation-container">
+        <div class="slide">
+<div class="aula-badge">AULA 10</div>
+<h1>Aula 10: Planejamento de Jogo e Interface de Usuário (UI)</h1>
+<p>A construção de um jogo exige mais do que a aplicação de lógicas e físicas em um motor gráfico; ela demanda uma experiência estruturada para o jogador. Nesta etapa, o foco se volta para o planejamento conceitual e a criação da camada visual que conecta o usuário ao ambiente virtual: a Interface de Usuário (UI).</p>
+</div>
+<div class="slide">
+<h2>O Ciclo de Jogo (Game Loop)</h2>
+<p>Reflita sobre o motivo pelo qual certos jogos mantêm o engajamento por horas, enquanto outros perdem o apelo rapidamente. A base desse engajamento costuma estar no <strong>Game Loop</strong> (Ciclo de Jogo).</p>
+<p>O Game Loop é a sequência central de ações que o jogador repete durante a partida. Uma estrutura funcional geralmente compreende três etapas:</p>
+<ol>
+<li>
+<p><strong>Ação:</strong> O comando executado pelo jogador (exemplo: pular, acelerar, coletar).</p>
+</li>
+<li>
+<p><strong>Consequência:</strong> A resposta imediata do sistema (exemplo: ganho de pontos, abertura de uma passagem, colisão).</p>
+</li>
+<li>
+<p><strong>Evolução:</strong> A alteração do cenário para sustentar o interesse (exemplo: aumento de velocidade dos obstáculos, transição de fase).</p>
+</li>
+</ol>
+<p><strong>Prática:</strong> Escolha um título que você joga frequentemente. Identifique e anote as três etapas do Game Loop principal desse jogo. Ter clareza sobre essa estrutura será fundamental para o desenvolvimento do seu Projeto de UC.</p>
+</div>
+<div class="slide">
+<h2>Estruturação de Ideias: O One-pager</h2>
+<p>Antes de iniciar a prototipagem no software, é necessário documentar a intenção do projeto. Para produções independentes ou processos de aprendizado, utiliza-se o <strong>One-pager</strong>, um documento conciso de uma página que concentra as diretrizes do jogo.</p>
+<p>O One-pager atua como uma bússola durante o desenvolvimento, evitando o acréscimo de elementos que fogem do escopo inicial.</p>
+<p><strong>Desafio: Planejamento do Projeto de UC</strong>
+A partir das ideias discutidas ao longo das aulas anteriores, elabore o One-pager do seu Projeto de UC utilizando a estrutura abaixo:</p>
+<ul>
+<li>
+<p><strong>Nome Provisório:</strong></p>
+</li>
+<li>
+<p><strong>Gênero:</strong></p>
+</li>
+<li>
+<p><strong>Elevator Pitch:</strong> Resuma a ideia central em no máximo duas frases.</p>
+</li>
+<li>
+<p><strong>Mecânicas Principais:</strong> As ações base do jogador.</p>
+</li>
+<li>
+<p><strong>Game Loop:</strong> Ação -&gt; Consequência -&gt; Evolução.</p>
+</li>
+<li>
+<p><strong>Condição de Vitória/Derrota:</strong> Como a partida termina.</p>
+</li>
+</ul>
+</div>
+<div class="slide">
+<h2>Interface de Usuário (UI) na Unity 6</h2>
+<p>Todo projeto necessita de uma forma de comunicar informações ao jogador, como pontuação, nível de saúde ou opções de menu. Na Unity 6, o sistema <strong>Unity UI (UGUI)</strong> oferece as ferramentas visuais para construir essa camada.</p>
+<h3>O Canvas</h3>
+<p>O componente principal para qualquer interface é o <strong>Canvas</strong>. Ele atua como a área de renderização para todos os elementos de UI. Ao criar um Canvas (via <code>Hierarchy</code> -&gt; <code>UI</code> -&gt; <code>Canvas</code>), a Unity também gera um objeto chamado <strong>EventSystem</strong>. Ele é o responsável por processar interações como cliques e toques, devendo ser mantido na cena.</p>
+<h3>Textos com TextMeshPro</h3>
+<p>A Unity adota o <strong>TextMeshPro (TMP)</strong> como padrão para renderização de textos, garantindo alta definição visual. Ao adicionar um texto pela primeira vez, o software solicitará a importação dos pacotes essenciais (Import TMP Essentials).</p>
+<h3>Botões Interativos</h3>
+<p>Os botões permitem a navegação e a execução de eventos. Eles combinam um fundo visual (Image) e um texto interno (TMP). Através do componente Button no Inspector, define-se qual bloco de código será executado mediante o clique do jogador.</p>
+<h3>Integrando a UI com Código (C#)</h3>
+<p>Para que a interface funcione na prática, precisamos de um script que atualize os textos e responda aos cliques nos botões. Abaixo temos um exemplo de um gerenciador de UI que utiliza as bibliotecas modernas do C# na Unity.</p>
+<pre><code class="language-csharp">using UnityEngine;
+using UnityEngine.SceneManagement; // Necessário para gerenciar cenas (ex: reiniciar)
+using TMPro; // Biblioteca essencial para textos modernos na Unity
+
+public class UIManager : MonoBehaviour
+{
+    [Header(&quot;Configurações de UI&quot;)]
+    [Tooltip(&quot;Arraste o objeto TextMeshPro da pontuação para cá&quot;)]
+    public TextMeshProUGUI textoPontuacao; 
+
+    private int pontuacaoAtual = 0;
+
+    void Start()
+    {
+        // Garante que o texto inicie zerado e formatado
+        AtualizarTextoPontuacao();
+    }
+
+    // Método público para ser chamado quando o jogador ganhar pontos
+    public void AdicionarPontos(int pontos)
+    {
+        pontuacaoAtual += pontos;
+        AtualizarTextoPontuacao();
+    }
+
+    private void AtualizarTextoPontuacao()
+    {
+        if(textoPontuacao != null)
+        {
+            textoPontuacao.text = &quot;Pontuação: &quot; + pontuacaoAtual;
+        }
+    }
+
+    // Método público para ser executado pelo evento OnClick() do Botão
+    public void ReiniciarJogo()
+    {
+        // Recarrega a cena ativa no momento
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}
+
+
+</code></pre>
+<p><strong>Como conectar o script na Unity:</strong></p>
+<ol>
+<li>
+<p>Crie um <em>GameObject</em> vazio na cena (nomeie como <code>GameManager</code>) e adicione este script a ele.</p>
+</li>
+<li>
+<p>No <em>Inspector</em> do <code>GameManager</code>, arraste o seu objeto de Texto (TextMeshPro) da hierarquia para o campo <code>Texto Pontuacao</code>.</p>
+</li>
+<li>
+<p>No seu Botão, localize o componente <strong>Button</strong>, adicione um novo evento em <strong>On Click ()</strong> clicando no ícone de <code>+</code>. Arraste o <code>GameManager</code> para o campo de objeto vazio e, no menu suspenso (dropdown), selecione a função <code>UIManager -&gt; ReiniciarJogo</code>.</p>
+</li>
+</ol>
+</div>
+<div class="slide">
+<p><strong>Desafio: Configuração da Interface Básica</strong></p>
+<p>Utilizando a Unity 6, prepare a estrutura inicial de interface para o seu projeto:</p>
+<ol>
+<li>
+<p>Crie o ambiente de UI na cena (Canvas e EventSystem).</p>
+</li>
+<li>
+<p>Adicione um indicador de pontuação no canto superior esquerdo da tela, utilizando a cor amarela.</p>
+</li>
+<li>
+<p>Insira um botão centralizado com o texto "Reiniciar Jogo" em branco e fundo vermelho.</p>
+</li>
+<li>
+<p><strong>Extra:</strong> Aplique o script <code>UIManager</code> ensinado acima, conecte o texto de pontuação e faça o botão de reiniciar funcionar de verdade!</p>
+</li>
+</ol>
+<p>Tente realizar a montagem utilizando os menus da janela Hierarchy e as propriedades do Inspector. Caso encontre dificuldades, consulte a seção de resoluções ao final do documento.</p>
+</div>
+<div class="slide">
+<p><br><br><br><br><br></p>
+<h3>[GABARITOS E RESOLUÇÕES]</h3>
+<p><strong>Exemplo de One-pager (Desafio do Projeto de UC)</strong></p>
+<ul>
+<li>
+<p><strong>Nome Provisório:</strong> Fuga Espacial</p>
+</li>
+<li>
+<p><strong>Gênero:</strong> Arcade / Coleta</p>
+</li>
+<li>
+<p><strong>Elevator Pitch:</strong> O jogador controla uma pequena nave que deve desviar de asteroides e coletar cristais de energia antes que o combustível acabe.</p>
+</li>
+<li>
+<p><strong>Mecânicas Principais:</strong> Movimentação lateral e coleta de itens por colisão.</p>
+</li>
+<li>
+<p><strong>Game Loop:</strong> Ação (Desviar/Coletar) -&gt; Consequência (Sobreviver/Ganhar energia) -&gt; Evolução (Aumento gradual da velocidade dos asteroides).</p>
+</li>
+<li>
+<p><strong>Condição de Vitória/Derrota:</strong> Derrota ao colidir com um asteroide ou zerar o combustível. Vitória ao sobreviver por tempo ou atingir pontuação máxima.</p>
+</li>
+</ul>
+<p><strong>Passo a Passo: Configuração da Interface Básica (Desafio da Interface)</strong></p>
+<ol>
+<li>
+<p>Na aba <em>Hierarchy</em>, clique com o botão direito -&gt; <code>UI</code> -&gt; <code>Canvas</code>. O objeto <em>EventSystem</em> aparecerá automaticamente.</p>
+</li>
+<li>
+<p>Clique com o botão direito sobre o objeto <code>Canvas</code> -&gt; <code>UI</code> -&gt; <code>Text - TextMeshPro</code>.</p>
+<ul>
+<li>
+<p>No <em>Inspector</em>, localize o componente <em>TextMeshPro - Text (UI)</em> e insira "Pontuação: 0".</p>
+</li>
+<li>
+<p>No campo <em>Vertex Color</em>, altere a cor para Amarelo.</p>
+</li>
+<li>
+<p>Utilize a ferramenta de movimentação para posicionar o texto no canto superior esquerdo.</p>
+</li>
+</ul>
+</li>
+<li>
+<p>Clique com o botão direito sobre o objeto <code>Canvas</code> -&gt; <code>UI</code> -&gt; <code>Button - TextMeshPro</code>.</p>
+<ul>
+<li>
+<p>Na <em>Hierarchy</em>, expanda o botão clicando na seta lateral. Selecione o objeto de Texto filho e altere o conteúdo para "Reiniciar Jogo", com <em>Vertex Color</em> em Branco.</p>
+</li>
+<li>
+<p>Selecione o objeto raiz do Botão novamente. No <em>Inspector</em>, no componente <em>Image</em>, altere a propriedade <em>Color</em> para Vermelho.</p>
+</li>
+<li>
+<p>Utilize a ferramenta de movimentação para centralizar o botão na tela.</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Integração com Código (Opcional Extra):</strong></p>
+<ul>
+<li>
+<p>Crie um objeto vazio chamado <code>GameManager</code> e anexe o script <code>UIManager</code>.</p>
+</li>
+<li>
+<p>Arraste o texto criado no passo 2 para o campo do script.</p>
+</li>
+<li>
+<p>No componente Button (raiz do botão do passo 3), vá em <code>On Click ()</code>, clique em <code>+</code>, arraste o <code>GameManager</code> e escolha <code>UIManager -&gt; ReiniciarJogo</code>. Ao rodar o jogo (Play) e clicar no botão, a cena será recarregada.</p>
+</li>
+</ul>
+</li>
+</ol>
+</div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
